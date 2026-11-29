@@ -36,8 +36,7 @@ util_select_n_cores <- function(use_parallel) {
   }
 
   # isTRUE() is FALSE for any number, so the numeric case needs its own
-  #    branch. One core runs without a cluster, so that its results equal
-  #    those of use_parallel = FALSE for the same seed.
+  #    branch. One core runs without a cluster, which saves starting one.
   if (
     is.numeric(use_parallel) && use_parallel > 1
   ) {

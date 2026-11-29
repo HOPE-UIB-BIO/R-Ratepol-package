@@ -100,8 +100,9 @@
 #' \item A positive `numeric` - use that many cores. `1` is the same as
 #' `FALSE`.
 #' }
-#' Each randomisation run has its own random-number stream, created from
-#' the main session's generator. Calling [set.seed()] before
+#' When the runs draw random numbers (random bin selection or
+#' `standardise = TRUE`), each run has its own random-number stream,
+#' created from the main session's generator. Calling [set.seed()] before
 #' `estimate_roc()` therefore gives identical results for any value of
 #' `use_parallel` and `silent`.
 #' @param interest_threshold
@@ -581,41 +582,51 @@ estimate_roc <- function(
       rand = rand
     )
 
-  data_to_run_base <-
+  data_to_run <-
     util_flatten_list_by_one(data_prepared)
 
-  # Give each run its own random-number stream, seeded from the user's
-  #    generator after the age sequences were drawn, so that set.seed()
-  #    gives the same results on any number of cores. Runs set their
-  #    stream in the main session when computed there, so the user's
-  #    generator is restored on exit, also when a run errors.
-  seed_streams <-
-    sample.int(n = .Machine$integer.max, size = 1)
+  # Runs draw random numbers only for random bin selection and for
+  #    rarefaction. Then give each run its own random-number stream,
+  #    seeded from the user's generator after the age sequences were
+  #    drawn, so that set.seed() gives the same results on any number of
+  #    cores. Runs set their stream in the main session when computed
+  #    there, so the user's generator is restored on exit, also when a
+  #    run errors. Other calls leave the user's generator untouched.
+  is_random_run <-
+    isTRUE(standardise) ||
+      (working_units != "levels" && bin_selection == "random")
 
-  vec_seed_user <-
-    base::get(".Random.seed", envir = base::globalenv())
+  if (
+    isTRUE(is_random_run)
+  ) {
+    seed_streams <-
+      sample.int(n = .Machine$integer.max, size = 1)
 
-  on.exit(
-    base::assign(
-      x = ".Random.seed",
-      value = vec_seed_user,
-      envir = base::globalenv()
-    ),
-    add = TRUE
-  )
+    vec_seed_user <-
+      base::get(".Random.seed", envir = base::globalenv())
 
-  list_rng_streams <-
-    util_make_rng_streams(
-      n_streams = length(data_to_run_base),
-      seed = seed_streams
+    on.exit(
+      base::assign(
+        x = ".Random.seed",
+        value = vec_seed_user,
+        envir = base::globalenv()
+      ),
+      add = TRUE
     )
 
-  data_to_run <-
-    purrr::map2(
-      .x = data_to_run_base,
-      .y = list_rng_streams,
-      .f = ~ c(.x, list(rng_stream = .y))
-    )
+    list_rng_streams <-
+      util_make_rng_streams(
+        n_streams = length(data_to_run),
+        seed = seed_streams
+      )
+
+    data_to_run <-
+      purrr::map2(
+        .x = data_to_run,
+        .y = list_rng_streams,
+        .f = ~ c(.x, list(rng_stream = .y))
+      )
+  }
 
   #----------------------------------------------------------#
   # 4. Estimation -----
