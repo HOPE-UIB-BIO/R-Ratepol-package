@@ -8,7 +8,8 @@ util_set_rng_stream(rng_stream)
 }
 \arguments{
 \item{rng_stream}{\code{integer} vector of length 7, a value of \code{.Random.seed} for the
-\code{"L'Ecuyer-CMRG"} generator. Any other value gives an error.}
+\code{"L'Ecuyer-CMRG"} generator. A value of another length or another
+generator kind gives an error.}
 }
 \value{
 \code{NULL}, invisibly. Called for its side effect on \code{.Random.seed} in the

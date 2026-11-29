@@ -125,8 +125,9 @@ core.
 \item A positive \code{numeric} - use that many cores. \code{1} is the same as
 \code{FALSE}.
 }
-Each randomisation run has its own random-number stream, created from
-the main session's generator. Calling \code{\link[=set.seed]{set.seed()}} before
+When the runs draw random numbers (random bin selection or
+\code{standardise = TRUE}), each run has its own random-number stream,
+created from the main session's generator. Calling \code{\link[=set.seed]{set.seed()}} before
 \code{estimate_roc()} therefore gives identical results for any value of
 \code{use_parallel} and \code{silent}.}
 
