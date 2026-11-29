@@ -644,11 +644,17 @@ testthat::test_that(
   }
 )
 
+# The tests below start from a known generator kind and state, so that
+#    they do not depend on what earlier tests left in the session. Without
+#    age uncertainty, the only draw from the user's generator is the seed
+#    of the run streams.
 testthat::test_that(
-  "estimate_roc() single-core run leaves the main RNG kind unchanged",
+  "estimate_roc() single-core run restores the user's generator",
   {
-    vec_rng_before <-
+    vec_kind_session <-
       base::RNGkind()
+
+    base::set.seed(900723, kind = "Mersenne-Twister")
 
     res <-
       estimate_roc(
@@ -667,7 +673,202 @@ testthat::test_that(
         silent = TRUE
       )
 
-    testthat::expect_identical(base::RNGkind(), vec_rng_before)
+    vec_kind_after <-
+      base::RNGkind()
+
+    vec_seed_after <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    base::set.seed(900723, kind = "Mersenne-Twister")
+
+    seed_streams <-
+      base::sample.int(n = .Machine$integer.max, size = 1)
+
+    vec_kind_expected <-
+      base::RNGkind()
+
+    vec_seed_expected <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    # Restore the generator kind of the test session
+    base::suppressWarnings(
+      base::RNGkind(
+        kind = purrr::chuck(vec_kind_session, 1),
+        normal.kind = purrr::chuck(vec_kind_session, 2),
+        sample.kind = purrr::chuck(vec_kind_session, 3)
+      )
+    )
+
+    testthat::expect_identical(vec_kind_after, vec_kind_expected)
+
+    testthat::expect_identical(vec_seed_after, vec_seed_expected)
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() restores the user's generator after an error",
+  {
+    # The mocked run switches to its stream before failing, as a real run
+    #    that fails after its first random draw would
+    testthat::local_mocked_bindings(
+      run_iteration = function(data_source_run, ...) {
+        util_set_rng_stream(purrr::chuck(data_source_run, "rng_stream"))
+
+        base::stop("mocked run failure")
+      }
+    )
+
+    vec_kind_session <-
+      base::RNGkind()
+
+    base::set.seed(900723, kind = "Mersenne-Twister")
+
+    testthat::expect_error(
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        smooth_method = "none",
+        working_units = "MW",
+        bin_size = 500,
+        number_of_shifts = 2,
+        bin_selection = "random",
+        standardise = TRUE,
+        rand = 4,
+        use_parallel = FALSE,
+        silent = TRUE
+      ),
+      "mocked run failure"
+    )
+
+    vec_seed_after <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    base::set.seed(900723, kind = "Mersenne-Twister")
+
+    seed_streams <-
+      base::sample.int(n = .Machine$integer.max, size = 1)
+
+    vec_seed_expected <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    # Restore the generator kind of the test session
+    base::suppressWarnings(
+      base::RNGkind(
+        kind = purrr::chuck(vec_kind_session, 1),
+        normal.kind = purrr::chuck(vec_kind_session, 2),
+        sample.kind = purrr::chuck(vec_kind_session, 3)
+      )
+    )
+
+    testthat::expect_identical(vec_seed_after, vec_seed_expected)
+  }
+)
+
+# The age sequences are drawn in the main session before the seed of the
+#    run streams, so that they stay as in earlier versions for the same
+#    seed. The draws below repeat those of prepare_data().
+testthat::test_that(
+  "estimate_roc() draws the stream seed right after the age sequences",
+  {
+    fn_make_streams <-
+      util_make_rng_streams
+
+    seed_used <- NULL
+
+    testthat::local_mocked_bindings(
+      util_make_rng_streams = function(n_streams, seed) {
+        seed_used <<- seed
+
+        fn_make_streams(n_streams = n_streams, seed = seed)
+      }
+    )
+
+    data_age_uncertainty <-
+      purrr::chuck(RRatepol::example_data, "age_uncertainty", 1)
+
+    base::set.seed(900723)
+
+    res <-
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        age_uncertainty = data_age_uncertainty,
+        smooth_method = "none",
+        working_units = "MW",
+        bin_size = 500,
+        number_of_shifts = 2,
+        bin_selection = "random",
+        standardise = TRUE,
+        rand = 4,
+        use_parallel = FALSE,
+        silent = TRUE
+      )
+
+    base::set.seed(900723)
+
+    vec_rows_age <-
+      base::sample(
+        x = base::seq_len(base::nrow(data_age_uncertainty)),
+        size = 4,
+        replace = TRUE
+      )
+
+    seed_expected <-
+      base::sample.int(n = .Machine$integer.max, size = 1)
+
+    testthat::expect_identical(seed_used, seed_expected)
+  }
+)
+
+# Without random bin selection and rarefaction, the runs draw no random
+#    numbers, so no streams are created and the user's generator advances
+#    only by the age draws, as in earlier versions.
+testthat::test_that(
+  "estimate_roc() without random runs draws only the age sequences",
+  {
+    data_age_uncertainty <-
+      purrr::chuck(RRatepol::example_data, "age_uncertainty", 1)
+
+    base::set.seed(900723)
+
+    res <-
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        age_uncertainty = data_age_uncertainty,
+        smooth_method = "none",
+        working_units = "MW",
+        bin_size = 500,
+        number_of_shifts = 2,
+        bin_selection = "first",
+        standardise = FALSE,
+        rand = 4,
+        use_parallel = FALSE,
+        silent = TRUE
+      )
+
+    vec_seed_after <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    base::set.seed(900723)
+
+    vec_rows_age <-
+      base::sample(
+        x = base::seq_len(base::nrow(data_age_uncertainty)),
+        size = 4,
+        replace = TRUE
+      )
+
+    vec_seed_expected <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    testthat::expect_identical(vec_seed_after, vec_seed_expected)
   }
 )
 

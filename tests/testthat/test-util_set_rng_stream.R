@@ -5,10 +5,26 @@
 testthat::test_that(
   "util_set_rng_stream() errors on an invalid stream",
   {
-    purrr::walk(
-      .x = list(NULL, "stream", 1:6, c(1, 2, 3, 4, 5, 6, 7)),
+    # 10403 codes the "Mersenne-Twister" generator
+    purrr::walk2(
+      .x = list(
+        NULL,
+        "stream",
+        c(1, 2, 3, 4, 5, 6, 7),
+        1:6,
+        c(10403L, 1:6)
+      ),
+      .y = c(
+        "must be one of the following: 'integer'",
+        "must be one of the following: 'integer'",
+        "must be one of the following: 'integer'",
+        "must be an integer vector of length 7",
+        "must be a state of the \"L'Ecuyer-CMRG\" generator"
+      ),
       .f = ~ testthat::expect_error(
-        util_set_rng_stream(rng_stream = .x)
+        util_set_rng_stream(rng_stream = .x),
+        .y,
+        fixed = TRUE
       )
     )
   }

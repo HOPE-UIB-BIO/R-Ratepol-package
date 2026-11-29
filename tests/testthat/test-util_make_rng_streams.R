@@ -5,13 +5,22 @@
 testthat::test_that(
   "util_make_rng_streams() errors on invalid n_streams",
   {
-    purrr::walk(
+    purrr::walk2(
       .x = list("two", 0, -1, 1.5, c(1, 2)),
+      .y = c(
+        "must be one of the following: 'numeric', 'integer'",
+        "must be a single number of at least 1",
+        "must be a single number of at least 1",
+        "must be an integer",
+        "must be a single number of at least 1"
+      ),
       .f = ~ testthat::expect_error(
         util_make_rng_streams(
           n_streams = .x,
           seed = 900723
-        )
+        ),
+        .y,
+        fixed = TRUE
       )
     )
   }
@@ -20,13 +29,21 @@ testthat::test_that(
 testthat::test_that(
   "util_make_rng_streams() errors on invalid seed",
   {
-    purrr::walk(
+    purrr::walk2(
       .x = list("seed", NA_real_, 1.5, c(1, 2)),
+      .y = c(
+        "must be one of the following: 'numeric', 'integer'",
+        "must be a single number",
+        "must be an integer",
+        "must be a single number"
+      ),
       .f = ~ testthat::expect_error(
         util_make_rng_streams(
           n_streams = 2,
           seed = .x
-        )
+        ),
+        .y,
+        fixed = TRUE
       )
     )
   }
