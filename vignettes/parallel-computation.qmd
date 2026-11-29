@@ -223,7 +223,8 @@ If only one core is available, `use_parallel = TRUE` runs on a single core witho
 
 ## Reproducible parallel results
 
-Each randomisation run has its own random-number stream, created from the random-number generator of the main R session before the runs start.
+The age sequences drawn from `age_uncertainty` come from the random-number generator of the main R session before the runs start.
+When the runs themselves draw random numbers (random bin selection or `standardise = TRUE`), each run has its own random-number stream, also created from the main session's generator before the runs start.
 A run draws the same random numbers whether it is computed in the main session or on any worker.
 Calling `set.seed()` before `estimate_roc()` therefore gives identical results on a single core and on any number of cores, with or without progress output (`silent`).
 The chunk below runs the same estimation on one core and on two cores:
@@ -263,7 +264,7 @@ base::identical(
 
 For results that others should reproduce exactly, report the seed, `rand`, and the RRatepol version.
 The number of cores does not need to be reported, because it does not change the results.
-Versions before 1.4.0 gave different random draws for the same seed; to reproduce results of an earlier version, install that version.
+With random bin selection or `standardise = TRUE`, versions before 1.4.0 gave different random draws for the same seed; to reproduce results of an earlier version, install that version.
 
 ## Memory
 
