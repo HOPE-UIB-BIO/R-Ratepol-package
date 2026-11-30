@@ -47,7 +47,7 @@ testthat::test_that(
         data_source = data_mc_error_test,
         tolerance = "a"
       ),
-      "'tolerance' must be one of the following: 'numeric'",
+      "'tolerance' must be one of the following: 'numeric', 'integer'",
       fixed = TRUE
     )
 
@@ -77,9 +77,14 @@ testthat::test_that(
 
     testthat::expect_type(res, "list")
 
-    testthat::expect_named(res, c("rand_recommended", "data_mc_error"))
+    testthat::expect_named(
+      res,
+      c("rand_recommended", "runs_needed_p90", "data_mc_error")
+    )
 
-    testthat::expect_type(purrr::chuck(res, "rand_recommended"), "integer")
+    testthat::expect_type(purrr::chuck(res, "rand_recommended"), "double")
+
+    testthat::expect_type(purrr::chuck(res, "runs_needed_p90"), "double")
 
     testthat::expect_s3_class(
       purrr::chuck(res, "data_mc_error"),
@@ -143,7 +148,7 @@ testthat::test_that(
     testthat::expect_identical(
       util_recommend_rand(data_source = data_mc_error_test) %>%
         purrr::chuck("rand_recommended"),
-      800L
+      800
     )
 
     testthat::expect_identical(
@@ -152,7 +157,15 @@ testthat::test_that(
         tolerance = 0.2
       ) %>%
         purrr::chuck("rand_recommended"),
-      200L
+      200
+    )
+
+    # The unrounded value, used by the warning of estimate_roc()
+    testthat::expect_equal(
+      util_recommend_rand(data_source = data_mc_error_test) %>%
+        purrr::chuck("runs_needed_p90"),
+      750,
+      tolerance = 1e-8
     )
   }
 )
@@ -171,7 +184,7 @@ testthat::test_that(
         tolerance = 0.25
       ) %>%
         purrr::chuck("rand_recommended"),
-      200L
+      200
     )
 
     testthat::expect_identical(
@@ -182,7 +195,7 @@ testthat::test_that(
         )
       ) %>%
         purrr::chuck("rand_recommended"),
-      100L
+      100
     )
   }
 )
@@ -198,11 +211,82 @@ testthat::test_that(
         ),
         data_mc_error_test[0, ]
       ),
-      .f = ~ testthat::expect_identical(
-        util_recommend_rand(data_source = .x) %>%
-          purrr::chuck("rand_recommended"),
-        NA_integer_
+      .f = ~ {
+        res <-
+          util_recommend_rand(data_source = .x)
+
+        testthat::expect_identical(
+          purrr::chuck(res, "rand_recommended"),
+          NA_real_
+        )
+
+        testthat::expect_identical(
+          purrr::chuck(res, "runs_needed_p90"),
+          NA_real_
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "util_recommend_rand() accepts an integer tolerance",
+  {
+    testthat::expect_identical(
+      util_recommend_rand(
+        data_source = data_mc_error_test,
+        tolerance = 1L
+      ) %>%
+        purrr::chuck("rand_recommended"),
+      100
+    )
+  }
+)
+
+# A near-zero interval width gives a huge relative error: 100 * (1e4 /
+#    0.1)^2 = 1e12 runs, beyond the integer range. The recommendation must
+#    stay a number, not become NA.
+testthat::test_that(
+  "util_recommend_rand() handles recommendations beyond the integer range",
+  {
+    data_huge_error <-
+      tibble::tibble(
+        Working_Unit = "a",
+        ROC_up = 1 + 1e-4,
+        ROC_dw = 1,
+        n_runs = 100L,
+        ROC_mc_error = 1,
+        ROC_up_mc_error = 1,
+        ROC_dw_mc_error = 1
       )
+
+    testthat::expect_no_warning(
+      util_recommend_rand(data_source = data_huge_error)
+    )
+
+    testthat::expect_equal(
+      util_recommend_rand(data_source = data_huge_error) %>%
+        purrr::chuck("rand_recommended"),
+      1e12,
+      tolerance = 1e-6
+    )
+  }
+)
+
+# The number of runs used is the largest n_runs among the rows passed in.
+#    Rows filtered to working unit g alone (60 runs) give 60 * (0.2 /
+#    0.1)^2 = 240 runs needed, rounded up to 300, instead of 400 from the
+#    full table; the documentation asks for at least one working unit
+#    with values from all runs.
+testthat::test_that(
+  "util_recommend_rand() takes the runs used from the largest n_runs",
+  {
+    testthat::expect_identical(
+      util_recommend_rand(
+        data_source = dplyr::filter(data_mc_error_test, Working_Unit == "g")
+      ) %>%
+        purrr::chuck("rand_recommended"),
+      300
     )
   }
 )

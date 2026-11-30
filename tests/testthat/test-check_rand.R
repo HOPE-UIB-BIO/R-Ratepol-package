@@ -101,15 +101,16 @@ testthat::test_that(
 
     testthat::expect_identical(
       purrr::chuck(res, "rand_recommended"),
-      800L
+      800
     )
 
+    # The unrounded 90th percentile is internal and not returned
     testthat::expect_identical(
       res,
       util_recommend_rand(
         data_source = data_mc_error_test,
         tolerance = 0.10
-      )
+      )[c("rand_recommended", "data_mc_error")]
     )
   }
 )
@@ -124,7 +125,17 @@ testthat::test_that(
         silent = TRUE
       ) %>%
         purrr::chuck("rand_recommended"),
-      200L
+      200
+    )
+
+    testthat::expect_identical(
+      check_rand(
+        data_source = data_mc_error_test,
+        tolerance = 1L,
+        silent = TRUE
+      ) %>%
+        purrr::chuck("rand_recommended"),
+      100
     )
   }
 )
@@ -160,6 +171,31 @@ testthat::test_that(
         data_source = data_mc_error_test,
         silent = TRUE
       )
+    )
+  }
+)
+
+# An error far above the interval width gives 100 * (12500 / 0.25 /
+#    0.5)^2 = 1e12 runs (all values exact in floating point); the summary
+#    prints the number in full, not as 1e+12
+testthat::test_that(
+  "check_rand() prints large recommendations in full",
+  {
+    data_huge_error <-
+      tibble::tibble(
+        Working_Unit = "a",
+        ROC_up = 1.5,
+        ROC_dw = 1.25,
+        n_runs = 100L,
+        ROC_mc_error = 12500,
+        ROC_up_mc_error = 12500,
+        ROC_dw_mc_error = 12500
+      )
+
+    testthat::expect_message(
+      check_rand(data_source = data_huge_error, tolerance = 0.5),
+      "Recommended number of randomisation runs ('rand'): 1000000000000.",
+      fixed = TRUE
     )
   }
 )
@@ -226,11 +262,11 @@ testthat::test_that(
 
     # With 100 runs the error can be estimated, so the recommendation is
     #    a whole number of at least 100, not NA
-    testthat::expect_type(rand_recommended, "integer")
+    testthat::expect_type(rand_recommended, "double")
 
     testthat::expect_false(base::is.na(rand_recommended))
 
-    testthat::expect_gte(rand_recommended, 100L)
+    testthat::expect_gte(rand_recommended, 100)
 
     testthat::expect_equal(
       base::nrow(purrr::chuck(res, "data_mc_error")),

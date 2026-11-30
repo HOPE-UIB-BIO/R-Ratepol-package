@@ -1416,37 +1416,54 @@ testthat::test_that(
   }
 )
 
-# The tests below mock the runs (fast, known values) and the
-#    recommendation, and collect all warnings of the call.
+# The tests below mock the runs (fast, known values) and, except the
+#    last one, the recommendation, and collect all warnings of the call.
+#    The warning compares the unrounded 90th percentile of the runs needed
+#    with rand.
 testthat::test_that(
   "estimate_roc() warns when more runs are recommended",
   {
-    vec_rand_recommended <- 500L
+    runs_needed_p90 <- 450
+
+    rand_recommended <- 500
+
+    list_received <- list()
 
     testthat::local_mocked_bindings(
       run_iteration = function(data_source_run, ...) {
         tibble::tibble(label = "a", res_age = 100, roc = 1)
       },
-      util_recommend_rand = function(...) {
+      util_recommend_rand = function(data_source, tolerance) {
+        list_received <<-
+          list(
+            col_names = base::names(data_source),
+            tolerance = tolerance
+          )
+
         list(
-          rand_recommended = vec_rand_recommended,
+          rand_recommended = rand_recommended,
+          runs_needed_p90 = runs_needed_p90,
           data_mc_error = tibble::tibble()
         )
       }
     )
 
-    # rand and the recommendation of the mock: well above, and the next
-    #    step of 100 runs
+    # rand, the unrounded 90th percentile, and the recommendation of the
+    #    mock: well above rand; just above rand within the same 100 runs
+    #    (110 runs while 134 are needed); and just below the next 100
     list_settings <-
       list(
-        list(rand = 150, rand_recommended = 500L),
-        list(rand = 100, rand_recommended = 200L)
+        list(rand = 100, runs_needed_p90 = 450, rand_recommended = 500),
+        list(rand = 110, runs_needed_p90 = 133.1, rand_recommended = 200),
+        list(rand = 150, runs_needed_p90 = 190, rand_recommended = 200)
       )
 
     purrr::walk(
       .x = list_settings,
       .f = ~ {
-        vec_rand_recommended <<- purrr::chuck(.x, "rand_recommended")
+        runs_needed_p90 <<- purrr::chuck(.x, "runs_needed_p90")
+
+        rand_recommended <<- purrr::chuck(.x, "rand_recommended")
 
         vec_warnings <- character(0)
 
@@ -1476,7 +1493,7 @@ testthat::test_that(
           base::any(
             base::grepl(
               base::paste0(
-                "About ",
+                "in at least 10 % of the assessed Working Units. About ",
                 purrr::chuck(.x, "rand_recommended"),
                 " randomisation runs ('rand') are recommended"
               ),
@@ -1487,6 +1504,26 @@ testthat::test_that(
         )
       }
     )
+
+    # The recommendation is computed from the full result with the
+    #    default tolerance
+    testthat::expect_true(
+      base::all(
+        c(
+          "Working_Unit",
+          "ROC",
+          "ROC_up",
+          "ROC_dw",
+          "n_runs",
+          "ROC_mc_error",
+          "ROC_up_mc_error",
+          "ROC_dw_mc_error"
+        ) %in%
+          purrr::chuck(list_received, "col_names")
+      )
+    )
+
+    testthat::expect_equal(purrr::chuck(list_received, "tolerance"), 0.10)
   }
 )
 
@@ -1495,7 +1532,7 @@ testthat::test_that(
   {
     n_calls <- 0
 
-    vec_rand_recommended <- 100L
+    runs_needed_p90 <- 100
 
     testthat::local_mocked_bindings(
       run_iteration = function(data_source_run, ...) {
@@ -1505,24 +1542,27 @@ testthat::test_that(
         n_calls <<- n_calls + 1
 
         list(
-          rand_recommended = vec_rand_recommended,
+          rand_recommended =
+            base::max(100, base::ceiling(runs_needed_p90 / 100) * 100),
+          runs_needed_p90 = runs_needed_p90,
           data_mc_error = tibble::tibble()
         )
       }
     )
 
-    # rand, silent, and the recommendation of the mock in each call:
-    #    enough runs, enough runs on the grid of 100 runs (150 is not told
-    #    to use 200), silent, and fewer than 100 runs
+    # rand, silent, and the unrounded 90th percentile of the mock in each
+    #    call: enough runs (although the rounded recommendation is 200),
+    #    exactly enough runs, no estimate, silent, and fewer than 100 runs
     list_settings <-
       list(
-        list(rand = 150, silent = FALSE, rand_recommended = 100L),
-        list(rand = 150, silent = FALSE, rand_recommended = 200L),
-        list(rand = 150, silent = TRUE, rand_recommended = 500L),
-        list(rand = 50, silent = FALSE, rand_recommended = 500L)
+        list(rand = 150, silent = FALSE, runs_needed_p90 = 120),
+        list(rand = 150, silent = FALSE, runs_needed_p90 = 150),
+        list(rand = 150, silent = FALSE, runs_needed_p90 = NA_real_),
+        list(rand = 150, silent = TRUE, runs_needed_p90 = 450),
+        list(rand = 50, silent = FALSE, runs_needed_p90 = 450)
       )
 
-    vec_n_calls_expected <- c(1, 1, 0, 0)
+    vec_n_calls_expected <- c(1, 1, 1, 0, 0)
 
     purrr::walk2(
       .x = list_settings,
@@ -1530,7 +1570,7 @@ testthat::test_that(
       .f = ~ {
         n_calls <<- 0
 
-        vec_rand_recommended <<- purrr::chuck(.x, "rand_recommended")
+        runs_needed_p90 <<- purrr::chuck(.x, "runs_needed_p90")
 
         vec_warnings <- character(0)
 
@@ -1561,6 +1601,89 @@ testthat::test_that(
         )
 
         testthat::expect_equal(n_calls, .y)
+      }
+    )
+  }
+)
+
+# With the real recommendation: a heavy-tailed working unit needs more
+#    than the 150 runs used, a narrow one does not. The warning gives the
+#    same number as check_rand() on the result.
+testthat::test_that(
+  "estimate_roc() warns with the recommendation of check_rand()",
+  {
+    vec_roc <- NULL
+
+    index_run <- 0
+
+    testthat::local_mocked_bindings(
+      run_iteration = function(data_source_run, ...) {
+        index_run <<- index_run + 1
+
+        tibble::tibble(label = "a", res_age = 100, roc = vec_roc[index_run])
+      }
+    )
+
+    list_roc <-
+      list(
+        stats::qlnorm(stats::ppoints(150), meanlog = 0, sdlog = 1.5),
+        stats::qnorm(stats::ppoints(150), mean = 1, sd = 0.1)
+      )
+
+    purrr::walk2(
+      .x = list_roc,
+      .y = c(TRUE, FALSE),
+      .f = ~ {
+        vec_roc <<- .x
+
+        index_run <<- 0
+
+        vec_warnings <- character(0)
+
+        output_console <-
+          utils::capture.output(
+            data_roc <-
+              base::withCallingHandlers(
+                base::suppressMessages(
+                  estimate_roc(
+                    data_source_community =
+                      purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+                    data_source_age =
+                      purrr::chuck(RRatepol::example_data, "sample_age", 1),
+                    working_units = "levels",
+                    standardise = TRUE,
+                    rand = 150,
+                    silent = FALSE
+                  )
+                ),
+                warning = function(w) {
+                  vec_warnings <<-
+                    c(vec_warnings, base::conditionMessage(w))
+                  base::invokeRestart("muffleWarning")
+                }
+              )
+          )
+
+        rand_recommended <-
+          check_rand(data_source = data_roc, silent = TRUE) %>%
+          purrr::chuck("rand_recommended")
+
+        is_warned <-
+          base::any(
+            base::grepl(
+              base::paste0(
+                "About ",
+                base::format(rand_recommended, scientific = FALSE),
+                " randomisation runs ('rand') are recommended"
+              ),
+              vec_warnings,
+              fixed = TRUE
+            )
+          )
+
+        testthat::expect_identical(is_warned, .y)
+
+        testthat::expect_identical(rand_recommended > 150, .y)
       }
     )
   }
