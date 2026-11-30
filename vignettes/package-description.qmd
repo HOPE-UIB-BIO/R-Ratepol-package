@@ -81,10 +81,12 @@ Assemblage data are converted to proportions before dissimilarity is computed by
 ## Randomisation
 
 Because both age estimates and assemblage counts carry statistical uncertainty, `estimate_roc()` can be run many times (`rand`) and results summarised across runs (Birks & Gordon, 1985). Two sources of uncertainty can be propagated independently or together. The runs can be spread over several cores with `use_parallel`; see [Parallel computation and HPC](parallel-computation.html).
+How many runs a record needs can be estimated with `check_rand()`; see [Choosing the number of runs](parallel-computation.html#choosing-the-number-of-runs).
 
 ### Age-model uncertainty
 
-When `age_uncertainty` is supplied, each run draws one row at random from the matrix to use as the age sequence for that iteration. WU pairs therefore have slightly different time positions and $\Delta t$ values across runs. The final RoC value for each WU pair is reported as the median across all runs; the 95th quantile is reported as an upper uncertainty bound.
+When `age_uncertainty` is supplied, each run draws one row at random from the matrix to use as the age sequence for that iteration. WU pairs therefore have slightly different time positions and $\Delta t$ values across runs.
+The final RoC value for each WU pair is reported as the median across all runs; the 2.5 % and 97.5 % quantiles are reported as the bounds of a 95 % interval.
 
 ### Assemblage standardisation
 

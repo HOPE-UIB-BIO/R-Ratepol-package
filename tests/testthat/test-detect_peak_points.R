@@ -173,3 +173,46 @@ testthat::test_that(
     )
   }
 )
+
+# The output of estimate_roc() has the Monte Carlo error columns, which
+#    check_rand() needs; detect_peak_points() must not drop them
+testthat::test_that(
+  "detect_peak_points() keeps all input columns and adds Peak",
+  {
+    data_source <-
+      make_roc_data()
+
+    vec_methods <-
+      c(
+        "threshold",
+        "trend_linear",
+        "trend_non_linear",
+        "GAM_deriv",
+        "SNI"
+      )
+
+    purrr::walk(
+      .x = vec_methods,
+      .f = function(sel_method) {
+        result <-
+          detect_peak_points(
+            data_source = data_source,
+            sel_method = sel_method,
+            sd_threshold = 2
+          )
+
+        testthat::expect_named(
+          result,
+          c(base::names(data_source), "Peak")
+        )
+
+        testthat::expect_equal(
+          dplyr::select(result, -"Peak"),
+          data_source
+        )
+
+        testthat::expect_type(purrr::chuck(result, "Peak"), "logical")
+      }
+    )
+  }
+)

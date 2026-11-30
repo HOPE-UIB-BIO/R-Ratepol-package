@@ -37,8 +37,9 @@ a point to be classified as a peak (default = 2). Used by
 \code{"trend_linear"} and \code{"trend_non_linear"}.}
 }
 \value{
-The input \code{tibble} with an additional \code{logical} column \code{Peak} that
-is \code{TRUE} for samples identified as significant peak points.
+The input \code{tibble} with all its columns and an additional \code{logical}
+column \code{Peak} that is \code{TRUE} for samples identified as significant peak
+points. The output can therefore be passed to \code{\link[=check_rand]{check_rand()}}.
 }
 \description{
 Detect points of sudden increase in Rate-of-Change values from the
@@ -88,5 +89,5 @@ marginal likelihood estimation of semiparametric generalized linear
 models. J. R. Stat. Soc. Ser. B Stat. Methodol. 73, 3-36.
 }
 \seealso{
-\code{\link[=estimate_roc]{estimate_roc()}}, \code{\link[=plot_roc]{plot_roc()}}
+\code{\link[=estimate_roc]{estimate_roc()}}, \code{\link[=check_rand]{check_rand()}}, \code{\link[=plot_roc]{plot_roc()}}
 }

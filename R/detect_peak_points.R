@@ -28,9 +28,10 @@
 #' a point to be classified as a peak (default = 2). Used by
 #' `"trend_linear"` and `"trend_non_linear"`.
 #' @return
-#' The input `tibble` with an additional `logical` column `Peak` that
-#' is `TRUE` for samples identified as significant peak points.
-#' @seealso [estimate_roc()], [plot_roc()]
+#' The input `tibble` with all its columns and an additional `logical`
+#' column `Peak` that is `TRUE` for samples identified as significant peak
+#' points. The output can therefore be passed to [check_rand()].
+#' @seealso [estimate_roc()], [check_rand()], [plot_roc()]
 #' @references
 #' Kelly, R.F., Higuera, P.E., Barrett, C.M., Feng Sheng, H., 2011.
 #' A signal-to-noise index to quantify the potential for peak detection
@@ -130,18 +131,17 @@ detect_peak_points <-
 
       # mark points that are abowe the linear model
       #   (exactly sd_threshold SD higher than prediction)
-      data_source$pred_linear <-
+      vec_pred_linear <-
         make_trend(
           data_source = data_source,
           sel_method = "linear"
         )
 
-      data_source$residuals <-
-        data_source$ROC - data_source$pred_linear
+      vec_residuals <-
+        purrr::chuck(data_source, "ROC") - vec_pred_linear
 
       data_source$Peak <-
-        (data_source$residuals) >
-          (sd_threshold * stats::sd(data_source$residuals))
+        vec_residuals > (sd_threshold * stats::sd(vec_residuals))
     }
 
     #----------------------------------------------------------#
@@ -153,18 +153,17 @@ detect_peak_points <-
       util_check_col_names(data_source, "Age")
       # mark points that are abowe the GAM model
       #   (exactly sd_threshold SD higher than GAM prediction)
-      data_source$pred_gam <-
+      vec_pred_gam <-
         make_trend(
           data_source = data_source,
           sel_method = "non_linear"
         )
 
-      data_source$residuals <-
-        data_source$ROC - data_source$pred_gam
+      vec_residuals <-
+        purrr::chuck(data_source, "ROC") - vec_pred_gam
 
       data_source$Peak <-
-        (data_source$residuals) >
-          (sd_threshold * stats::sd(data_source$residuals))
+        vec_residuals > (sd_threshold * stats::sd(vec_residuals))
     }
 
     #----------------------------------------------------------#
@@ -234,16 +233,7 @@ detect_peak_points <-
     # 6. save result  -----
     #----------------------------------------------------------#
 
-    data_result <-
-      data_source %>%
-      dplyr::select(
-        "Working_Unit",
-        "Age",
-        "ROC",
-        "ROC_up",
-        "ROC_dw",
-        "Peak"
-      )
-
-    return(data_result)
+    # Keep all input columns, including the Monte Carlo error columns of
+    #   estimate_roc() needed by check_rand()
+    return(data_source)
   }

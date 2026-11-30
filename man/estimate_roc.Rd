@@ -118,7 +118,9 @@ not used), and it is deterministic unless samples are selected at
 random (\code{bin_selection = "random"} with \code{working_units = "bins"} or
 \code{"MW"}) or counts are rarefied (\code{standardise = TRUE}). With these
 settings or with \code{age_uncertainty}, fewer than 100 runs (including
-\code{NULL}) give a warning unless \code{silent = TRUE}.}
+\code{NULL}) give a warning unless \code{silent = TRUE}. With 100 runs or more,
+a warning gives the recommended number of runs when the Monte Carlo
+error is too large (see Details and \code{\link[=check_rand]{check_rand()}}).}
 
 \item{use_parallel}{Controls parallel computation of randomisation runs.
 \itemize{
@@ -149,11 +151,23 @@ per \code{time_standardisation} years. Defaults to \code{bin_size} when \code{NU
 \code{verbose}).}
 }
 \value{
-A \code{tibble} with one row per Working Unit pair, containing columns:
+A \code{tibble} with one row per Working Unit (WU) pair, sorted by age, with
+columns:
 \itemize{
-\item \code{Age} - mean age of the WU pair
-\item \code{ROC} - median RoC score across all randomisation runs
-\item \code{ROC_up} - 95th-quantile RoC score (upper uncertainty bound)
+\item \code{Working_Unit} - label of the WU pair
+\item \code{Age} - median age of the WU pair across randomisation runs
+\item \code{ROC} - median RoC score across randomisation runs
+\item \code{ROC_up} - 97.5 \% quantile of RoC across randomisation runs,
+the upper bound of the 95 \% interval
+\item \code{ROC_dw} - 2.5 \% quantile of RoC across randomisation runs, the
+lower bound of the 95 \% interval
+\item \code{n_runs} - number of randomisation runs with a RoC value for the
+WU pair
+\item \code{ROC_mc_error}, \code{ROC_up_mc_error}, \code{ROC_dw_mc_error} - Monte
+Carlo standard errors of \code{ROC}, \code{ROC_up}, and \code{ROC_dw}: how much these
+values vary between calls with different seeds. \code{NA} when there are
+too few runs to estimate them, for example with \code{rand = NULL}.
+Estimates from fewer than 100 runs are unreliable (see \code{\link[=check_rand]{check_rand()}}).
 }
 }
 \description{
@@ -169,7 +183,18 @@ repeated \code{rand} times; in each run, one age sequence is drawn at
 random from \code{age_uncertainty} (if supplied) and, when
 \code{standardise = TRUE}, assemblage counts are independently rarefied.
 The final RoC value for each WU pair is the median across all runs;
-the 95th quantile is returned as an upper uncertainty bound.
+the 2.5 \% and 97.5 \% quantiles are returned as the bounds of a 95 \%
+interval.
+
+With a finite number of runs, these summaries have Monte Carlo error,
+which falls with the square root of the number of runs. It is
+estimated for each WU pair as the exact bootstrap standard error of the
+order statistic nearest to each summary (Maritz and Jarrett, 1978),
+which is computed without resampling and draws no random numbers. With
+100 runs or more and \code{silent = FALSE}, a warning gives the recommended
+number of runs when the error exceeds 10 \% of the width of the 95 \%
+interval in at least 10 \% of the assessed WU pairs. Use \code{\link[=check_rand]{check_rand()}}
+for details and other tolerances.
 }
 \examples{
 \dontrun{
@@ -203,9 +228,13 @@ Grimm, E.C., Jacobson, G.L., 1992. Fossil-pollen evidence for abrupt
 climate changes during the past 18000 years in eastern North America.
 Clim. Dyn. 6, 179-184.
 
+Maritz, J. S., Jarrett, R. G., 1978. A note on estimating the variance
+of the sample median. Journal of the American Statistical Association
+73, 194-196. \doi{10.1080/01621459.1978.10480027}
+
 Wilkinson, L., 2005. The Grammar of Graphics. Springer-Verlag,
 New York.
 }
 \seealso{
-\code{\link[=detect_peak_points]{detect_peak_points()}}, \code{\link[=plot_roc]{plot_roc()}}
+\code{\link[=check_rand]{check_rand()}}, \code{\link[=detect_peak_points]{detect_peak_points()}}, \code{\link[=plot_roc]{plot_roc()}}
 }

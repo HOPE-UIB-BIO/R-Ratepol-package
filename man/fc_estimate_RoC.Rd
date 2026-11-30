@@ -141,7 +141,9 @@ not used), and it is deterministic unless samples are selected at
 random (\code{bin_selection = "random"} with \code{working_units = "bins"} or
 \code{"MW"}) or counts are rarefied (\code{standardise = TRUE}). With these
 settings or with \code{age_uncertainty}, fewer than 100 runs (including
-\code{NULL}) give a warning unless \code{silent = TRUE}.}
+\code{NULL}) give a warning unless \code{silent = TRUE}. With 100 runs or more,
+a warning gives the recommended number of runs when the Monte Carlo
+error is too large (see Details and \code{\link[=check_rand]{check_rand()}}).}
 
 \item{use_parallel}{Controls parallel computation of randomisation runs.
 \itemize{

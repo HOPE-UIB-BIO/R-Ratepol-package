@@ -93,7 +93,9 @@
 #' random (`bin_selection = "random"` with `working_units = "bins"` or
 #' `"MW"`) or counts are rarefied (`standardise = TRUE`). With these
 #' settings or with `age_uncertainty`, fewer than 100 runs (including
-#' `NULL`) give a warning unless `silent = TRUE`.
+#' `NULL`) give a warning unless `silent = TRUE`. With 100 runs or more,
+#' a warning gives the recommended number of runs when the Monte Carlo
+#' error is too large (see Details and [check_rand()]).
 #' @param use_parallel
 #' Controls parallel computation of randomisation runs.
 #' \itemize{
@@ -123,11 +125,23 @@
 #' `logical`. If `TRUE`, suppress all console output (overrides
 #' `verbose`).
 #' @return
-#' A `tibble` with one row per Working Unit pair, containing columns:
+#' A `tibble` with one row per Working Unit (WU) pair, sorted by age, with
+#' columns:
 #' \itemize{
-#' \item `Age` - mean age of the WU pair
-#' \item `ROC` - median RoC score across all randomisation runs
-#' \item `ROC_up` - 95th-quantile RoC score (upper uncertainty bound)
+#' \item `Working_Unit` - label of the WU pair
+#' \item `Age` - median age of the WU pair across randomisation runs
+#' \item `ROC` - median RoC score across randomisation runs
+#' \item `ROC_up` - 97.5 % quantile of RoC across randomisation runs,
+#' the upper bound of the 95 % interval
+#' \item `ROC_dw` - 2.5 % quantile of RoC across randomisation runs, the
+#' lower bound of the 95 % interval
+#' \item `n_runs` - number of randomisation runs with a RoC value for the
+#' WU pair
+#' \item `ROC_mc_error`, `ROC_up_mc_error`, `ROC_dw_mc_error` - Monte
+#' Carlo standard errors of `ROC`, `ROC_up`, and `ROC_dw`: how much these
+#' values vary between calls with different seeds. `NA` when there are
+#' too few runs to estimate them, for example with `rand = NULL`.
+#' Estimates from fewer than 100 runs are unreliable (see [check_rand()]).
 #' }
 #' @details
 #' RoC between two consecutive WUs is computed as dissimilarity divided
@@ -137,9 +151,20 @@
 #' random from `age_uncertainty` (if supplied) and, when
 #' `standardise = TRUE`, assemblage counts are independently rarefied.
 #' The final RoC value for each WU pair is the median across all runs;
-#' the 95th quantile is returned as an upper uncertainty bound.
+#' the 2.5 % and 97.5 % quantiles are returned as the bounds of a 95 %
+#' interval.
+#'
+#' With a finite number of runs, these summaries have Monte Carlo error,
+#' which falls with the square root of the number of runs. It is
+#' estimated for each WU pair as the exact bootstrap standard error of the
+#' order statistic nearest to each summary (Maritz and Jarrett, 1978),
+#' which is computed without resampling and draws no random numbers. With
+#' 100 runs or more and `silent = FALSE`, a warning gives the recommended
+#' number of runs when the error exceeds 10 % of the width of the 95 %
+#' interval in at least 10 % of the assessed WU pairs. Use [check_rand()]
+#' for details and other tolerances.
 #' @seealso
-#' [detect_peak_points()], [plot_roc()]
+#' [check_rand()], [detect_peak_points()], [plot_roc()]
 #' @references
 #' Birks, H.J.B., Gordon, A.D., 1985. Numerical Methods in Quaternary
 #' Pollen Analysis. Academic Press, London.
@@ -150,6 +175,10 @@
 #' Grimm, E.C., Jacobson, G.L., 1992. Fossil-pollen evidence for abrupt
 #' climate changes during the past 18000 years in eastern North America.
 #' Clim. Dyn. 6, 179-184.
+#'
+#' Maritz, J. S., Jarrett, R. G., 1978. A note on estimating the variance
+#' of the sample median. Journal of the American Statistical Association
+#' 73, 194-196. \doi{10.1080/01621459.1978.10480027}
 #'
 #' Wilkinson, L., 2005. The Grammar of Graphics. Springer-Verlag,
 #' New York.
@@ -740,14 +769,31 @@ estimate_roc <- function(
       Age = stats::median(.data$res_age, na.rm = TRUE),
       ROC = stats::median(.data$roc, na.rm = TRUE),
       ROC_up = stats::quantile(.data$roc, 0.975, na.rm = TRUE),
-      ROC_dw = stats::quantile(.data$roc, 0.025, na.rm = TRUE)
+      ROC_dw = stats::quantile(.data$roc, 0.025, na.rm = TRUE),
+      n_runs = base::sum(!base::is.na(.data$roc)),
+      ROC_mc_error = util_estimate_quantile_se(
+        vec_values = .data$roc,
+        prob = 0.5
+      ),
+      ROC_up_mc_error = util_estimate_quantile_se(
+        vec_values = .data$roc,
+        prob = 0.975
+      ),
+      ROC_dw_mc_error = util_estimate_quantile_se(
+        vec_values = .data$roc,
+        prob = 0.025
+      )
     ) %>%
     dplyr::select(
       Working_Unit = "label",
       "Age",
       "ROC",
       "ROC_up",
-      "ROC_dw"
+      "ROC_dw",
+      "n_runs",
+      "ROC_mc_error",
+      "ROC_up_mc_error",
+      "ROC_dw_mc_error"
     )
 
   # reduce results by the focus age time
@@ -763,6 +809,41 @@ estimate_roc <- function(
   results_full_fin <-
     results_full %>%
     dplyr::arrange(.data$Age)
+
+  # Below 100 runs, the error estimate is unreliable and the warnings
+  #    before the estimation already recommend more runs. The unrounded
+  #    90th percentile of the runs needed is compared with rand, so that,
+  #    for example, rand = 150 warns when 190 runs are needed but not when
+  #    120 are, although both round up to a recommendation of 200.
+  if (
+    isFALSE(silent) && isFALSE(is.null(rand)) && rand >= 100
+  ) {
+    list_rand <-
+      util_recommend_rand(
+        data_source = results_full_fin,
+        tolerance = 0.10
+      )
+
+    runs_needed_p90 <-
+      purrr::chuck(list_rand, "runs_needed_p90")
+
+    if (
+      isFALSE(is.na(runs_needed_p90)) && runs_needed_p90 > rand
+    ) {
+      util_output_warning(
+        msg = paste0(
+          "The Monte Carlo error of the RoC estimates exceeds 10 % of the ",
+          "95 % interval width in at least 10 % of the assessed Working ",
+          "Units. About ",
+          base::format(
+            purrr::chuck(list_rand, "rand_recommended"),
+            scientific = FALSE
+          ),
+          " randomisation runs ('rand') are recommended; see check_rand()."
+        )
+      )
+    }
+  }
 
   # time duration output
   end_time <- Sys.time()
