@@ -77,6 +77,8 @@ Starting the workers and sending them the data takes time, so the time saved is 
 The table below compares elapsed times for the first record of `example_data` with age uncertainty, Shepard's 5-term filter, moving-window binning, and taxa standardisation.
 
 ```{r benchmark-setup, message=FALSE, warning=FALSE}
+#| code-fold: true
+#| code-summary: "Show the benchmark settings"
 library(RRatepol)
 
 n_cores_available <-
@@ -101,6 +103,8 @@ list_cache_key <-
 ```
 
 ```{r benchmark, cache=TRUE, cache.extra=list_cache_key, message=FALSE, warning=FALSE}
+#| code-fold: true
+#| code-summary: "Show the benchmark code"
 data_benchmark <-
   tidyr::expand_grid(
     rand = vec_rand,
@@ -147,6 +151,8 @@ benchmark_os <-
 ```
 
 ```{r benchmark-table}
+#| code-fold: true
+#| code-summary: "Show the table code"
 data_benchmark_wide <-
   data_benchmark %>%
   dplyr::mutate(
@@ -231,9 +237,12 @@ This error falls with the square root of the number of runs, so halving it takes
 The bounds of the interval (`ROC_up` and `ROC_dw`) need more runs than the median, because they rest on the few most extreme runs.
 
 `check_rand()` turns these errors into a recommended number of runs: the number at which the error is below 10 % of the width of the 95 % interval in 90 % of the working units.
-A practical approach is to estimate RoC with 100 runs first, check the result, and repeat the estimation with the recommended number of runs:
+A practical approach has three steps: estimate RoC with 100 runs as a pilot, check the pilot, and repeat the estimation with the recommended number of runs.
 
-```{r check-rand, warning=FALSE}
+First, the pilot with 100 runs.
+With `silent = FALSE`, `estimate_roc()` warns when the Monte Carlo error is too large and gives the recommended number of runs:
+
+```{r check-rand-pilot}
 base::set.seed(900723)
 
 data_roc_pilot <-
@@ -251,16 +260,49 @@ data_roc_pilot <-
     standardise = TRUE,
     n_individuals = 150,
     rand = 100,
-    silent = TRUE
+    silent = FALSE
   )
+```
 
+Second, `check_rand()` shows how many working units were assessed, in how many of them the error is too large, and the recommended number of runs:
+
+```{r check-rand}
 list_rand <-
   RRatepol::check_rand(data_source = data_roc_pilot)
 ```
 
 For this record and these settings, `check_rand()` recommends `r purrr::chuck(list_rand, "rand_recommended")` runs.
 The `tolerance` argument of `check_rand()` sets another precision; a tolerance of 0.05 needs about four times more runs than the default 0.10.
-With 100 runs or more and `silent = FALSE`, `estimate_roc()` also warns when more runs are recommended.
+
+Third, the final estimate with the recommended number of runs, spread over all available cores:
+
+```{r check-rand-final}
+rand_final <-
+  purrr::chuck(list_rand, "rand_recommended")
+
+base::set.seed(900723)
+
+data_roc_final <-
+  RRatepol::estimate_roc(
+    data_source_community =
+      purrr::chuck(example_data, "pollen_data", 1),
+    data_source_age =
+      purrr::chuck(example_data, "sample_age", 1),
+    age_uncertainty =
+      purrr::chuck(example_data, "age_uncertainty", 1),
+    smooth_method = "shep",
+    working_units = "MW",
+    bin_size = 500,
+    number_of_shifts = 5,
+    standardise = TRUE,
+    n_individuals = 150,
+    rand = rand_final,
+    use_parallel = TRUE,
+    silent = FALSE
+  )
+```
+
+If the final estimate still warns, repeat it with the new recommendation.
 The estimate of the error is itself uncertain, so the recommendation varies somewhat between seeds; it is meant as a guide, not an exact number.
 
 ## Reproducible parallel results
