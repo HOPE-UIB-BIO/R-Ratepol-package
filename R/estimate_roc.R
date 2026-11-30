@@ -17,7 +17,8 @@
 #' \itemize{
 #' \item A `matrix` with one column per sample and one row per age sequence
 #' drawn from a posterior age-depth model. One row is randomly selected at
-#' the start of each randomisation run.
+#' the start of each randomisation run. Used only when `rand` is set; with
+#' `rand = NULL`, the single run uses the point ages.
 #' \item `NULL` (default) - age uncertainties are not used.
 #' }
 #' @param smooth_method
@@ -86,8 +87,13 @@
 #' `logical`. If `TRUE` (default), community data are converted to
 #' proportions before dissimilarity is computed.
 #' @param rand
-#' `numeric`. Number of randomisation runs. Set to `NULL` (default) to
-#' skip randomisation and use a single deterministic run.
+#' `numeric`. Number of randomisation runs. Set to `NULL` (default) for a
+#' single run. The single run uses the point ages (`age_uncertainty` is
+#' not used), and it is deterministic unless samples are selected at
+#' random (`bin_selection = "random"` with `working_units = "bins"` or
+#' `"MW"`) or counts are rarefied (`standardise = TRUE`). With these
+#' settings or with `age_uncertainty`, fewer than 100 runs (including
+#' `NULL`) give a warning unless `silent = TRUE`.
 #' @param use_parallel
 #' Controls parallel computation of randomisation runs.
 #' \itemize{
@@ -152,7 +158,7 @@
 #' \dontrun{
 #' data("example_data", package = "RRatepol")
 #'
-#' # `rand = NULL` uses a single deterministic run. For robust results,
+#' # `rand = NULL` uses a single run. For robust results,
 #' # increase to e.g. `rand = 1e3` with `use_parallel = TRUE`.
 #' sequence_01 <-
 #'   estimate_roc(
@@ -365,14 +371,32 @@ estimate_roc <- function(
     )
   }
 
-  if (isFALSE(is.null(age_uncertainty))) {
+  # rand = NULL means a single run (see prepare_data()), which is below the
+  #    recommended number of runs
+  is_low_rand <-
+    is.null(rand) || rand < 100
+
+  # A single run uses the point ages, so age_uncertainty needs rand
+  if (isFALSE(is.null(age_uncertainty)) && is.null(rand)) {
+    if (isFALSE(silent)) {
+      util_output_warning(
+        paste(
+          "'age_uncertainty' is not used with 'rand' = NULL;",
+          "the single run uses the point ages.",
+          "Set 'rand' to use 'age_uncertainty'"
+        )
+      )
+    }
+  }
+
+  if (isFALSE(is.null(age_uncertainty)) && isFALSE(is.null(rand))) {
     if (isFALSE(silent)) {
       util_output_comment(
         "'age_uncertainty' will be used for in the RoC estimation"
       )
     }
 
-    if (rand < 100) {
+    if (isTRUE(is_low_rand)) {
       if (isFALSE(silent)) {
         util_output_warning(
           paste(
@@ -423,7 +447,7 @@ estimate_roc <- function(
         )
       }
 
-      if (rand < 100) {
+      if (isTRUE(is_low_rand)) {
         if (isFALSE(silent)) {
           util_output_warning(
             paste(
@@ -478,7 +502,7 @@ estimate_roc <- function(
       )
     }
 
-    if (rand < 100) {
+    if (isTRUE(is_low_rand)) {
       if (isFALSE(silent)) {
         util_output_warning(
           paste(
