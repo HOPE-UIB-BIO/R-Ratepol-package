@@ -106,6 +106,11 @@ After RoC has been estimated, `detect_peak_points()` identifies statistically si
 
 - **Signal-to-noise index** (`sel_method = "SNI"`): The SNI approach of Kelly et al. (2011), originally developed for sediment-charcoal records, is applied to the RoC sequence. A point is significant if its SNI value exceeds 3.
 
+The trends of the linear trend, non-linear trend, F-deriv GAM, and signal-to-noise index methods assume a Gamma distribution of RoC with a log link, which is defined only for values above zero.
+RoC is zero between two Working Units with identical composition, which can happen after smoothing.
+For fitting the trend only, such values are replaced by half of the smallest RoC value above zero, and `detect_peak_points()` warns how many values were replaced.
+The RoC values returned and the residuals compared with the trend are the original ones.
+
 ## References
 
 Birks, H.J.B., Gordon, A.D., 1985. Numerical Methods in Quaternary Pollen Analysis. Academic Press, London.
