@@ -29,6 +29,17 @@ A release is prepared on its version branch:
 
 Keep generated documentation, behaviour changes, and release metadata in separate commits unless the user combines them deliberately.
 
+## Before opening a pull request
+
+When the branch adds functions or changes the code of existing functions in `R/`, check test coverage locally before opening the pull request. Codecov reports coverage in CI only after the pull request exists, so the check runs first.
+
+1. In a fresh R session from the package root, run `cov <- covr::package_coverage()`, then `covr::zero_coverage(cov)`.
+2. Compare the uncovered lines with the branch diff (`git diff <version branch>...HEAD -- R/`). Every new or changed line in a new or changed function must be covered by a test.
+3. If any such line is uncovered, add tests following `.ai/r-functions.md` and run the check again. Do not open the pull request until the changed code is fully covered.
+4. If a line cannot reasonably be tested, report it to the user with the reason and let the user decide. Never add `# nocov` markers or exclusions without the user's approval.
+
+Report the coverage result (total package coverage and coverage of the changed files) in the pull-request text under what was checked.
+
 ## Issue, pull-request, and comment text
 
 Write for a reader who knows ecology and R but has never seen this work and has not read any plan, chat, or other issue. The text must explain itself; links support it and never replace it.
