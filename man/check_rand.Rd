@@ -76,6 +76,7 @@ roc_pilot <-
     data_source_age = example_data$sample_age[[1]],
     standardise = TRUE,
     rand = 100,
+    seed = 900723,
     silent = TRUE
   )
 

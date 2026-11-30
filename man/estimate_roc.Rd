@@ -22,6 +22,7 @@ estimate_roc(
   tranform_to_proportions = TRUE,
   rand = NULL,
   use_parallel = FALSE,
+  seed = NULL,
   interest_threshold = NULL,
   time_standardisation = NULL,
   verbose = FALSE,
@@ -135,9 +136,23 @@ core.
 }
 When the runs draw random numbers (random bin selection or
 \code{standardise = TRUE}), each run has its own random-number stream,
-created from the main session's generator. Calling \code{\link[=set.seed]{set.seed()}} before
-\code{estimate_roc()} therefore gives identical results for any value of
+created before the runs start. Seeded results (see Details of
+\code{\link[=estimate_roc]{estimate_roc()}}) are therefore identical for any value of
 \code{use_parallel} and \code{silent}.}
+
+\item{seed}{Seed of the random draws of the call: the age sequences drawn from
+\code{age_uncertainty}, random bin selection, and rarefaction.
+\itemize{
+\item \code{NULL} (default) - the random-number generator of the R session is
+used, so the results depend on its state. Call \code{\link[=set.seed]{set.seed()}} right before
+\code{estimate_roc()} for reproducible results.
+\item A single whole \code{numeric} between \code{-.Machine$integer.max} and
+\code{.Machine$integer.max} - all random draws of the call come from a
+generator seeded with \code{seed}, and the generator of the R session is left
+unchanged. The same \code{seed} and settings give identical results in any R
+session, whatever random draws came before the call.
+}
+See Details.}
 
 \item{interest_threshold}{\code{numeric}. Optional. Samples older than this age are excluded from
 the output.}
@@ -195,6 +210,19 @@ which is computed without resampling and draws no random numbers. With
 number of runs when the error exceeds 10 \% of the width of the 95 \%
 interval in at least 10 \% of the assessed WU pairs. Use \code{\link[=check_rand]{check_rand()}}
 for details and other tolerances.
+
+Results are reproducible in two ways. With \code{seed}, a call gives the same
+results whatever random draws came before it in the R session, and it
+leaves the generator of the session unchanged. It draws with R's default
+generator (\code{"Mersenne-Twister"} with the \code{"Inversion"} normal kind and
+the \code{"Rejection"} sample kind), whatever kind the session uses, so
+\code{seed = x} gives the same results as \code{set.seed(x)} followed by a call
+with \code{seed = NULL} in a session with the default generator. With
+\code{seed = NULL}, \code{\link[=set.seed]{set.seed()}} right before the call also gives
+reproducible results, but any random draw in between, for example an
+earlier call of \code{estimate_roc()} in a loop over records, changes them,
+and the call advances the generator of the session when it draws random
+numbers.
 }
 \examples{
 \dontrun{

@@ -158,8 +158,8 @@ core.
 }
 When the runs draw random numbers (random bin selection or
 \code{standardise = TRUE}), each run has its own random-number stream,
-created from the main session's generator. Calling \code{\link[=set.seed]{set.seed()}} before
-\code{estimate_roc()} therefore gives identical results for any value of
+created before the runs start. Seeded results (see Details of
+\code{\link[=estimate_roc]{estimate_roc()}}) are therefore identical for any value of
 \code{use_parallel} and \code{silent}.}
 
 \item{interest_threshold}{\code{numeric}. Optional. Samples older than this age are excluded from

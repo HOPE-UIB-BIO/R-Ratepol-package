@@ -56,6 +56,7 @@
 #'     working_units = "MW",
 #'     rand = 1e3,
 #'     use_parallel = TRUE,
+#'     seed = 900723,
 #'     dissimilarity_coefficient = "chisq"
 #'   )
 #'

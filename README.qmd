@@ -163,7 +163,8 @@ sequence_02 <-
     standardise = TRUE,
     n_individuals = 150,
     rand = 1000,
-    use_parallel = TRUE
+    use_parallel = TRUE,
+    seed = 900723
   )
 ```
 
@@ -191,7 +192,8 @@ sequence_03 <-
     standardise = TRUE,
     n_individuals = 150,
     rand = 1000,
-    use_parallel = TRUE
+    use_parallel = TRUE,
+    seed = 900723
   )
 ```
 
