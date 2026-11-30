@@ -1259,3 +1259,309 @@ testthat::test_that(
     )
   }
 )
+
+# ================================================================ #
+# 8. Monte Carlo error                                             #
+# ================================================================ #
+
+testthat::test_that(
+  "estimate_roc() returns the Monte Carlo error columns",
+  {
+    base::set.seed(900723)
+
+    res <-
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        working_units = "levels",
+        standardise = TRUE,
+        rand = 20,
+        silent = TRUE
+      )
+
+    testthat::expect_named(
+      res,
+      c(
+        "Working_Unit",
+        "Age",
+        "ROC",
+        "ROC_up",
+        "ROC_dw",
+        "n_runs",
+        "ROC_mc_error",
+        "ROC_up_mc_error",
+        "ROC_dw_mc_error"
+      )
+    )
+
+    testthat::expect_identical(
+      base::max(dplyr::pull(res, "n_runs")),
+      20L
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() gives one run and no errors with rand = NULL",
+  {
+    res <-
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        working_units = "levels",
+        rand = NULL,
+        silent = TRUE
+      )
+
+    testthat::expect_true(base::all(dplyr::pull(res, "n_runs") == 1L))
+
+    purrr::walk(
+      .x = c("ROC_mc_error", "ROC_up_mc_error", "ROC_dw_mc_error"),
+      .f = ~ testthat::expect_true(
+        base::all(base::is.na(dplyr::pull(res, .x)))
+      )
+    )
+  }
+)
+
+# The mocked runs return known RoC values for two working units, so the
+#    summaries and errors can be computed directly. Working unit b has no
+#    value in 30 of the 150 runs.
+testthat::test_that(
+  "estimate_roc() computes the Monte Carlo errors across runs",
+  {
+    vec_roc_a <-
+      stats::qnorm(stats::ppoints(150), mean = 1, sd = 0.1)
+
+    vec_roc_b <-
+      c(base::rep(NA_real_, 30), base::seq(0.5, 1.5, length.out = 120))
+
+    index_run <- 0
+
+    testthat::local_mocked_bindings(
+      run_iteration = function(data_source_run, ...) {
+        index_run <<- index_run + 1
+
+        tibble::tibble(
+          label = c("a", "b"),
+          res_age = c(100, 200),
+          roc = c(vec_roc_a[index_run], vec_roc_b[index_run])
+        )
+      }
+    )
+
+    res <-
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        working_units = "levels",
+        standardise = TRUE,
+        rand = 150,
+        silent = TRUE
+      )
+
+    testthat::expect_identical(dplyr::pull(res, "n_runs"), c(150L, 120L))
+
+    purrr::walk2(
+      .x = list(vec_roc_a, vec_roc_b),
+      .y = 1:2,
+      .f = ~ {
+        data_row <-
+          dplyr::slice(res, .y)
+
+        # The summaries themselves are unchanged
+        testthat::expect_equal(
+          dplyr::pull(data_row, "ROC"),
+          stats::median(.x, na.rm = TRUE),
+          tolerance = 1e-8
+        )
+
+        testthat::expect_equal(
+          base::unname(dplyr::pull(data_row, "ROC_up")),
+          base::unname(stats::quantile(.x, 0.975, na.rm = TRUE)),
+          tolerance = 1e-8
+        )
+
+        testthat::expect_equal(
+          base::unname(dplyr::pull(data_row, "ROC_dw")),
+          base::unname(stats::quantile(.x, 0.025, na.rm = TRUE)),
+          tolerance = 1e-8
+        )
+
+        testthat::expect_equal(
+          dplyr::pull(data_row, "ROC_mc_error"),
+          util_estimate_quantile_se(vec_values = .x, prob = 0.5),
+          tolerance = 1e-8
+        )
+
+        testthat::expect_equal(
+          dplyr::pull(data_row, "ROC_up_mc_error"),
+          util_estimate_quantile_se(vec_values = .x, prob = 0.975),
+          tolerance = 1e-8
+        )
+
+        testthat::expect_equal(
+          dplyr::pull(data_row, "ROC_dw_mc_error"),
+          util_estimate_quantile_se(vec_values = .x, prob = 0.025),
+          tolerance = 1e-8
+        )
+      }
+    )
+  }
+)
+
+# The tests below mock the runs (fast, known values) and the
+#    recommendation, and collect all warnings of the call.
+testthat::test_that(
+  "estimate_roc() warns when more runs are recommended",
+  {
+    vec_rand_recommended <- 500L
+
+    testthat::local_mocked_bindings(
+      run_iteration = function(data_source_run, ...) {
+        tibble::tibble(label = "a", res_age = 100, roc = 1)
+      },
+      util_recommend_rand = function(...) {
+        list(
+          rand_recommended = vec_rand_recommended,
+          data_mc_error = tibble::tibble()
+        )
+      }
+    )
+
+    # rand and the recommendation of the mock: well above, and the next
+    #    step of 100 runs
+    list_settings <-
+      list(
+        list(rand = 150, rand_recommended = 500L),
+        list(rand = 100, rand_recommended = 200L)
+      )
+
+    purrr::walk(
+      .x = list_settings,
+      .f = ~ {
+        vec_rand_recommended <<- purrr::chuck(.x, "rand_recommended")
+
+        vec_warnings <- character(0)
+
+        output_console <-
+          utils::capture.output(
+            base::withCallingHandlers(
+              base::suppressMessages(
+                estimate_roc(
+                  data_source_community =
+                    purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+                  data_source_age =
+                    purrr::chuck(RRatepol::example_data, "sample_age", 1),
+                  working_units = "levels",
+                  standardise = TRUE,
+                  rand = purrr::chuck(.x, "rand"),
+                  silent = FALSE
+                )
+              ),
+              warning = function(w) {
+                vec_warnings <<- c(vec_warnings, base::conditionMessage(w))
+                base::invokeRestart("muffleWarning")
+              }
+            )
+          )
+
+        testthat::expect_true(
+          base::any(
+            base::grepl(
+              base::paste0(
+                "About ",
+                purrr::chuck(.x, "rand_recommended"),
+                " randomisation runs ('rand') are recommended"
+              ),
+              vec_warnings,
+              fixed = TRUE
+            )
+          )
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() gives no recommendation when not needed",
+  {
+    n_calls <- 0
+
+    vec_rand_recommended <- 100L
+
+    testthat::local_mocked_bindings(
+      run_iteration = function(data_source_run, ...) {
+        tibble::tibble(label = "a", res_age = 100, roc = 1)
+      },
+      util_recommend_rand = function(...) {
+        n_calls <<- n_calls + 1
+
+        list(
+          rand_recommended = vec_rand_recommended,
+          data_mc_error = tibble::tibble()
+        )
+      }
+    )
+
+    # rand, silent, and the recommendation of the mock in each call:
+    #    enough runs, enough runs on the grid of 100 runs (150 is not told
+    #    to use 200), silent, and fewer than 100 runs
+    list_settings <-
+      list(
+        list(rand = 150, silent = FALSE, rand_recommended = 100L),
+        list(rand = 150, silent = FALSE, rand_recommended = 200L),
+        list(rand = 150, silent = TRUE, rand_recommended = 500L),
+        list(rand = 50, silent = FALSE, rand_recommended = 500L)
+      )
+
+    vec_n_calls_expected <- c(1, 1, 0, 0)
+
+    purrr::walk2(
+      .x = list_settings,
+      .y = vec_n_calls_expected,
+      .f = ~ {
+        n_calls <<- 0
+
+        vec_rand_recommended <<- purrr::chuck(.x, "rand_recommended")
+
+        vec_warnings <- character(0)
+
+        output_console <-
+          utils::capture.output(
+            base::withCallingHandlers(
+              base::suppressMessages(
+                estimate_roc(
+                  data_source_community =
+                    purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+                  data_source_age =
+                    purrr::chuck(RRatepol::example_data, "sample_age", 1),
+                  working_units = "levels",
+                  standardise = TRUE,
+                  rand = purrr::chuck(.x, "rand"),
+                  silent = purrr::chuck(.x, "silent")
+                )
+              ),
+              warning = function(w) {
+                vec_warnings <<- c(vec_warnings, base::conditionMessage(w))
+                base::invokeRestart("muffleWarning")
+              }
+            )
+          )
+
+        testthat::expect_false(
+          base::any(base::grepl("are recommended", vec_warnings))
+        )
+
+        testthat::expect_equal(n_calls, .y)
+      }
+    )
+  }
+)
