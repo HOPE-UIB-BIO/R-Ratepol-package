@@ -42,7 +42,8 @@ The first column must be named \code{sample_id} (\code{character}).}
 \itemize{
 \item A \code{matrix} with one column per sample and one row per age sequence
 drawn from a posterior age-depth model. One row is randomly selected at
-the start of each randomisation run.
+the start of each randomisation run. Used only when \code{rand} is set; with
+\code{rand = NULL}, the single run uses the point ages.
 \item \code{NULL} (default) - age uncertainties are not used.
 }}
 
@@ -111,8 +112,13 @@ See \code{vegan::vegdist()} for details.
 \item{tranform_to_proportions}{\code{logical}. If \code{TRUE} (default), community data are converted to
 proportions before dissimilarity is computed.}
 
-\item{rand}{\code{numeric}. Number of randomisation runs. Set to \code{NULL} (default) to
-skip randomisation and use a single deterministic run.}
+\item{rand}{\code{numeric}. Number of randomisation runs. Set to \code{NULL} (default) for a
+single run. The single run uses the point ages (\code{age_uncertainty} is
+not used), and it is deterministic unless samples are selected at
+random (\code{bin_selection = "random"} with \code{working_units = "bins"} or
+\code{"MW"}) or counts are rarefied (\code{standardise = TRUE}). With these
+settings or with \code{age_uncertainty}, fewer than 100 runs (including
+\code{NULL}) give a warning unless \code{silent = TRUE}.}
 
 \item{use_parallel}{Controls parallel computation of randomisation runs.
 \itemize{
@@ -169,7 +175,7 @@ the 95th quantile is returned as an upper uncertainty bound.
 \dontrun{
 data("example_data", package = "RRatepol")
 
-# `rand = NULL` uses a single deterministic run. For robust results,
+# `rand = NULL` uses a single run. For robust results,
 # increase to e.g. `rand = 1e3` with `use_parallel = TRUE`.
 sequence_01 <-
   estimate_roc(
