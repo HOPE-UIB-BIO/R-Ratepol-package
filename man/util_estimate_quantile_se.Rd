@@ -22,8 +22,11 @@ bootstrap is unreliable for the smallest and largest value.
 \description{
 Estimate the Monte Carlo standard error of a quantile of the RoC values
 across randomisation runs as the exact bootstrap standard error of the
-sample quantile (Maritz and Jarrett, 1978). It is computed without
-resampling, so it draws no random numbers.
+order statistic nearest to the quantile (Maritz and Jarrett, 1978). It
+is computed without resampling, so it draws no random numbers.
+\code{\link[=estimate_roc]{estimate_roc()}} reports interpolated quantiles (\code{\link[stats:quantile]{stats::quantile()}},
+type 7), so the estimate refers to the nearest order statistic rather
+than to the reported value.
 }
 \details{
 The estimator weights the sorted values \code{x_(i)} with

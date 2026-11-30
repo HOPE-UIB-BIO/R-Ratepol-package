@@ -10,7 +10,9 @@ check_rand(data_source, tolerance = 0.1, silent = FALSE)
 \item{data_source}{\code{data.frame}. Output of \code{\link[=estimate_roc]{estimate_roc()}}, with the columns
 \code{Working_Unit}, \code{ROC_up}, \code{ROC_dw}, \code{n_runs}, \code{ROC_mc_error},
 \code{ROC_up_mc_error}, and \code{ROC_dw_mc_error}. Rows may be filtered, for
-example by age. The output of \code{\link[=detect_peak_points]{detect_peak_points()}} can be used too.}
+example by age, if at least one WU pair with values from all runs
+remains (see Details). The output of \code{\link[=detect_peak_points]{detect_peak_points()}} can be used
+too.}
 
 \item{tolerance}{\code{numeric}. Single value above 0. Largest accepted Monte Carlo error of
 \code{ROC}, \code{ROC_up}, and \code{ROC_dw}, as a proportion of the width of the
@@ -22,10 +24,11 @@ Default \code{0.10}, as used by the warning of \code{\link[=estimate_roc]{estima
 \value{
 A \code{list} with two elements:
 \itemize{
-\item \code{rand_recommended} - single \code{integer}. Number of runs at which
-the Monte Carlo error is below \code{tolerance} in 90 \% of the assessed WU
-pairs, rounded up to the next 100 and at least 100. \code{NA} when the error
-could not be estimated (too few runs or no randomisation).
+\item \code{rand_recommended} - single \code{numeric} whole number. Number of
+runs at which the Monte Carlo error is below \code{tolerance} in 90 \% of the
+assessed WU pairs, rounded up to the next 100 and at least 100. \code{NA}
+when the error could not be estimated (too few runs or no
+randomisation).
 \item \code{data_mc_error} - \code{tibble} with one row per WU pair and columns
 \code{Working_Unit}, \code{n_runs}, \code{mc_error_relative} (largest Monte Carlo
 error of the three estimates divided by the interval width),
@@ -42,18 +45,26 @@ the estimation with the recommended \code{rand} if it is larger.
 \details{
 The Monte Carlo error falls with the square root of the number of
 runs, so a WU pair needs \code{n_runs_max * (mc_error_relative / tolerance)^2} runs, where \code{n_runs_max}, the largest \code{n_runs}, is taken
-as the number of runs used. WU pairs with values from fewer than half
-of the runs (mostly at
-the ends of the record, where a bin is filled only in some runs), with
-a missing error, or with an interval width of 0 are not assessed. The
-recommendation uses the 90th percentile across WU pairs rather than
-the largest value, because the largest of many noisy estimates
-overstates the runs needed.
+as the number of runs used. The summary prints this number ("With ...
+runs"). If filtered rows keep only WU pairs with values from some of
+the runs, it is smaller than the runs used and the recommendation is
+too low.
 
-The errors are the exact bootstrap standard errors of the median and
-of the 2.5 \% and 97.5 \% quantiles across runs (Maritz and Jarrett,
-1978). Estimates from fewer than 100 runs are unreliable, especially
-for \code{ROC_up} and \code{ROC_dw}.
+WU pairs with values from fewer than half of the runs (mostly at the
+ends of the record, where a bin is filled only in some runs), with a
+missing error, or with an interval width of 0 are not assessed. The
+error of \code{ROC_dw} is missing for WU pairs with fewer than 60 values,
+so with 100 runs, WU pairs with values from 50 to 59 runs are not
+assessed either. The recommendation uses the 90th percentile across WU
+pairs rather than the largest value, because the largest of many noisy
+estimates overstates the runs needed.
+
+The errors are the exact bootstrap standard errors of the order
+statistics nearest to the median and to the 2.5 \% and 97.5 \% quantiles
+across runs (Maritz and Jarrett, 1978); \code{estimate_roc()} reports
+interpolated quantiles, so the errors refer to the nearest order
+statistic rather than to the reported value. Estimates from fewer than
+100 runs are unreliable, especially for \code{ROC_up} and \code{ROC_dw}.
 }
 \examples{
 \donttest{

@@ -188,13 +188,13 @@ interval.
 
 With a finite number of runs, these summaries have Monte Carlo error,
 which falls with the square root of the number of runs. It is
-estimated for each WU pair as the exact bootstrap standard error of
-each summary (Maritz and Jarrett, 1978), which is computed without
-resampling and draws no random numbers. With 100 runs or more and
-\code{silent = FALSE}, a warning gives the recommended number of runs when
-the error exceeds 10 \% of the width of the 95 \% interval in more than
-10 \% of the WU pairs. Use \code{\link[=check_rand]{check_rand()}} for details and other
-tolerances.
+estimated for each WU pair as the exact bootstrap standard error of the
+order statistic nearest to each summary (Maritz and Jarrett, 1978),
+which is computed without resampling and draws no random numbers. With
+100 runs or more and \code{silent = FALSE}, a warning gives the recommended
+number of runs when the error exceeds 10 \% of the width of the 95 \%
+interval in at least 10 \% of the assessed WU pairs. Use \code{\link[=check_rand]{check_rand()}}
+for details and other tolerances.
 }
 \examples{
 \dontrun{
