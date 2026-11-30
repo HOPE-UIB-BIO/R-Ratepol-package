@@ -1099,3 +1099,163 @@ testthat::test_that(
     testthat::expect_identical(type_after, "txt")
   }
 )
+
+# ================================================================ #
+# 7. Single run with rand = NULL                                   #
+# ================================================================ #
+
+# rand = NULL means a single run. Settings that recommend more runs warn
+#    about the low number of runs instead of failing.
+testthat::test_that(
+  "estimate_roc() runs a single run with rand = NULL for any setting",
+  {
+    list_settings <-
+      list(
+        list(
+          age_uncertainty =
+            purrr::chuck(RRatepol::example_data, "age_uncertainty", 1),
+          working_units = "levels"
+        ),
+        list(working_units = "bins", bin_selection = "random"),
+        list(working_units = "MW", bin_selection = "random"),
+        list(working_units = "levels", standardise = TRUE)
+      )
+
+    purrr::walk(
+      .x = list_settings,
+      .f = ~ testthat::expect_s3_class(
+        base::do.call(
+          what = estimate_roc,
+          args = base::c(
+            list(
+              data_source_community =
+                purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+              data_source_age =
+                purrr::chuck(RRatepol::example_data, "sample_age", 1),
+              rand = NULL,
+              silent = TRUE
+            ),
+            .x
+          )
+        ),
+        "data.frame"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() warns about low replication with rand = NULL",
+  {
+    list_settings <-
+      list(
+        list(working_units = "bins", bin_selection = "random"),
+        list(working_units = "MW", bin_selection = "random"),
+        list(working_units = "levels", standardise = TRUE)
+      )
+
+    purrr::walk(
+      .x = list_settings,
+      .f = ~ testthat::expect_warning(
+        utils::capture.output(
+          base::suppressMessages(
+            base::do.call(
+              what = estimate_roc,
+              args = base::c(
+                list(
+                  data_source_community =
+                    purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+                  data_source_age =
+                    purrr::chuck(RRatepol::example_data, "sample_age", 1),
+                  rand = NULL,
+                  silent = FALSE
+                ),
+                .x
+              )
+            )
+          )
+        ),
+        "with low number of replication. Recommend to increase 'rand'",
+        fixed = TRUE
+      )
+    )
+  }
+)
+
+# With rand = NULL, the single run uses the point ages, so age_uncertainty
+#    has no effect and the user is told so.
+testthat::test_that(
+  "estimate_roc() warns that age_uncertainty is unused with rand = NULL",
+  {
+    testthat::expect_warning(
+      utils::capture.output(
+        base::suppressMessages(
+          estimate_roc(
+            data_source_community =
+              purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+            data_source_age =
+              purrr::chuck(RRatepol::example_data, "sample_age", 1),
+            age_uncertainty =
+              purrr::chuck(RRatepol::example_data, "age_uncertainty", 1),
+            rand = NULL,
+            silent = FALSE
+          )
+        )
+      ),
+      "'age_uncertainty' is not used with 'rand' = NULL",
+      fixed = TRUE
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() uses the point ages with rand = NULL",
+  {
+    list_res <-
+      purrr::map(
+        .x = list(
+          purrr::chuck(RRatepol::example_data, "age_uncertainty", 1),
+          NULL
+        ),
+        .f = ~ estimate_roc(
+          data_source_community =
+            purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+          data_source_age =
+            purrr::chuck(RRatepol::example_data, "sample_age", 1),
+          age_uncertainty = .x,
+          working_units = "levels",
+          rand = NULL,
+          silent = TRUE
+        )
+      )
+
+    testthat::expect_identical(
+      purrr::chuck(list_res, 1),
+      purrr::chuck(list_res, 2)
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() warns about low replication with age_uncertainty",
+  {
+    testthat::expect_warning(
+      utils::capture.output(
+        base::suppressMessages(
+          estimate_roc(
+            data_source_community =
+              purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+            data_source_age =
+              purrr::chuck(RRatepol::example_data, "sample_age", 1),
+            age_uncertainty =
+              purrr::chuck(RRatepol::example_data, "age_uncertainty", 1),
+            rand = 4,
+            silent = FALSE
+          )
+        )
+      ),
+      "'age_uncertainty' was selected to be used with low number",
+      fixed = TRUE
+    )
+  }
+)
