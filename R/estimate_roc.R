@@ -156,13 +156,13 @@
 #'
 #' With a finite number of runs, these summaries have Monte Carlo error,
 #' which falls with the square root of the number of runs. It is
-#' estimated for each WU pair as the exact bootstrap standard error of
-#' each summary (Maritz and Jarrett, 1978), which is computed without
-#' resampling and draws no random numbers. With 100 runs or more and
-#' `silent = FALSE`, a warning gives the recommended number of runs when
-#' the error exceeds 10 % of the width of the 95 % interval in more than
-#' 10 % of the WU pairs. Use [check_rand()] for details and other
-#' tolerances.
+#' estimated for each WU pair as the exact bootstrap standard error of the
+#' order statistic nearest to each summary (Maritz and Jarrett, 1978),
+#' which is computed without resampling and draws no random numbers. With
+#' 100 runs or more and `silent = FALSE`, a warning gives the recommended
+#' number of runs when the error exceeds 10 % of the width of the 95 %
+#' interval in at least 10 % of the assessed WU pairs. Use [check_rand()]
+#' for details and other tolerances.
 #' @seealso
 #' [check_rand()], [detect_peak_points()], [plot_roc()]
 #' @references
@@ -811,29 +811,35 @@ estimate_roc <- function(
     dplyr::arrange(.data$Age)
 
   # Below 100 runs, the error estimate is unreliable and the warnings
-  #    before the estimation already recommend more runs. The comparison
-  #    uses the same grid of 100 runs as the recommendation, so that, for
-  #    example, rand = 150 is not told to use 200 runs when 150 suffice.
+  #    before the estimation already recommend more runs. The unrounded
+  #    90th percentile of the runs needed is compared with rand, so that,
+  #    for example, rand = 150 warns when 190 runs are needed but not when
+  #    120 are, although both round up to a recommendation of 200.
   if (
     isFALSE(silent) && isFALSE(is.null(rand)) && rand >= 100
   ) {
-    rand_recommended <-
+    list_rand <-
       util_recommend_rand(
         data_source = results_full_fin,
         tolerance = 0.10
-      ) %>%
-      purrr::chuck("rand_recommended")
+      )
+
+    runs_needed_p90 <-
+      purrr::chuck(list_rand, "runs_needed_p90")
 
     if (
-      isFALSE(is.na(rand_recommended)) &&
-        rand_recommended > base::ceiling(rand / 100) * 100
+      isFALSE(is.na(runs_needed_p90)) && runs_needed_p90 > rand
     ) {
       util_output_warning(
         msg = paste0(
           "The Monte Carlo error of the RoC estimates exceeds 10 % of the ",
-          "95 % interval width in more than 10 % of the Working Units. ",
-          "About ", rand_recommended, " randomisation runs ('rand') are ",
-          "recommended; see check_rand()."
+          "95 % interval width in at least 10 % of the assessed Working ",
+          "Units. About ",
+          base::format(
+            purrr::chuck(list_rand, "rand_recommended"),
+            scientific = FALSE
+          ),
+          " randomisation runs ('rand') are recommended; see check_rand()."
         )
       )
     }

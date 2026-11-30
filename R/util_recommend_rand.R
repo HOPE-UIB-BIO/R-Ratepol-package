@@ -7,17 +7,22 @@
 #' `data.frame` with one row per working unit and columns
 #' `Working_Unit`, `ROC_up`, `ROC_dw`, `n_runs` (number of runs with a
 #' value for the working unit), `ROC_mc_error`, `ROC_up_mc_error`, and
-#' `ROC_dw_mc_error` (Monte Carlo standard errors).
+#' `ROC_dw_mc_error` (Monte Carlo standard errors). At least one working
+#' unit must have values from all runs (see Details).
 #' @param tolerance
 #' `numeric`. Single value above 0. Largest accepted Monte Carlo error,
 #' as a proportion of the width of the 95 % interval
 #' (`ROC_up - ROC_dw`) of each working unit. Default `0.10`.
 #' @return
-#' A `list` with two elements:
+#' A `list` with three elements:
 #' \itemize{
-#' \item `rand_recommended` - single `integer`: the 90th percentile of
-#' `runs_needed` across the assessed working units, rounded up to the
-#' next 100 and at least 100. `NA` when no working unit is assessed.
+#' \item `rand_recommended` - single `numeric` whole number: the 90th
+#' percentile of `runs_needed` across the assessed working units, rounded
+#' up to the next 100 and at least 100. `NA` when no working unit is
+#' assessed.
+#' \item `runs_needed_p90` - single `numeric`: the same 90th percentile
+#' before rounding. When it exceeds the number of runs used, the error is
+#' above `tolerance` in at least 10 % of the assessed working units.
 #' \item `data_mc_error` - `tibble` with one row per working unit and
 #' columns `Working_Unit`, `n_runs`, `mc_error_relative` (largest of the
 #' three errors divided by the interval width), `runs_needed`, and
@@ -28,12 +33,17 @@
 #' The error falls with the square root of the number of values. A
 #' working unit has a value in a fixed share of the runs, so it needs
 #' `n_runs_max * (mc_error_relative / tolerance)^2` runs, where
-#' `n_runs_max` is the largest `n_runs` across working units (the number
-#' of runs used). A working unit is assessed when it has values from at
-#' least half of the runs (`n_runs` at least half of `n_runs_max`), all
-#' three errors are available, and its interval width is above 0. Working
-#' units with values from fewer runs lie mostly at the ends of the
-#' record; they are reported but do not drive the recommendation.
+#' `n_runs_max` is the largest `n_runs` across working units, taken as the
+#' number of runs used. If the rows passed in all come from working units
+#' with values from only some of the runs, `n_runs_max` is too small and
+#' so is the recommendation. A working unit is assessed when it has values
+#' from at least half of the runs (`n_runs` at least half of
+#' `n_runs_max`), all three errors are available, and its interval width
+#' is above 0. Working units with values from fewer runs lie mostly at the
+#' ends of the record; they are reported but do not drive the
+#' recommendation. Working units with fewer than 60 values have no error
+#' for `ROC_dw` (see [util_estimate_quantile_se()]) and are therefore not
+#' assessed either.
 #' @seealso [util_estimate_quantile_se()], [check_rand()]
 #' @keywords internal
 util_recommend_rand <- function(
@@ -60,7 +70,7 @@ util_recommend_rand <- function(
 
   util_check_class(
     x = tolerance,
-    sel_class = "numeric"
+    sel_class = c("numeric", "integer")
   )
 
   assertthat::assert_that(
@@ -107,20 +117,23 @@ util_recommend_rand <- function(
   if (
     base::length(vec_runs_needed) == 0
   ) {
-    rand_recommended <- NA_integer_
+    runs_needed_p90 <- NA_real_
+
+    rand_recommended <- NA_real_
   } else {
+    runs_needed_p90 <-
+      base::unname(stats::quantile(vec_runs_needed, 0.9))
+
+    # A double, not an integer: near-zero interval widths can give more
+    #   runs than the integer range holds
     rand_recommended <-
-      base::as.integer(
-        base::max(
-          100,
-          base::ceiling(stats::quantile(vec_runs_needed, 0.9) / 100) * 100
-        )
-      )
+      base::max(100, base::ceiling(runs_needed_p90 / 100) * 100)
   }
 
   res <-
     list(
       rand_recommended = rand_recommended,
+      runs_needed_p90 = runs_needed_p90,
       data_mc_error = data_mc_error
     )
 

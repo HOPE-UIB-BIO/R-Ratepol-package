@@ -2,8 +2,11 @@
 #' @description
 #' Estimate the Monte Carlo standard error of a quantile of the RoC values
 #' across randomisation runs as the exact bootstrap standard error of the
-#' sample quantile (Maritz and Jarrett, 1978). It is computed without
-#' resampling, so it draws no random numbers.
+#' order statistic nearest to the quantile (Maritz and Jarrett, 1978). It
+#' is computed without resampling, so it draws no random numbers.
+#' [estimate_roc()] reports interpolated quantiles ([stats::quantile()],
+#' type 7), so the estimate refers to the nearest order statistic rather
+#' than to the reported value.
 #' @param vec_values
 #' `numeric` vector of values, one per randomisation run. `NA` values are
 #' removed.
