@@ -166,3 +166,67 @@ testthat::test_that(
     )
   }
 )
+
+# A fresh R session has no .Random.seed until the first random draw. The
+#    helper must then leave none behind and keep the caller's generator
+#    kind.
+testthat::test_that(
+  "util_make_rng_streams() leaves no seed behind when there was none",
+  {
+    vec_kind_session <-
+      base::RNGkind()
+
+    vec_seed_session <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    base::set.seed(900723, kind = "Mersenne-Twister")
+
+    vec_kind_before <-
+      base::RNGkind()
+
+    base::rm(".Random.seed", envir = base::globalenv())
+
+    list_streams <-
+      util_make_rng_streams(
+        n_streams = 3,
+        seed = 900723
+      )
+
+    flag_seed_after <-
+      base::exists(
+        x = ".Random.seed",
+        envir = base::globalenv(),
+        inherits = FALSE
+      )
+
+    vec_kind_after <-
+      base::RNGkind()
+
+    list_streams_with_seed <-
+      util_make_rng_streams(
+        n_streams = 3,
+        seed = 900723
+      )
+
+    # Restore the generator of the test session
+    base::suppressWarnings(
+      base::RNGkind(
+        kind = purrr::chuck(vec_kind_session, 1),
+        normal.kind = purrr::chuck(vec_kind_session, 2),
+        sample.kind = purrr::chuck(vec_kind_session, 3)
+      )
+    )
+
+    base::assign(
+      x = ".Random.seed",
+      value = vec_seed_session,
+      envir = base::globalenv()
+    )
+
+    testthat::expect_false(flag_seed_after)
+
+    testthat::expect_identical(vec_kind_after, vec_kind_before)
+
+    testthat::expect_identical(list_streams, list_streams_with_seed)
+  }
+)
