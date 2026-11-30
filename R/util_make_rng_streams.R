@@ -42,47 +42,14 @@ util_make_rng_streams <- function(
   util_check_if_integer(seed)
 
   # set.seed() below replaces the caller's generator, so keep it and put
-  #    it back on exit. Restoring .Random.seed also restores the kind.
-  flag_seed_exists <-
-    base::exists(
-      x = ".Random.seed",
-      envir = base::globalenv(),
-      inherits = FALSE
-    )
+  #    it back on exit
+  list_rng_state_caller <-
+    util_capture_rng_state()
 
-  vec_kind_user <-
-    base::RNGkind()
-
-  if (
-    isTRUE(flag_seed_exists)
-  ) {
-    vec_seed_user <-
-      base::get(".Random.seed", envir = base::globalenv())
-
-    on.exit(
-      base::assign(
-        x = ".Random.seed",
-        value = vec_seed_user,
-        envir = base::globalenv()
-      ),
-      add = TRUE
-    )
-  } else {
-    on.exit(
-      {
-        base::suppressWarnings(
-          base::RNGkind(
-            kind = vec_kind_user[1],
-            normal.kind = vec_kind_user[2],
-            sample.kind = vec_kind_user[3]
-          )
-        )
-
-        base::rm(".Random.seed", envir = base::globalenv())
-      },
-      add = TRUE
-    )
-  }
+  on.exit(
+    util_restore_rng_state(rng_state = list_rng_state_caller),
+    add = TRUE
+  )
 
   base::RNGkind(kind = "L'Ecuyer-CMRG")
 
