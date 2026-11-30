@@ -32,8 +32,6 @@ A typical call looks like this:
 # How many cores can R use on this computer?
 parallelly::availableCores()
 
-base::set.seed(900723)
-
 data_roc <-
   RRatepol::estimate_roc(
     data_source_community =
@@ -43,7 +41,8 @@ data_roc <-
     age_uncertainty =
       purrr::chuck(RRatepol::example_data, "age_uncertainty", 1),
     rand = 10000,
-    use_parallel = 4 # number of cores
+    use_parallel = 4, # number of cores
+    seed = 900723 # for reproducible results
   )
 ```
 
@@ -53,7 +52,7 @@ data_roc <-
 - **Check how many runs the record needs.** Estimate RoC with 100 runs and let `check_rand()` recommend the number of runs for the final estimate (see [Choosing the number of runs](#choosing-the-number-of-runs)).
 - **Leave some cores free.** While RRatepol uses all cores, the computer can become slow, the fans loud, and a laptop battery drains fast. On a computer you also use for other work, give a number of cores (for example `use_parallel = 4`) rather than `use_parallel = TRUE`.
 - **Watch the memory.** Each core works on its own copy of the data. If the computer runs out of memory or slows down sharply, use fewer cores.
-- **Set a seed to make results repeatable.** With `set.seed()` before `estimate_roc()`, the results are identical whether you use one core or many. Without a seed, every call gives slightly different values, as expected from new randomisation runs. Report the seed, `rand`, and the RRatepol version with your results (see [Reproducible parallel results](#reproducible-parallel-results)).
+- **Set a seed to make results repeatable.** With a seed (for example `seed = 900723` in `estimate_roc()`), the results are identical whether you use one core or many. Without a seed, every call gives slightly different values, as expected from new randomisation runs. Report the seed, `rand`, and the RRatepol version with your results (see [Reproducible parallel results](#reproducible-parallel-results)).
 - **Few runs gain little.** Starting the cores takes time, so with only a few randomisation runs, parallel computation saves little or nothing.
 - **Shared computers and HPC clusters have rules.** On a server or cluster shared with others, use only the cores you have been given. On an HPC cluster, run RRatepol inside a job, never on the login node (see [Running RRatepol on an HPC cluster](#running-rratepol-on-an-hpc-cluster)).
 
@@ -243,8 +242,6 @@ First, the pilot with 100 runs.
 With `silent = FALSE`, `estimate_roc()` warns when the Monte Carlo error is too large and gives the recommended number of runs:
 
 ```{r check-rand-pilot}
-base::set.seed(900723)
-
 data_roc_pilot <-
   RRatepol::estimate_roc(
     data_source_community =
@@ -260,6 +257,7 @@ data_roc_pilot <-
     standardise = TRUE,
     n_individuals = 150,
     rand = 100,
+    seed = 900723,
     silent = FALSE
   )
 ```
@@ -280,8 +278,6 @@ Third, the final estimate with the recommended number of runs, spread over all a
 rand_final <-
   purrr::chuck(list_rand, "rand_recommended")
 
-base::set.seed(900723)
-
 data_roc_final <-
   RRatepol::estimate_roc(
     data_source_community =
@@ -298,6 +294,7 @@ data_roc_final <-
     n_individuals = 150,
     rand = rand_final,
     use_parallel = TRUE,
+    seed = 900723,
     silent = FALSE
   )
 ```
@@ -307,37 +304,41 @@ The estimate of the error is itself uncertain, so the recommendation varies some
 
 ## Reproducible parallel results
 
-The age sequences drawn from `age_uncertainty` come from the random-number generator of the main R session before the runs start.
-When the runs themselves draw random numbers (random bin selection or `standardise = TRUE`), each run has its own random-number stream, also created from the main session's generator before the runs start.
+The age sequences drawn from `age_uncertainty` are drawn in the main R session before the runs start.
+When the runs themselves draw random numbers (random bin selection or `standardise = TRUE`), each run has its own random-number stream, also created in the main session before the runs start.
 A run draws the same random numbers whether it is computed in the main session or on any worker.
-Calling `set.seed()` before `estimate_roc()` therefore gives identical results on a single core and on any number of cores, with or without progress output (`silent`).
+
+There are two ways to make the results reproducible:
+
+- **The `seed` argument.** With `seed = 900723`, for example, all random draws of the call come from a random-number generator seeded with that number. The call gives the same results in any R session, whatever random draws came before it, and it leaves the random-number generator of the session unchanged.
+- **`set.seed()` right before `estimate_roc()`**, with the default `seed = NULL`. The call then draws from the random-number generator of the session, so any random draw between `set.seed()` and the call changes the results. In a loop over several records with one `set.seed()` before the loop, for example, the results of each record depend on the records before it.
+
+In a session with R's default random-number generator, `seed = 900723` and `set.seed(900723)` before the call give the same results.
+Either way, the results are identical on a single core and on any number of cores, with or without progress output (`silent`).
 The chunk below runs the same estimation on one core and on two cores:
 
 ```{r reproducibility, message=FALSE, warning=FALSE}
 list_roc_parallel <-
   purrr::map(
     .x = list(FALSE, 2),
-    .f = ~ {
-      base::set.seed(900723)
-
-      RRatepol::estimate_roc(
-        data_source_community =
-          purrr::chuck(example_data, "pollen_data", 1),
-        data_source_age =
-          purrr::chuck(example_data, "sample_age", 1),
-        age_uncertainty =
-          purrr::chuck(example_data, "age_uncertainty", 1),
-        smooth_method = "shep",
-        working_units = "MW",
-        bin_size = 500,
-        number_of_shifts = 5,
-        standardise = TRUE,
-        n_individuals = 150,
-        rand = 10,
-        use_parallel = .x,
-        silent = TRUE
-      )
-    }
+    .f = ~ RRatepol::estimate_roc(
+      data_source_community =
+        purrr::chuck(example_data, "pollen_data", 1),
+      data_source_age =
+        purrr::chuck(example_data, "sample_age", 1),
+      age_uncertainty =
+        purrr::chuck(example_data, "age_uncertainty", 1),
+      smooth_method = "shep",
+      working_units = "MW",
+      bin_size = 500,
+      number_of_shifts = 5,
+      standardise = TRUE,
+      n_individuals = 150,
+      rand = 10,
+      use_parallel = .x,
+      seed = 900723,
+      silent = TRUE
+    )
   )
 
 base::identical(
@@ -348,7 +349,7 @@ base::identical(
 
 For results that others should reproduce exactly, report the seed, `rand`, and the RRatepol version.
 The number of cores does not need to be reported, because it does not change the results.
-With random bin selection or `standardise = TRUE`, versions before 1.4.0 gave different random draws for the same seed; to reproduce results of an earlier version, install that version.
+With random bin selection or `standardise = TRUE`, versions before 1.4.0 gave different random draws after the same `set.seed()`; to reproduce results of an earlier version, install that version.
 
 ## Memory
 
@@ -370,8 +371,6 @@ An R script `estimate_roc_record.R`:
 ```{r hpc-single-script, eval=FALSE}
 library(RRatepol)
 
-base::set.seed(900723)
-
 data_roc <-
   RRatepol::estimate_roc(
     data_source_community =
@@ -388,6 +387,7 @@ data_roc <-
     n_individuals = 150,
     rand = 10000,
     use_parallel = TRUE,
+    seed = 900723,
     silent = TRUE
   )
 
@@ -430,8 +430,6 @@ library(RRatepol)
 index_record <-
   base::as.integer(base::Sys.getenv("SLURM_ARRAY_TASK_ID"))
 
-base::set.seed(900723)
-
 data_roc <-
   RRatepol::estimate_roc(
     data_source_community =
@@ -448,6 +446,7 @@ data_roc <-
     n_individuals = 150,
     rand = 10000,
     use_parallel = FALSE,
+    seed = 900723,
     silent = TRUE
   )
 

@@ -271,7 +271,8 @@ gl_roc <-
     standardise = TRUE, # set the taxa standardisation
     n_individuals = 150, # set the number of pollen grains
     rand = set_randomisations, # set number of randomisations
-    use_parallel = FALSE # use_parallel = TRUE to use parallel calculation
+    use_parallel = FALSE, # use_parallel = TRUE to use parallel calculation
+    seed = 900723 # set the seed for reproducible results
   )
 ```
 
