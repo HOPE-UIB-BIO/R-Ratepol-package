@@ -611,3 +611,64 @@ testthat::test_that(
     )
   }
 )
+
+# ================================================================ #
+# 7. RoC values of zero                                            #
+# ================================================================ #
+
+testthat::test_that(
+  "plot_roc() draws trends when ROC contains zeros",
+  {
+    data_source <-
+      build_roc_with_zeros_fixture() %>%
+      detect_peak_points(
+        sel_method = "threshold"
+      )
+
+    purrr::walk(
+      .x = c("trend_linear", "trend_non_linear"),
+      .f = function(sel_trend) {
+        testthat::expect_warning(
+          p <-
+            plot_roc(
+              data_source = data_source,
+              peaks = TRUE,
+              trend = sel_trend
+            ),
+          "'ROC' contains [0-9]+ value\\(s\\) of zero"
+        )
+
+        testthat::expect_s3_class(p, "ggplot")
+
+        testthat::expect_no_error(
+          ggplot2::ggplot_build(p)
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "plot_roc() with silent = TRUE does not warn about zero RoC",
+  {
+    data_source <-
+      build_roc_with_zeros_fixture() %>%
+      detect_peak_points(
+        sel_method = "threshold"
+      )
+
+    purrr::walk(
+      .x = c("trend_linear", "trend_non_linear"),
+      .f = function(sel_trend) {
+        testthat::expect_no_warning(
+          plot_roc(
+            data_source = data_source,
+            peaks = TRUE,
+            trend = sel_trend,
+            silent = TRUE
+          )
+        )
+      }
+    )
+  }
+)

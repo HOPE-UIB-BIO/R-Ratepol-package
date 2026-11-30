@@ -19,6 +19,28 @@ testthat::test_that(
   }
 )
 
+testthat::test_that(
+  "make_trend() errors on invalid silent",
+  {
+    data_source <-
+      make_roc_data()
+
+    purrr::walk(
+      .x = list(NA, "yes", 1, c(TRUE, FALSE)),
+      .f = function(bad_input) {
+        testthat::expect_error(
+          make_trend(
+            data_source = data_source,
+            sel_method = "linear",
+            silent = bad_input
+          ),
+          "'silent' must be a single TRUE or FALSE"
+        )
+      }
+    )
+  }
+)
+
 # ================================================================ #
 # 2. Valid output: both trend methods                              #
 # ================================================================ #
@@ -79,6 +101,107 @@ testthat::test_that(
     testthat::expect_type(result, "double")
     testthat::expect_false(
       base::inherits(result, "array")
+    )
+  }
+)
+
+# ================================================================ #
+# 3. RoC values of zero                                          #
+# ================================================================ #
+
+testthat::test_that(
+  "make_trend() fits both trends when ROC contains zeros",
+  {
+    data_source <-
+      build_roc_with_zeros_fixture()
+
+    testthat::expect_gt(
+      base::sum(dplyr::pull(data_source, "ROC") == 0),
+      0
+    )
+
+    purrr::walk(
+      .x = c("linear", "non_linear"),
+      .f = function(method) {
+        testthat::expect_warning(
+          result <-
+            make_trend(
+              data_source = data_source,
+              sel_method = method
+            ),
+          "'ROC' contains [0-9]+ value\\(s\\) of zero"
+        )
+
+        testthat::expect_equal(
+          base::length(result),
+          base::nrow(data_source)
+        )
+
+        testthat::expect_true(base::all(base::is.finite(result)))
+
+        testthat::expect_true(base::all(result > 0))
+      }
+    )
+  }
+)
+
+# The trend of data with zeros is the trend of the same data with each
+#    zero replaced by half of the smallest RoC above zero
+testthat::test_that(
+  "make_trend() fits zeros as half of the smallest RoC above zero",
+  {
+    data_source <-
+      build_roc_with_zeros_fixture()
+
+    vec_roc <-
+      dplyr::pull(data_source, "ROC")
+
+    value_replacement <-
+      base::min(vec_roc[vec_roc > 0]) / 2
+
+    data_replaced <-
+      dplyr::mutate(
+        data_source,
+        ROC = base::ifelse(vec_roc == 0, value_replacement, vec_roc)
+      )
+
+    purrr::walk(
+      .x = c("linear", "non_linear"),
+      .f = function(method) {
+        testthat::expect_equal(
+          make_trend(
+            data_source = data_source,
+            sel_method = method,
+            silent = TRUE
+          ),
+          make_trend(
+            data_source = data_replaced,
+            sel_method = method
+          ),
+          tolerance = 1e-8
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "make_trend() with silent = TRUE does not warn about zeros",
+  {
+    data_source <-
+      build_roc_with_zeros_fixture()
+
+    purrr::walk(
+      .x = c("linear", "non_linear"),
+      .f = function(method) {
+        testthat::expect_no_warning(
+          make_trend(
+            data_source = data_source,
+            sel_method = method,
+            silent = TRUE
+          )
+        )
+      }
     )
   }
 )
