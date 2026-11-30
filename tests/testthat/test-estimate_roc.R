@@ -2237,3 +2237,141 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "estimate_roc() with a seed keeps a non-default kind after an error",
+  {
+    # The mocked run switches to its stream before failing, as a real run
+    #    that fails after its first random draw would
+    testthat::local_mocked_bindings(
+      run_iteration = function(data_source_run, ...) {
+        util_set_rng_stream(purrr::chuck(data_source_run, "rng_stream"))
+
+        base::stop("mocked run failure")
+      }
+    )
+
+    vec_kind_session <-
+      base::RNGkind()
+
+    base::suppressWarnings(
+      base::set.seed(
+        seed = 900723,
+        kind = "Wichmann-Hill",
+        normal.kind = "Box-Muller",
+        sample.kind = "Rounding"
+      )
+    )
+
+    vec_kind_before <-
+      base::RNGkind()
+
+    vec_seed_before <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    testthat::expect_error(
+      rlang::exec(
+        .fn = estimate_roc,
+        !!!purrr::chuck(build_random_settings_fixture(), "bin_selection"),
+        use_parallel = FALSE,
+        seed = 1,
+        silent = TRUE
+      ),
+      "mocked run failure"
+    )
+
+    vec_kind_after <-
+      base::RNGkind()
+
+    vec_seed_after <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    # Restore the generator kind of the test session
+    base::suppressWarnings(
+      base::RNGkind(
+        kind = purrr::chuck(vec_kind_session, 1),
+        normal.kind = purrr::chuck(vec_kind_session, 2),
+        sample.kind = purrr::chuck(vec_kind_session, 3)
+      )
+    )
+
+    testthat::expect_identical(vec_kind_after, vec_kind_before)
+
+    testthat::expect_identical(vec_seed_after, vec_seed_before)
+  }
+)
+
+# Without .Random.seed before the call (a fresh R session), a call with a
+#    seed that errors must leave none behind and keep the generator kind
+testthat::test_that(
+  "estimate_roc() with a seed leaves no seed behind after an error",
+  {
+    testthat::local_mocked_bindings(
+      run_iteration = function(data_source_run, ...) {
+        util_set_rng_stream(purrr::chuck(data_source_run, "rng_stream"))
+
+        base::stop("mocked run failure")
+      }
+    )
+
+    vec_kind_session <-
+      base::RNGkind()
+
+    vec_seed_session <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    base::suppressWarnings(
+      base::set.seed(
+        seed = 900723,
+        kind = "Wichmann-Hill",
+        normal.kind = "Box-Muller",
+        sample.kind = "Rounding"
+      )
+    )
+
+    base::rm(".Random.seed", envir = base::globalenv())
+
+    testthat::expect_error(
+      rlang::exec(
+        .fn = estimate_roc,
+        !!!purrr::chuck(build_random_settings_fixture(), "bin_selection"),
+        use_parallel = FALSE,
+        seed = 1,
+        silent = TRUE
+      ),
+      "mocked run failure"
+    )
+
+    flag_seed_after <-
+      base::exists(
+        x = ".Random.seed",
+        envir = base::globalenv(),
+        inherits = FALSE
+      )
+
+    vec_kind_after <-
+      base::RNGkind()
+
+    # Restore the generator of the test session
+    base::suppressWarnings(
+      base::RNGkind(
+        kind = purrr::chuck(vec_kind_session, 1),
+        normal.kind = purrr::chuck(vec_kind_session, 2),
+        sample.kind = purrr::chuck(vec_kind_session, 3)
+      )
+    )
+
+    base::assign(
+      x = ".Random.seed",
+      value = vec_seed_session,
+      envir = base::globalenv()
+    )
+
+    testthat::expect_false(flag_seed_after)
+
+    testthat::expect_identical(
+      vec_kind_after,
+      c("Wichmann-Hill", "Box-Muller", "Rounding")
+    )
+  }
+)
