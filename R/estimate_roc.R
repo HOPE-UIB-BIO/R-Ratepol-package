@@ -110,9 +110,23 @@
 #' }
 #' When the runs draw random numbers (random bin selection or
 #' `standardise = TRUE`), each run has its own random-number stream,
-#' created from the main session's generator. Calling [set.seed()] before
-#' `estimate_roc()` therefore gives identical results for any value of
+#' created before the runs start. Seeded results (see Details of
+#' [estimate_roc()]) are therefore identical for any value of
 #' `use_parallel` and `silent`.
+#' @param seed
+#' Seed of the random draws of the call: the age sequences drawn from
+#' `age_uncertainty`, random bin selection, and rarefaction.
+#' \itemize{
+#' \item `NULL` (default) - the random-number generator of the R session is
+#' used, so the results depend on its state. Call [set.seed()] right before
+#' `estimate_roc()` for reproducible results.
+#' \item A single whole `numeric` between `-.Machine$integer.max` and
+#' `.Machine$integer.max` - all random draws of the call come from a
+#' generator seeded with `seed`, and the generator of the R session is left
+#' unchanged. The same `seed` and settings give identical results in any R
+#' session, whatever random draws came before the call.
+#' }
+#' See Details.
 #' @param interest_threshold
 #' `numeric`. Optional. Samples older than this age are excluded from
 #' the output.
@@ -163,6 +177,19 @@
 #' number of runs when the error exceeds 10 % of the width of the 95 %
 #' interval in at least 10 % of the assessed WU pairs. Use [check_rand()]
 #' for details and other tolerances.
+#'
+#' Results are reproducible in two ways. With `seed`, a call gives the same
+#' results whatever random draws came before it in the R session, and it
+#' leaves the generator of the session unchanged. It draws with R's default
+#' generator (`"Mersenne-Twister"` with the `"Inversion"` normal kind and
+#' the `"Rejection"` sample kind), whatever kind the session uses, so
+#' `seed = x` gives the same results as `set.seed(x)` followed by a call
+#' with `seed = NULL` in a session with the default generator. With
+#' `seed = NULL`, [set.seed()] right before the call also gives
+#' reproducible results, but any random draw in between, for example an
+#' earlier call of `estimate_roc()` in a loop over records, changes them,
+#' and the call advances the generator of the session when it draws random
+#' numbers.
 #' @seealso
 #' [check_rand()], [detect_peak_points()], [plot_roc()]
 #' @references
@@ -228,6 +255,7 @@ estimate_roc <- function(
   tranform_to_proportions = TRUE,
   rand = NULL,
   use_parallel = FALSE,
+  seed = NULL,
   interest_threshold = NULL,
   time_standardisation = NULL,
   verbose = FALSE,
@@ -378,6 +406,26 @@ estimate_roc <- function(
     )
   }
 
+  util_check_class(seed, c("NULL", "numeric", "integer"))
+
+  # set.seed() accepts whole numbers within the integer range
+  if (
+    isFALSE(is.null(seed))
+  ) {
+    assertthat::assert_that(
+      base::length(seed) == 1 &&
+        isTRUE(base::is.finite(seed)) &&
+        isTRUE(base::round(seed) == seed) &&
+        isTRUE(base::abs(seed) <= .Machine[["integer.max"]]),
+      msg = paste(
+        "'seed' must be NULL or a single whole number between",
+        -.Machine[["integer.max"]],
+        "and",
+        .Machine[["integer.max"]]
+      )
+    )
+  }
+
   util_check_class(verbose, "logical")
 
   assertthat::assert_that(
@@ -388,7 +436,35 @@ estimate_roc <- function(
   util_check_class(silent, "logical")
 
   #--------------------------------------------------#
-  # 0.1. Report to user -----
+  # 0.1. Random-number generator -----
+  #--------------------------------------------------#
+
+  # With a seed, all random draws of the call come from a generator seeded
+  #    here. The kinds are fixed, so that seed = x gives the same results
+  #    as set.seed(x) in a session with R's default generator, whatever
+  #    kind the session uses. The session's generator (state and kind) is
+  #    restored on exit, also when the call errors.
+  if (
+    isFALSE(is.null(seed))
+  ) {
+    list_rng_state_session <-
+      util_capture_rng_state()
+
+    on.exit(
+      util_restore_rng_state(rng_state = list_rng_state_session),
+      add = TRUE
+    )
+
+    base::set.seed(
+      seed = seed,
+      kind = "Mersenne-Twister",
+      normal.kind = "Inversion",
+      sample.kind = "Rejection"
+    )
+  }
+
+  #--------------------------------------------------#
+  # 0.2. Report to user -----
   #--------------------------------------------------#
 
   start_time <- Sys.time()
@@ -640,11 +716,14 @@ estimate_roc <- function(
 
   # Runs draw random numbers only for random bin selection and for
   #    rarefaction. Then give each run its own random-number stream,
-  #    seeded from the user's generator after the age sequences were
-  #    drawn, so that set.seed() gives the same results on any number of
+  #    seeded from the generator of the call after the age sequences were
+  #    drawn, so that a seed gives the same results on any number of
   #    cores. Runs set their stream in the main session when computed
-  #    there, so the user's generator is restored on exit, also when a
-  #    run errors. Other calls leave the user's generator untouched.
+  #    there, so the generator is restored on exit, also when a run
+  #    errors. This restore runs before the restore of the session's
+  #    generator registered for 'seed' (after = FALSE), so that the
+  #    session's generator is the one left in place. Other calls leave the
+  #    generator untouched.
   is_random_run <-
     isTRUE(standardise) ||
       (working_units != "levels" && bin_selection == "random")
@@ -664,7 +743,8 @@ estimate_roc <- function(
         value = vec_seed_user,
         envir = base::globalenv()
       ),
-      add = TRUE
+      add = TRUE,
+      after = FALSE
     )
 
     list_rng_streams <-

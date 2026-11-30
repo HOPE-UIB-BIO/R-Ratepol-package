@@ -1688,3 +1688,552 @@ testthat::test_that(
     )
   }
 )
+
+# ================================================================ #
+# 9. Seed                                                          #
+# ================================================================ #
+
+# Each setting of build_random_settings_fixture() has one source of
+#    random draws: age sequences, random bin selection, or rarefaction.
+#    The session generator is set to different states before calls that
+#    must give the same result, so that only the seed can make them equal.
+testthat::test_that(
+  "estimate_roc() rejects an invalid seed",
+  {
+    list_args <-
+      purrr::chuck(build_random_settings_fixture(), "rarefaction")
+
+    purrr::walk(
+      .x = list(
+        "900723",
+        TRUE,
+        NA,
+        NA_real_,
+        base::numeric(0),
+        c(1, 2),
+        1.5,
+        Inf,
+        2^31,
+        -2^31
+      ),
+      .f = ~ testthat::expect_error(
+        rlang::exec(
+          .fn = estimate_roc,
+          !!!list_args,
+          seed = .x,
+          silent = TRUE
+        ),
+        "'seed' must"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() accepts an integer and a negative seed",
+  {
+    list_args <-
+      purrr::chuck(build_random_settings_fixture(), "rarefaction")
+
+    base::set.seed(1)
+
+    res_numeric <-
+      rlang::exec(
+        .fn = estimate_roc,
+        !!!list_args,
+        seed = 900723,
+        silent = TRUE
+      )
+
+    base::set.seed(2)
+
+    res_integer <-
+      rlang::exec(
+        .fn = estimate_roc,
+        !!!list_args,
+        seed = 900723L,
+        silent = TRUE
+      )
+
+    res_negative <-
+      rlang::exec(
+        .fn = estimate_roc,
+        !!!list_args,
+        seed = -purrr::chuck(base::.Machine, "integer.max"),
+        silent = TRUE
+      )
+
+    testthat::expect_identical(res_integer, res_numeric)
+
+    testthat::expect_s3_class(res_negative, "tbl_df")
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() gives the same result for the same seed",
+  {
+    purrr::walk(
+      .x = build_random_settings_fixture(),
+      .f = ~ {
+        base::set.seed(1)
+
+        res_first <-
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!.x,
+            seed = 900723,
+            silent = TRUE
+          )
+
+        base::set.seed(2)
+
+        vec_draws <-
+          stats::runif(n = 3)
+
+        res_second <-
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!.x,
+            seed = 900723,
+            silent = TRUE
+          )
+
+        testthat::expect_identical(res_second, res_first)
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() gives different results for different seeds",
+  {
+    purrr::walk(
+      .x = build_random_settings_fixture(),
+      .f = ~ {
+        base::set.seed(1)
+
+        res_seed_1 <-
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!.x,
+            seed = 1,
+            silent = TRUE
+          )
+
+        base::set.seed(1)
+
+        res_seed_2 <-
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!.x,
+            seed = 2,
+            silent = TRUE
+          )
+
+        testthat::expect_false(base::identical(res_seed_1, res_seed_2))
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() seed result does not depend on the generator kind",
+  {
+    vec_kind_session <-
+      base::RNGkind()
+
+    list_settings <-
+      build_random_settings_fixture()
+
+    list_res_default <-
+      purrr::map(
+        .x = list_settings,
+        .f = ~ {
+          base::set.seed(
+            seed = 1,
+            kind = "Mersenne-Twister",
+            normal.kind = "Inversion",
+            sample.kind = "Rejection"
+          )
+
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!.x,
+            seed = 900723,
+            silent = TRUE
+          )
+        }
+      )
+
+    list_res_other_kind <-
+      purrr::map(
+        .x = list_settings,
+        .f = ~ {
+          base::suppressWarnings(
+            base::set.seed(
+              seed = 1,
+              kind = "Wichmann-Hill",
+              normal.kind = "Box-Muller",
+              sample.kind = "Rounding"
+            )
+          )
+
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!.x,
+            seed = 900723,
+            silent = TRUE
+          )
+        }
+      )
+
+    # Restore the generator kind of the test session
+    base::suppressWarnings(
+      base::RNGkind(
+        kind = purrr::chuck(vec_kind_session, 1),
+        normal.kind = purrr::chuck(vec_kind_session, 2),
+        sample.kind = purrr::chuck(vec_kind_session, 3)
+      )
+    )
+
+    testthat::expect_identical(list_res_other_kind, list_res_default)
+  }
+)
+
+# With R's default generator, seed = x and set.seed(x) before a call with
+#    seed = NULL draw the same random numbers
+testthat::test_that(
+  "estimate_roc() seed gives the same result as set.seed()",
+  {
+    vec_kind_session <-
+      base::RNGkind()
+
+    list_settings <-
+      build_random_settings_fixture()
+
+    list_res_set_seed <-
+      purrr::map(
+        .x = list_settings,
+        .f = ~ {
+          base::set.seed(
+            seed = 900723,
+            kind = "Mersenne-Twister",
+            normal.kind = "Inversion",
+            sample.kind = "Rejection"
+          )
+
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!.x,
+            seed = NULL,
+            silent = TRUE
+          )
+        }
+      )
+
+    list_res_seed <-
+      purrr::map(
+        .x = list_settings,
+        .f = ~ {
+          base::set.seed(1)
+
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!.x,
+            seed = 900723,
+            silent = TRUE
+          )
+        }
+      )
+
+    # Restore the generator kind of the test session
+    base::suppressWarnings(
+      base::RNGkind(
+        kind = purrr::chuck(vec_kind_session, 1),
+        normal.kind = purrr::chuck(vec_kind_session, 2),
+        sample.kind = purrr::chuck(vec_kind_session, 3)
+      )
+    )
+
+    testthat::expect_identical(list_res_seed, list_res_set_seed)
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() seed result does not depend on silent",
+  {
+    purrr::walk(
+      .x = build_random_settings_fixture(),
+      .f = ~ {
+        list_args <- .x
+
+        base::set.seed(1)
+
+        res_silent <-
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!list_args,
+            seed = 900723,
+            silent = TRUE
+          )
+
+        base::set.seed(2)
+
+        # silent = FALSE prints progress and warns about the low number of
+        #    runs; neither is checked here
+        output_console <-
+          utils::capture.output(
+            res_verbose <-
+              base::suppressWarnings(
+                base::suppressMessages(
+                  rlang::exec(
+                    .fn = estimate_roc,
+                    !!!list_args,
+                    seed = 900723,
+                    silent = FALSE
+                  )
+                )
+              )
+          )
+
+        testthat::expect_identical(res_verbose, res_silent)
+      }
+    )
+  }
+)
+
+# Workers load the installed RRatepol. R CMD check allows at most two
+#    cores.
+testthat::test_that(
+  "estimate_roc() seed result does not depend on the number of cores",
+  {
+    testthat::skip_on_cran()
+    skip_if_rratepol_not_installed()
+
+    purrr::walk(
+      .x = build_random_settings_fixture(),
+      .f = ~ {
+        base::set.seed(1)
+
+        res_single_core <-
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!.x,
+            use_parallel = FALSE,
+            seed = 900723,
+            silent = TRUE
+          )
+
+        base::set.seed(2)
+
+        res_two_cores <-
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!.x,
+            use_parallel = 2,
+            seed = 900723,
+            silent = TRUE
+          )
+
+        testthat::expect_identical(res_two_cores, res_single_core)
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() with a seed leaves the session generator unchanged",
+  {
+    purrr::walk(
+      .x = build_random_settings_fixture(),
+      .f = ~ {
+        base::set.seed(900723)
+
+        vec_kind_before <-
+          base::RNGkind()
+
+        vec_seed_before <-
+          base::get(".Random.seed", envir = base::globalenv())
+
+        res <-
+          rlang::exec(
+            .fn = estimate_roc,
+            !!!.x,
+            use_parallel = FALSE,
+            seed = 1,
+            silent = TRUE
+          )
+
+        testthat::expect_identical(base::RNGkind(), vec_kind_before)
+
+        testthat::expect_identical(
+          base::get(".Random.seed", envir = base::globalenv()),
+          vec_seed_before
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() with a seed keeps a non-default generator kind",
+  {
+    vec_kind_session <-
+      base::RNGkind()
+
+    base::suppressWarnings(
+      base::set.seed(
+        seed = 900723,
+        kind = "Wichmann-Hill",
+        normal.kind = "Box-Muller",
+        sample.kind = "Rounding"
+      )
+    )
+
+    vec_kind_before <-
+      base::RNGkind()
+
+    vec_seed_before <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    res <-
+      rlang::exec(
+        .fn = estimate_roc,
+        !!!purrr::chuck(build_random_settings_fixture(), "bin_selection"),
+        use_parallel = FALSE,
+        seed = 1,
+        silent = TRUE
+      )
+
+    vec_kind_after <-
+      base::RNGkind()
+
+    vec_seed_after <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    # Restore the generator kind of the test session
+    base::suppressWarnings(
+      base::RNGkind(
+        kind = purrr::chuck(vec_kind_session, 1),
+        normal.kind = purrr::chuck(vec_kind_session, 2),
+        sample.kind = purrr::chuck(vec_kind_session, 3)
+      )
+    )
+
+    testthat::expect_identical(vec_kind_after, vec_kind_before)
+
+    testthat::expect_identical(vec_seed_after, vec_seed_before)
+  }
+)
+
+# A fresh R session has no .Random.seed until the first random draw. A call
+#    with a seed must then leave none behind and keep the generator kind.
+testthat::test_that(
+  "estimate_roc() with a seed leaves no seed behind when there was none",
+  {
+    vec_kind_session <-
+      base::RNGkind()
+
+    vec_seed_session <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    list_flag_seed_after <-
+      purrr::map(
+        .x = build_random_settings_fixture(),
+        .f = ~ {
+          base::set.seed(
+            seed = 900723,
+            kind = "Mersenne-Twister",
+            normal.kind = "Inversion",
+            sample.kind = "Rejection"
+          )
+
+          base::rm(".Random.seed", envir = base::globalenv())
+
+          res <-
+            rlang::exec(
+              .fn = estimate_roc,
+              !!!.x,
+              use_parallel = FALSE,
+              seed = 1,
+              silent = TRUE
+            )
+
+          base::exists(
+            x = ".Random.seed",
+            envir = base::globalenv(),
+            inherits = FALSE
+          )
+        }
+      )
+
+    vec_kind_after <-
+      base::RNGkind()
+
+    # Restore the generator of the test session
+    base::suppressWarnings(
+      base::RNGkind(
+        kind = purrr::chuck(vec_kind_session, 1),
+        normal.kind = purrr::chuck(vec_kind_session, 2),
+        sample.kind = purrr::chuck(vec_kind_session, 3)
+      )
+    )
+
+    base::assign(
+      x = ".Random.seed",
+      value = vec_seed_session,
+      envir = base::globalenv()
+    )
+
+    purrr::walk(
+      .x = list_flag_seed_after,
+      .f = ~ testthat::expect_false(.x)
+    )
+
+    testthat::expect_identical(
+      vec_kind_after,
+      c("Mersenne-Twister", "Inversion", "Rejection")
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() with a seed restores the generator after an error",
+  {
+    # The mocked run switches to its stream before failing, as a real run
+    #    that fails after its first random draw would
+    testthat::local_mocked_bindings(
+      run_iteration = function(data_source_run, ...) {
+        util_set_rng_stream(purrr::chuck(data_source_run, "rng_stream"))
+
+        base::stop("mocked run failure")
+      }
+    )
+
+    base::set.seed(900723)
+
+    vec_kind_before <-
+      base::RNGkind()
+
+    vec_seed_before <-
+      base::get(".Random.seed", envir = base::globalenv())
+
+    testthat::expect_error(
+      rlang::exec(
+        .fn = estimate_roc,
+        !!!purrr::chuck(build_random_settings_fixture(), "bin_selection"),
+        use_parallel = FALSE,
+        seed = 1,
+        silent = TRUE
+      ),
+      "mocked run failure"
+    )
+
+    testthat::expect_identical(base::RNGkind(), vec_kind_before)
+
+    testthat::expect_identical(
+      base::get(".Random.seed", envir = base::globalenv()),
+      vec_seed_before
+    )
+  }
+)
