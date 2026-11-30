@@ -10,13 +10,23 @@
 #' \item `"non_linear"` - a conservative GAM
 #' (`RoC ~ s(age, k = 3)`) using the `mgcv` package.
 #' }
+#' @param silent
+#' `logical`. If `TRUE`, do not warn about RoC values of zero
+#' (default = `FALSE`).
 #' @return
 #' `numeric` vector of fitted values, one per row of `data_source`.
+#' @details
+#' Both trends assume a Gamma distribution of RoC (Tweedie with power 2)
+#' with a log link, which is defined only for values above zero. RoC values
+#' of zero are therefore replaced, for the fit only, by half of the
+#' smallest RoC value above zero (see [util_replace_zero_roc()]), with a
+#' warning unless `silent = TRUE`.
 #' @seealso [detect_peak_points()]
 #' @keywords internal
 make_trend <-
     function(data_source,
-             sel_method = c("linear", "non_linear")) {
+             sel_method = c("linear", "non_linear"),
+             silent = FALSE) {
         util_check_class(data_source, "data.frame")
 
         util_check_col_names(data_source, c("ROC", "Age"))
@@ -30,7 +40,21 @@ make_trend <-
             msg = "'sel_method' must be a single value"
         )
 
+        assertthat::assert_that(
+            isTRUE(silent) || isFALSE(silent),
+            msg = "'silent' must be a single TRUE or FALSE"
+        )
+
         sel_method <- match.arg(sel_method)
+
+        # The Gamma model needs RoC above zero, so zeros are replaced for
+        #    the fit only; the rows stay the same, so the fitted values
+        #    match the rows of data_source
+        data_fit <-
+            util_replace_zero_roc(
+                data_source = data_source,
+                silent = silent
+            )
 
         if (
             sel_method == "non_linear"
@@ -39,7 +63,7 @@ make_trend <-
                 mgcv::predict.gam(
                     mgcv::gam(
                         ROC ~ s(Age, k = 3),
-                        data = data_source,
+                        data = data_fit,
                         family = mgcv::Tweedie(p = 2),
                         method = "REML"
                     ),
@@ -49,7 +73,7 @@ make_trend <-
             res <-
                 stats::predict.glm(
                     stats::glm(ROC ~ Age,
-                        data = data_source,
+                        data = data_fit,
                         family = mgcv::Tweedie(p = 2)
                     ),
                     type = "response"

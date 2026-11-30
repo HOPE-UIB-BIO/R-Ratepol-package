@@ -31,6 +31,16 @@
 #' The input `tibble` with all its columns and an additional `logical`
 #' column `Peak` that is `TRUE` for samples identified as significant peak
 #' points. The output can therefore be passed to [check_rand()].
+#' @details
+#' The trends of `"trend_linear"`, `"trend_non_linear"`, and `"SNI"`, and
+#' the GAM of `"GAM_deriv"`, assume a Gamma distribution of RoC (Tweedie
+#' with power 2) with a log link, which is defined only for values above
+#' zero. RoC is zero between two Working Units with identical composition,
+#' which can happen after smoothing. For fitting the trend only, such
+#' values are replaced by half of the smallest RoC value above zero, with
+#' a warning. The returned `ROC` column and the residuals of
+#' `"trend_linear"`, `"trend_non_linear"`, and `"SNI"` use the original
+#' values.
 #' @seealso [estimate_roc()], [check_rand()], [plot_roc()]
 #' @references
 #' Kelly, R.F., Higuera, P.E., Barrett, C.M., Feng Sheng, H., 2011.
@@ -174,12 +184,20 @@ detect_peak_points <-
       sel_method == "GAM_deriv"
     ) {
       util_check_col_names(data_source, "Age")
+
+      # The Gamma model needs RoC above zero, so zeros are replaced for
+      #    the fit only
+      data_fit <-
+        util_replace_zero_roc(
+          data_source = data_source
+        )
+
       # fit gam well smother gam model and use first derivative of the function
       #   to detect signifiant increases in the function
       gam_model <-
         mgcv::gam(
           ROC ~ s(Age),
-          data = data_source,
+          data = data_fit,
           family = mgcv::Tweedie(p = 2),
           method = "REML"
         )

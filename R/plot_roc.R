@@ -176,7 +176,8 @@ plot_roc <- function(
           data = data.frame(
             ROC = make_trend(
               data_source = data_source,
-              sel_method = "linear"
+              sel_method = "linear",
+              silent = silent
             ),
             Age = data_source$Age
           ),
@@ -192,7 +193,8 @@ plot_roc <- function(
           data = data.frame(
             ROC = make_trend(
               data_source = data_source,
-              sel_method = "non_linear"
+              sel_method = "non_linear",
+              silent = silent
             ),
             Age = data_source$Age
           ),

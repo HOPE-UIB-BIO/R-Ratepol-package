@@ -45,6 +45,17 @@ points. The output can therefore be passed to \code{\link[=check_rand]{check_ran
 Detect points of sudden increase in Rate-of-Change values from the
 output of \code{\link[=estimate_roc]{estimate_roc()}}.
 }
+\details{
+The trends of \code{"trend_linear"}, \code{"trend_non_linear"}, and \code{"SNI"}, and
+the GAM of \code{"GAM_deriv"}, assume a Gamma distribution of RoC (Tweedie
+with power 2) with a log link, which is defined only for values above
+zero. RoC is zero between two Working Units with identical composition,
+which can happen after smoothing. For fitting the trend only, such
+values are replaced by half of the smallest RoC value above zero, with
+a warning. The returned \code{ROC} column and the residuals of
+\code{"trend_linear"}, \code{"trend_non_linear"}, and \code{"SNI"} use the original
+values.
+}
 \examples{
 \dontrun{
 data("example_data", package = "RRatepol")

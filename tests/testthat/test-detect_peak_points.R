@@ -216,3 +216,116 @@ testthat::test_that(
     )
   }
 )
+
+# ================================================================ #
+# 5. RoC values of zero                                            #
+# ================================================================ #
+
+# Zeros occur between Working Units with identical composition; the
+#    trend methods fit a Gamma model, which needs RoC above zero
+testthat::test_that(
+  "detect_peak_points() handles RoC values of zero with all methods",
+  {
+    data_source <-
+      build_roc_with_zeros_fixture()
+
+    testthat::expect_gt(
+      base::sum(dplyr::pull(data_source, "ROC") == 0),
+      0
+    )
+
+    purrr::walk(
+      .x = c("trend_linear", "trend_non_linear", "GAM_deriv", "SNI"),
+      .f = function(sel_method) {
+        vec_warnings <-
+          testthat::capture_warnings(
+            result <-
+              detect_peak_points(
+                data_source = data_source,
+                sel_method = sel_method,
+                sd_threshold = 2
+              )
+          )
+
+        testthat::expect_length(vec_warnings, 1)
+
+        testthat::expect_match(
+          vec_warnings,
+          "'ROC' contains [0-9]+ value\\(s\\) of zero"
+        )
+
+        testthat::expect_equal(
+          dplyr::select(result, -"Peak"),
+          data_source
+        )
+
+        testthat::expect_type(purrr::chuck(result, "Peak"), "logical")
+
+        testthat::expect_false(
+          base::anyNA(purrr::chuck(result, "Peak"))
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "detect_peak_points() threshold does not warn about RoC values of zero",
+  {
+    data_source <-
+      build_roc_with_zeros_fixture()
+
+    testthat::expect_no_warning(
+      detect_peak_points(
+        data_source = data_source,
+        sel_method = "threshold"
+      )
+    )
+  }
+)
+
+# Only the trend is fitted to the replaced values; the residuals that
+#    define peaks are those of the original RoC values
+testthat::test_that(
+  "detect_peak_points() compares the trend with the original RoC",
+  {
+    data_source <-
+      build_roc_with_zeros_fixture()
+
+    vec_roc <-
+      dplyr::pull(data_source, "ROC")
+
+    list_trend_methods <-
+      list(
+        trend_linear = "linear",
+        trend_non_linear = "non_linear"
+      )
+
+    purrr::iwalk(
+      .x = list_trend_methods,
+      .f = function(sel_trend, sel_method) {
+        vec_residuals <-
+          vec_roc -
+          make_trend(
+            data_source = data_source,
+            sel_method = sel_trend,
+            silent = TRUE
+          )
+
+        result <-
+          base::suppressWarnings(
+            detect_peak_points(
+              data_source = data_source,
+              sel_method = sel_method,
+              sd_threshold = 2
+            )
+          )
+
+        testthat::expect_identical(
+          purrr::chuck(result, "Peak"),
+          vec_residuals > (2 * stats::sd(vec_residuals))
+        )
+      }
+    )
+  }
+)
