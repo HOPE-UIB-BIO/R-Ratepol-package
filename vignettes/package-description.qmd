@@ -110,6 +110,7 @@ The trends of the linear trend, non-linear trend, F-deriv GAM, and signal-to-noi
 RoC is zero between two Working Units with identical composition, which can happen after smoothing.
 For fitting the trend only, such values are replaced by half of the smallest RoC value above zero, and `detect_peak_points()` warns how many values were replaced.
 The RoC values returned and the residuals compared with the trend are the original ones.
+Rows whose RoC is `NA` are skipped with a warning: all five methods detect peaks from the remaining rows, and the skipped rows get `Peak = NA`.
 
 ## References
 
