@@ -698,7 +698,7 @@ testthat::test_that(
       )
 
     purrr::walk(
-      .x = c("trend_linear", "trend_non_linear"),
+      .x = base::c("trend_linear", "trend_non_linear"),
       .f = function(sel_trend) {
         vec_warnings <-
           testthat::capture_warnings(
@@ -795,6 +795,87 @@ testthat::test_that(
         dplyr::pull(data_source, "ROC"),
         na.rm = TRUE
       )
+    )
+  }
+)
+
+# The trend lines are fitted to all rows, so NA in a row older than
+#    age_threshold must be reported although that row is not plotted
+testthat::test_that(
+  "plot_roc() warns about NA beyond age_threshold",
+  {
+    data_source <-
+      detect_peak_points(
+        data_source = build_roc_with_na_fixture(),
+        sel_method = "threshold",
+        silent = TRUE
+      )
+
+    vec_age <-
+      dplyr::pull(data_source, "Age")
+
+    age_na <-
+      vec_age[base::is.na(dplyr::pull(data_source, "ROC"))]
+
+    age_below_na <-
+      base::max(vec_age[vec_age < age_na])
+
+    purrr::walk(
+      .x = base::c("trend_linear", "trend_non_linear"),
+      .f = function(sel_trend) {
+        vec_warnings <-
+          testthat::capture_warnings(
+            plot_roc(
+              data_source = data_source,
+              age_threshold = age_below_na,
+              peaks = TRUE,
+              trend = sel_trend
+            )
+          )
+
+        testthat::expect_length(vec_warnings, 1)
+
+        testthat::expect_match(
+          vec_warnings,
+          "'ROC' contains 1 value\\(s\\) of NA"
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "plot_roc() with silent = TRUE does not warn about NA beyond age_threshold",
+  {
+    data_source <-
+      detect_peak_points(
+        data_source = build_roc_with_na_fixture(),
+        sel_method = "threshold",
+        silent = TRUE
+      )
+
+    vec_age <-
+      dplyr::pull(data_source, "Age")
+
+    age_na <-
+      vec_age[base::is.na(dplyr::pull(data_source, "ROC"))]
+
+    age_below_na <-
+      base::max(vec_age[vec_age < age_na])
+
+    purrr::walk(
+      .x = base::c("trend_linear", "trend_non_linear"),
+      .f = function(sel_trend) {
+        testthat::expect_no_warning(
+          plot_roc(
+            data_source = data_source,
+            age_threshold = age_below_na,
+            peaks = TRUE,
+            trend = sel_trend,
+            silent = TRUE
+          )
+        )
+      }
     )
   }
 )

@@ -22,9 +22,12 @@
 #' @return
 #' A `ggplot2` object.
 #' @details
-#' If `ROC` contains `NA`, the function warns. The trend lines and the
-#' median line of `trend = "threshold"` are then computed from the rows
-#' whose RoC is not `NA`, as in [detect_peak_points()].
+#' If `ROC` contains `NA` in the plotted rows, the function warns. The
+#' trend lines and the median line of `trend = "threshold"` are then
+#' computed from the rows whose RoC is not `NA`, as in
+#' [detect_peak_points()]. The trend lines are fitted to all rows, also
+#' those older than `age_threshold`; `NA` in those rows gives a warning
+#' unless `silent = TRUE`.
 #' @seealso [estimate_roc()], [detect_peak_points()]
 #' @export
 #' @examples
@@ -177,12 +180,14 @@ plot_roc <- function(
     }
 
     if (trend == "trend_linear") {
-      # The trend is fitted to the rows whose RoC is not NA; the warning
-      #    about NA is given above
+      # The trend is fitted to all rows whose RoC is not NA, also those
+      #    beyond age_threshold. The warning above covers only the plotted
+      #    rows, so the helper warns when NA lies beyond age_threshold only
       data_roc_complete <-
         util_skip_na_roc(
           data_source = data_source,
-          silent = TRUE
+          silent = isTRUE(silent) ||
+            base::anyNA(dplyr::pull(data_source_filter, "ROC"))
         )
 
       p_res <-
@@ -202,12 +207,14 @@ plot_roc <- function(
     }
 
     if (trend == "trend_non_linear") {
-      # The trend is fitted to the rows whose RoC is not NA; the warning
-      #    about NA is given above
+      # The trend is fitted to all rows whose RoC is not NA, also those
+      #    beyond age_threshold. The warning above covers only the plotted
+      #    rows, so the helper warns when NA lies beyond age_threshold only
       data_roc_complete <-
         util_skip_na_roc(
           data_source = data_source,
-          silent = TRUE
+          silent = isTRUE(silent) ||
+            base::anyNA(dplyr::pull(data_source_filter, "ROC"))
         )
 
       p_res <-
