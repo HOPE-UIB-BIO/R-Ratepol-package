@@ -96,27 +96,84 @@ test_that(
         type = "message"
       )
 
+    msg_text <-
+      squish_condition_text(msg)
+
     expect_true(
-      any(
-        grepl(
-          paste0(
-            "Community data has 0 NAs\\. Age data has 0 NAs\\. ",
-            "Age uncertainty data has 0 NAs\\."
-          ),
-          msg
-        )
+      grepl(
+        paste0(
+          "Missing values: 0 in the community data, 0 in the age data, ",
+          "and 0 in the age uncertainty."
+        ),
+        msg_text,
+        fixed = TRUE
       )
     )
 
     expect_true(
-      any(
-        grepl(
-          paste0(
-            "Age data has values of min -21, max 8402, mean 4806, ",
-            "and median 4970"
-          ),
-          msg
+      grepl(
+        "Ages: minimum -21, maximum 8402, mean 4806, and median 4970.",
+        msg_text,
+        fixed = TRUE
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "check_data() says when age uncertainty is not provided",
+  {
+    data_source_check <-
+      extract_data(
+        data_community_extract =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_age_extract =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        age_uncertainty = NULL,
+        silent = TRUE
+      )
+
+    text_messages <-
+      testthat::capture_messages(
+        check_data(
+          data_source_check = data_source_check,
+          silent = FALSE
         )
+      ) %>%
+      squish_condition_text()
+
+    testthat::expect_match(
+      text_messages,
+      "Age uncertainty: not provided.",
+      fixed = TRUE
+    )
+
+    testthat::expect_match(
+      text_messages,
+      "Missing values: 0 in the community data and 0 in the age data.",
+      fixed = TRUE
+    )
+  }
+)
+
+testthat::test_that(
+  "check_data() with silent = TRUE prints nothing",
+  {
+    data_source_check <-
+      extract_data(
+        data_community_extract =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_age_extract =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        age_uncertainty =
+          purrr::chuck(RRatepol::example_data, "age_uncertainty", 1),
+        silent = TRUE
+      )
+
+    testthat::expect_silent(
+      check_data(
+        data_source_check = data_source_check,
+        silent = TRUE
       )
     )
   }

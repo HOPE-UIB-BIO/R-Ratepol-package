@@ -22,12 +22,12 @@
 #' @return
 #' A `ggplot2` object.
 #' @details
-#' If `ROC` contains `NA` in the plotted rows, the function warns. The
+#' If `ROC` contains `NA`, the function warns unless `silent = TRUE`. The
 #' trend lines and the median line of `trend = "threshold"` are then
 #' computed from the rows whose RoC is not `NA`, as in
 #' [detect_peak_points()]. The trend lines are fitted to all rows, also
-#' those older than `age_threshold`; `NA` in those rows gives a warning
-#' unless `silent = TRUE`.
+#' those older than `age_threshold`, so `NA` in those rows is reported
+#' too.
 #' @seealso [estimate_roc()], [detect_peak_points()]
 #' @export
 #' @examples
@@ -78,10 +78,21 @@ plot_roc <- function(
     data_source %>%
     dplyr::filter(.data$Age <= age_threshold)
 
-  if (base::any(base::is.na(data_source_filter$ROC))) {
-    warning(
-      "NA values detected in 'ROC' column of 'data_source'.",
-      call. = FALSE
+  n_roc_na_plotted <-
+    base::sum(
+      base::is.na(
+        dplyr::pull(data_source_filter, "ROC")
+      )
+    )
+
+  if (
+    isFALSE(silent) && n_roc_na_plotted > 0
+  ) {
+    util_output_warning(
+      msg = paste(
+        "{.field ROC} contains {n_roc_na_plotted} value{?s} of {.code NA},",
+        "which {?is/are} left out of the plotted lines."
+      )
     )
   }
 
@@ -157,8 +168,8 @@ plot_roc <- function(
       if (isFALSE(silent)) {
         util_output_comment(
           msg = paste(
-            "'trend' has been set to NOT 'NULL',",
-            "'peaks' will be plotted"
+            "{.arg trend} is set, so the peak points are plotted too",
+            "({.code peaks = TRUE})."
           )
         )
       }

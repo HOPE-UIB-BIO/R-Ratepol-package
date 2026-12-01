@@ -24,35 +24,25 @@ check_data <- function(data_source_check, silent = FALSE) {
     lapply(data_source_check, dim)
 
   if (isFALSE(silent)) {
-    if (length(dims) == 3) {
-      util_output_comment(
-        paste(
-          "Community data have",
-          dims$community[2],
-          "taxa and",
-          dims$community[1],
-          "samples.",
-          "Age data have",
-          dims$age[1],
-          "samples.",
-          "Age uncertainty data have",
-          dims$age_un[2],
-          "samples."
-        )
+    util_output_comment(
+      msg = paste0(
+        "Community data: {dims$community[1]} sample{?s} and ",
+        "{dims$community[2]} tax{?on/a}."
       )
-    } else if (length(dims) == 2) {
+    )
+
+    util_output_comment(
+      msg = "Age data: {dims$age[1]} sample{?s}."
+    )
+
+    # The element age_un can be present but NULL
+    if (is.null(data_source_check$age_un)) {
       util_output_comment(
-        paste(
-          "Community data have",
-          dims$community[2],
-          "taxa and",
-          dims$community[1],
-          "samples.",
-          "Age data have",
-          dims$age[1],
-          "samples.",
-          "Age uncertainty was not provided."
-        )
+        msg = "Age uncertainty: not provided."
+      )
+    } else {
+      util_output_comment(
+        msg = "Age uncertainty: {dims$age_un[2]} sample{?s}."
       )
     }
   }
@@ -64,62 +54,46 @@ check_data <- function(data_source_check, silent = FALSE) {
     })
 
   if (isFALSE(silent)) {
-    if (length(nas) == 3) {
+    if (isFALSE(is.null(data_source_check$age_un))) {
       util_output_comment(
-        paste(
-          "Community data has",
-          nas$community,
-          "NAs.",
-          "Age data has",
-          nas$age,
-          "NAs.",
-          "Age uncertainty data has",
-          nas$age_un,
-          "NAs."
+        msg = paste0(
+          "Missing values: {nas$community} in the community data, ",
+          "{nas$age} in the age data, and {nas$age_un} in the age ",
+          "uncertainty."
         )
       )
-    } else if (length(nas) == 2) {
+    } else {
       util_output_comment(
-        paste(
-          "Community data has",
-          nas$community,
-          "NAs.",
-          "Age data has",
-          nas$age,
-          "NAs.",
-          "Age uncertainty was not provided."
+        msg = paste0(
+          "Missing values: {nas$community} in the community data and ",
+          "{nas$age} in the age data."
         )
       )
     }
 
     # 3. Summary of data
+    vec_sample_totals <-
+      rowSums(data_source_check$community, na.rm = TRUE)
+
     util_output_comment(
-      paste0(
-        "Community data has a value of min ",
-        round(min(rowSums(data_source_check$community, na.rm = TRUE))),
-        ", max ",
-        round(max(rowSums(data_source_check$community, na.rm = TRUE))),
-        ", mean ",
-        round(mean(rowSums(data_source_check$community, na.rm = TRUE))),
-        ", and median ",
-        round(stats::median(rowSums(
-          data_source_check$community,
-          na.rm = TRUE
-        ))),
-        " observations."
+      msg = paste0(
+        "Sample totals in the community data: ",
+        "minimum {round(min(vec_sample_totals))}, ",
+        "maximum {round(max(vec_sample_totals))}, ",
+        "mean {round(mean(vec_sample_totals))}, and ",
+        "median {round(stats::median(vec_sample_totals))}."
       )
     )
 
+    vec_ages <-
+      data_source_check$age$age
+
     util_output_comment(
-      paste0(
-        "Age data has values of min ",
-        round(min(data_source_check$age$age, na.rm = TRUE)),
-        ", max ",
-        round(max(data_source_check$age$age, na.rm = TRUE)),
-        ", mean ",
-        round(mean(data_source_check$age$age, na.rm = TRUE)),
-        ", and median ",
-        round(stats::median(data_source_check$age$age, na.rm = TRUE))
+      msg = paste0(
+        "Ages: minimum {round(min(vec_ages, na.rm = TRUE))}, ",
+        "maximum {round(max(vec_ages, na.rm = TRUE))}, ",
+        "mean {round(mean(vec_ages, na.rm = TRUE))}, and ",
+        "median {round(stats::median(vec_ages, na.rm = TRUE))}."
       )
     )
   }

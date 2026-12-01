@@ -153,7 +153,7 @@ testthat::test_that(
               data_source = data_source,
               sel_method = method
             ),
-          "'ROC' contains [0-9]+ value\\(s\\) of zero"
+          "ROC contains [0-9]+ values? of zero"
         )
 
         testthat::expect_equal(

@@ -470,8 +470,11 @@ estimate_roc <- function(
   start_time <- Sys.time()
 
   if (isFALSE(silent)) {
+    start_time_text <-
+      base::format(start_time, "%Y-%m-%d %H:%M:%S")
+
     util_output_heading(
-      paste("RRatepol started", start_time),
+      msg = "RRatepol started {start_time_text}",
       size = "h1"
     )
   }
@@ -481,14 +484,19 @@ estimate_roc <- function(
   is_low_rand <-
     is.null(rand) || rand < 100
 
+  n_runs <-
+    ifelse(is.null(rand), 1, rand)
+
   # A single run uses the point ages, so age_uncertainty needs rand
   if (isFALSE(is.null(age_uncertainty)) && is.null(rand)) {
     if (isFALSE(silent)) {
       util_output_warning(
-        paste(
-          "'age_uncertainty' is not used with 'rand' = NULL;",
-          "the single run uses the point ages.",
-          "Set 'rand' to use 'age_uncertainty'"
+        msg = base::c(
+          paste(
+            "{.arg age_uncertainty} is not used with {.code rand = NULL}:",
+            "the single run uses the point ages."
+          ),
+          "i" = "Set {.arg rand} to use {.arg age_uncertainty}."
         )
       )
     }
@@ -497,16 +505,19 @@ estimate_roc <- function(
   if (isFALSE(is.null(age_uncertainty)) && isFALSE(is.null(rand))) {
     if (isFALSE(silent)) {
       util_output_comment(
-        "'age_uncertainty' will be used for in the RoC estimation"
+        msg = paste(
+          "Age uncertainty: each run uses one age sequence drawn from",
+          "{.arg age_uncertainty}."
+        )
       )
     }
 
     if (isTRUE(is_low_rand)) {
       if (isFALSE(silent)) {
         util_output_warning(
-          paste(
-            "'age_uncertainty' was selected to be used with low number",
-            "of replication. Recommend to increase 'rand'"
+          msg = base::c(
+            "{.arg age_uncertainty} is used with only {n_runs} run{?s}.",
+            "i" = "Increase {.arg rand} to at least 100."
           )
         )
       }
@@ -518,26 +529,19 @@ estimate_roc <- function(
       working_units,
       "levels" = {
         util_output_comment(
-          "RoC will be estimated between individual subsequent levels"
+          msg = "Working Units: individual levels."
         )
       },
       "bins" = {
         util_output_comment(
-          paste(
-            "RoC will be estimated using selective binning with",
-            bin_size,
-            "yr time bin"
-          )
+          msg = "Working Units: selective binning with {bin_size}-year bins."
         )
       },
       "MW" = {
         util_output_comment(
-          paste(
-            "RoC will be estimated using 'binning with the mowing window' of",
-            bin_size,
-            "yr time bin over",
-            number_of_shifts,
-            "number of window shifts"
+          msg = paste(
+            "Working Units: moving-window binning with {bin_size}-year bins",
+            "and {number_of_shifts} shift{?s} of the window."
           )
         )
       }
@@ -548,16 +552,19 @@ estimate_roc <- function(
     if (bin_selection == "random") {
       if (isFALSE(silent)) {
         util_output_comment(
-          "Sample will randomly selected for each bin"
+          msg = "Bin selection: one sample at random in each bin."
         )
       }
 
       if (isTRUE(is_low_rand)) {
         if (isFALSE(silent)) {
           util_output_warning(
-            paste(
-              "'bin_selection' was selected as 'random' with low number",
-              "of replication. Recommend to increase 'rand'"
+            msg = base::c(
+              paste(
+                "{.arg bin_selection} is {.val random} with only",
+                "{n_runs} run{?s}."
+              ),
+              "i" = "Increase {.arg rand} to at least 100."
             )
           )
         }
@@ -565,7 +572,7 @@ estimate_roc <- function(
     } else {
       if (isFALSE(silent)) {
         util_output_comment(
-          "First sample of each time bin will selected"
+          msg = "Bin selection: the first sample in each bin."
         )
       }
     }
@@ -573,13 +580,9 @@ estimate_roc <- function(
 
   if (isFALSE(silent)) {
     util_output_comment(
-      paste(
-        "'time_standardisation' =",
-        time_standardisation,
-        ":",
-        "RoC values will be reported as disimilarity per",
-        time_standardisation,
-        "years."
+      msg = paste(
+        "Time standardisation: RoC is reported as dissimilarity per",
+        "{time_standardisation} years."
       )
     )
   }
@@ -587,10 +590,10 @@ estimate_roc <- function(
   if (working_units != "levels" && time_standardisation != bin_size) {
     if (isFALSE(silent)) {
       util_output_comment(
-        paste(
-          "RoC values will be reported in different units than size of bin.",
-          "Recommend to keep 'time_standardisation'",
-          "and 'bin_size' as same values"
+        msg = paste(
+          "{.arg time_standardisation} differs from {.arg bin_size}, so RoC",
+          "is reported per a different time span than the bin size;",
+          "keeping the two equal is recommended."
         )
       )
     }
@@ -599,10 +602,10 @@ estimate_roc <- function(
   if (isTRUE(standardise)) {
     if (isFALSE(silent)) {
       util_output_comment(
-        paste(
-          "Data will be standardise in each Working unit to",
-          n_individuals,
-          "or the lowest number detected in dataset"
+        msg = paste(
+          "Standardisation: each Working Unit is rarefied to",
+          "{n_individuals} individuals, or to the smallest count in the",
+          "data if that is lower."
         )
       )
     }
@@ -610,9 +613,9 @@ estimate_roc <- function(
     if (isTRUE(is_low_rand)) {
       if (isFALSE(silent)) {
         util_output_warning(
-          paste(
-            "'standardise' was selected as 'TRUE' with low number of replication.",
-            "Recommend to increase 'rand'"
+          msg = base::c(
+            "{.code standardise = TRUE} is used with only {n_runs} run{?s}.",
+            "i" = "Increase {.arg rand} to at least 100."
           )
         )
       }
@@ -637,11 +640,12 @@ estimate_roc <- function(
   if (ncol(data_extract$community) == 1 && isTRUE(tranform_to_proportions)) {
     if (isFALSE(silent)) {
       util_output_warning(
-        msg = paste(
-          "Community data has only 1 variable and `tranform_to_proportions`",
-          "is set to `TRUE`.",
-          "This will result in 0 RoC.",
-          "Therefore, `tranform_to_proportions` will be set to `FALSE`"
+        msg = base::c(
+          paste(
+            "The community data contain only one taxon, so proportions",
+            "would give RoC values of zero."
+          ),
+          "i" = "{.arg tranform_to_proportions} was set to {.code FALSE}."
         )
       )
     }
@@ -693,8 +697,8 @@ estimate_roc <- function(
     if (isFALSE(silent) && isTRUE(verbose)) {
       util_output_comment(
         msg = paste(
-          "There is no need for randomisation.",
-          "Changing `rand` to NULL"
+          "Randomisation is not needed with these settings;",
+          "{.arg rand} was set to {.code NULL}."
         )
       )
     }
@@ -767,14 +771,17 @@ estimate_roc <- function(
 
   if (isFALSE(silent) && isTRUE(verbose)) {
     util_output_heading(
-      msg = "Start of estimation",
+      msg = "Estimation",
       size = "h2"
     )
 
+    n_estimations <-
+      length(data_to_run)
+
     util_output_comment(
       msg = paste(
-        "Number of estimation set to",
-        length(data_to_run)
+        "Number of estimations (runs times window shifts):",
+        "{n_estimations}."
       )
     )
   }
@@ -910,16 +917,24 @@ estimate_roc <- function(
     if (
       isFALSE(is.na(runs_needed_p90)) && runs_needed_p90 > rand
     ) {
+      # Written out in full: cli would show 1e+12 for a large number
+      rand_recommended_text <-
+        base::format(
+          purrr::chuck(list_rand, "rand_recommended"),
+          scientific = FALSE
+        )
+
       util_output_warning(
-        msg = paste0(
-          "The Monte Carlo error of the RoC estimates exceeds 10 % of the ",
-          "95 % interval width in at least 10 % of the assessed Working ",
-          "Units. About ",
-          base::format(
-            purrr::chuck(list_rand, "rand_recommended"),
-            scientific = FALSE
+        msg = base::c(
+          paste(
+            "The Monte Carlo error of the RoC estimates exceeds 10 % of the",
+            "95 % interval width in at least 10 % of the assessed Working",
+            "Units."
           ),
-          " randomisation runs ('rand') are recommended; see check_rand()."
+          "i" = paste(
+            "About {rand_recommended_text} randomisation runs",
+            "({.arg rand}) are recommended; see {.fn check_rand}."
+          )
         )
       )
     }
@@ -930,15 +945,15 @@ estimate_roc <- function(
   time_duration <- end_time - start_time
 
   if (isFALSE(silent)) {
-    util_output_heading(
-      paste(
-        "RRatepol finished",
-        end_time,
-        "taking",
-        round(time_duration, 2),
-        units(time_duration)
-      ),
-      size = "h1"
+    end_time_text <-
+      base::format(end_time, "%Y-%m-%d %H:%M:%S")
+
+    time_duration_text <-
+      paste(round(time_duration, 2), units(time_duration))
+
+    util_output_comment(
+      msg = "RRatepol finished {end_time_text}, after {time_duration_text}.",
+      type = "success"
     )
   }
 

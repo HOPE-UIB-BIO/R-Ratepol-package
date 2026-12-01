@@ -183,40 +183,29 @@ smooth_community_data <- function(
       smooth_method,
       "m.avg" = {
         util_output_comment(
-          paste(
-            "Data will be smoothed by 'moving average' over",
-            smooth_n_points,
-            "points"
-          )
+          msg = "Smoothing: moving average over {smooth_n_points} samples."
         )
       },
       "grim" = {
         util_output_comment(
-          paste(
-            "Data will be smoothed by 'Grimm method' with min samples",
-            smooth_n_points,
-            "max samples",
-            smooth_n_max,
-            "and max age range of",
-            smooth_age_range
+          msg = paste(
+            "Smoothing: Grimm's method with {smooth_n_points} to",
+            "{smooth_n_max} samples and a maximum age range of",
+            "{smooth_age_range} years."
           )
         )
       },
       "age.w" = {
         util_output_comment(
-          paste(
-            "Data will be smoothed by 'age-weighed average' over",
-            smooth_n_points,
-            "points with a threshold of",
-            smooth_age_range
+          msg = paste(
+            "Smoothing: age-weighted average over {smooth_n_points}",
+            "samples with an age threshold of {smooth_age_range} years."
           )
         )
       },
       "shep" = {
         util_output_comment(
-          paste(
-            "Data will be smoothed by 'Shepard's 5-term filter'"
-          )
+          msg = "Smoothing: Shepard's 5-term filter."
         )
       }
     )

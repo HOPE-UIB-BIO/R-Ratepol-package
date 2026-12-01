@@ -607,7 +607,7 @@ testthat::test_that(
         peaks = FALSE,
         trend = NULL
       ),
-      "NA values detected in 'ROC' column of 'data_source'"
+      "ROC contains 1 value of `NA`"
     )
   }
 )
@@ -635,7 +635,7 @@ testthat::test_that(
               peaks = TRUE,
               trend = sel_trend
             ),
-          "'ROC' contains [0-9]+ value\\(s\\) of zero"
+          "ROC contains [0-9]+ values? of zero"
         )
 
         testthat::expect_s3_class(p, "ggplot")
@@ -706,14 +706,15 @@ testthat::test_that(
               plot_roc(
                 data_source = data_source,
                 peaks = TRUE,
-                trend = sel_trend,
-                silent = TRUE
+                trend = sel_trend
               )
           )
 
-        testthat::expect_identical(
+        testthat::expect_length(vec_warnings, 1)
+
+        testthat::expect_match(
           vec_warnings,
-          "NA values detected in 'ROC' column of 'data_source'."
+          "ROC contains 1 value of `NA`, which is left out of the plotted"
         )
 
         list_layer_data <-
@@ -837,7 +838,7 @@ testthat::test_that(
 
         testthat::expect_match(
           vec_warnings,
-          "'ROC' contains 1 value\\(s\\) of NA"
+          "ROC contains 1 value of `NA`"
         )
       }
     )
@@ -876,6 +877,39 @@ testthat::test_that(
           )
         )
       }
+    )
+  }
+)
+
+testthat::test_that(
+  "plot_roc() with silent = TRUE does not warn about NA",
+  {
+    data_source <-
+      detect_peak_points(
+        data_source = build_roc_with_na_fixture(),
+        sel_method = "threshold",
+        silent = TRUE
+      )
+
+    purrr::walk(
+      .x = base::c("threshold", "trend_linear", "trend_non_linear"),
+      .f = function(sel_trend) {
+        testthat::expect_no_warning(
+          plot_roc(
+            data_source = data_source,
+            peaks = TRUE,
+            trend = sel_trend,
+            silent = TRUE
+          )
+        )
+      }
+    )
+
+    testthat::expect_no_warning(
+      plot_roc(
+        data_source = data_source,
+        silent = TRUE
+      )
     )
   }
 )

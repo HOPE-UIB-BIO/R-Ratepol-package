@@ -71,12 +71,23 @@ util_replace_zero_roc <- function(
   if (
     isFALSE(silent)
   ) {
+    n_zero <-
+      base::length(index_zero)
+
+    value_replacement_rounded <-
+      base::signif(value_replacement, digits = 3)
+
     util_output_warning(
-      msg = paste0(
-        "'ROC' contains ", base::length(index_zero), " value(s) of zero, ",
-        "which a Gamma trend cannot fit. For the trend only, they were ",
-        "replaced by ", base::signif(value_replacement, digits = 3),
-        ", half of the smallest value above zero"
+      msg = base::c(
+        paste(
+          "{.field ROC} contains {n_zero} value{?s} of zero, which a Gamma",
+          "trend cannot fit."
+        ),
+        "i" = paste(
+          "For the trend only, {cli::qty(n_zero)}{?it was/they were}",
+          "replaced by {value_replacement_rounded}, half of the smallest",
+          "value above zero."
+        )
       )
     )
   }

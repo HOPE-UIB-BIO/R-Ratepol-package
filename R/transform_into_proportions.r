@@ -47,7 +47,7 @@ transform_into_proportions <- function(
 
   if (isFALSE(silent) && isTRUE(verbose)) {
     util_output_comment(
-      "Community data values are being converted to proportions"
+      msg = "Converting the community data to proportions."
     )
   }
 

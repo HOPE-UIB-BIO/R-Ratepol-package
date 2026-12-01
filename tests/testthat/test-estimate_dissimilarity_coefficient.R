@@ -121,3 +121,54 @@ testthat::test_that(
     )
   }
 )
+
+# ================================================================ #
+# Messages                                                         #
+# ================================================================ #
+
+testthat::test_that(
+  "estimate_dissimilarity_coefficient() names the coefficient if verbose",
+  {
+    list_expected <-
+      base::list(
+        "euc" = "Euclidean distance",
+        "euc.sd" = "standardised Euclidean distance",
+        "chord" = "chord distance",
+        "chisq" = "chi-squared coefficient",
+        "gower" = "Gower's distance",
+        "bray" = "Bray-Curtis dissimilarity"
+      )
+
+    data_source_dc <-
+      make_dc_data()
+
+    purrr::iwalk(
+      .x = list_expected,
+      .f = function(sel_name, sel_coefficient) {
+        testthat::expect_message(
+          estimate_dissimilarity_coefficient(
+            data_source_dc = data_source_dc,
+            dissimilarity_coefficient = sel_coefficient,
+            verbose = TRUE
+          ),
+          base::paste0("Dissimilarity coefficient: ", sel_name, "."),
+          fixed = TRUE
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_dissimilarity_coefficient() with silent = TRUE prints nothing",
+  {
+    testthat::expect_silent(
+      estimate_dissimilarity_coefficient(
+        data_source_dc = make_dc_data(),
+        dissimilarity_coefficient = "chord",
+        verbose = TRUE,
+        silent = TRUE
+      )
+    )
+  }
+)
