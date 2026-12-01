@@ -16,6 +16,7 @@ Depends:
     R (>= 4.0)
 Imports:
     assertthat,
+    cli (>= 3.0.0),
     dplyr,
     ggplot2,
     gratia,
