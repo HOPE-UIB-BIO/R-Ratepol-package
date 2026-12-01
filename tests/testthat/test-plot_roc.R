@@ -672,3 +672,129 @@ testthat::test_that(
     )
   }
 )
+
+# ================================================================ #
+# 8. RoC values of NA                                              #
+# ================================================================ #
+
+# The trend and the threshold are drawn in blue; the layer data are
+#    built with ggplot2, which warns about the gap that NA leaves in the
+#    RoC line
+testthat::test_that(
+  "plot_roc() draws trend lines from the rows without NA",
+  {
+    data_source <-
+      detect_peak_points(
+        data_source = build_roc_with_na_fixture(),
+        sel_method = "threshold",
+        silent = TRUE
+      )
+
+    n_rows_without_na <-
+      base::sum(
+        !base::is.na(
+          dplyr::pull(data_source, "ROC")
+        )
+      )
+
+    purrr::walk(
+      .x = c("trend_linear", "trend_non_linear"),
+      .f = function(sel_trend) {
+        vec_warnings <-
+          testthat::capture_warnings(
+            p <-
+              plot_roc(
+                data_source = data_source,
+                peaks = TRUE,
+                trend = sel_trend,
+                silent = TRUE
+              )
+          )
+
+        testthat::expect_identical(
+          vec_warnings,
+          "NA values detected in 'ROC' column of 'data_source'."
+        )
+
+        list_layer_data <-
+          base::suppressWarnings(
+            purrr::map(
+              .x = base::seq_along(purrr::pluck(p, "layers")),
+              .f = ~ ggplot2::layer_data(plot = p, i = .x)
+            )
+          )
+
+        list_trend_data <-
+          purrr::keep(
+            .x = list_layer_data,
+            .p = ~ base::nrow(.x) > 0 &&
+              base::all(dplyr::pull(.x, "colour") %in% "blue")
+          )
+
+        testthat::expect_length(list_trend_data, 1)
+
+        data_trend <-
+          purrr::chuck(list_trend_data, 1)
+
+        testthat::expect_equal(
+          base::nrow(data_trend),
+          n_rows_without_na
+        )
+
+        testthat::expect_false(
+          base::anyNA(dplyr::pull(data_trend, "y"))
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "plot_roc() draws the threshold from the rows without NA",
+  {
+    data_source <-
+      detect_peak_points(
+        data_source = build_roc_with_na_fixture(),
+        sel_method = "threshold",
+        silent = TRUE
+      )
+
+    p <-
+      base::suppressWarnings(
+        plot_roc(
+          data_source = data_source,
+          peaks = TRUE,
+          trend = "threshold",
+          silent = TRUE
+        )
+      )
+
+    list_layer_data <-
+      base::suppressWarnings(
+        purrr::map(
+          .x = base::seq_along(purrr::pluck(p, "layers")),
+          .f = ~ ggplot2::layer_data(plot = p, i = .x)
+        )
+      )
+
+    list_threshold_data <-
+      purrr::keep(
+        .x = list_layer_data,
+        .p = ~ base::nrow(.x) > 0 &&
+          base::all(dplyr::pull(.x, "colour") %in% "blue")
+      )
+
+    testthat::expect_length(list_threshold_data, 1)
+
+    testthat::expect_equal(
+      dplyr::pull(
+        purrr::chuck(list_threshold_data, 1),
+        "yintercept"
+      ),
+      stats::median(
+        dplyr::pull(data_source, "ROC"),
+        na.rm = TRUE
+      )
+    )
+  }
+)

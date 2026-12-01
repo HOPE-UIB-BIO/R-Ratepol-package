@@ -41,6 +41,30 @@ testthat::test_that(
   }
 )
 
+# The fitted values must match the rows of data_source, so rows with RoC
+#    of NA are removed by the callers before the fit
+testthat::test_that(
+  "make_trend() errors when ROC contains NA",
+  {
+    data_source <-
+      build_roc_with_na_fixture()
+
+    purrr::walk(
+      .x = c("linear", "non_linear"),
+      .f = function(sel_method) {
+        testthat::expect_error(
+          make_trend(
+            data_source = data_source,
+            sel_method = sel_method,
+            silent = TRUE
+          ),
+          "'ROC' must not contain NA"
+        )
+      }
+    )
+  }
+)
+
 # ================================================================ #
 # 2. Valid output: both trend methods                              #
 # ================================================================ #

@@ -21,6 +21,10 @@
 #' `logical`. If `TRUE`, suppress all console output (default = `FALSE`).
 #' @return
 #' A `ggplot2` object.
+#' @details
+#' If `ROC` contains `NA`, the function warns. The trend lines and the
+#' median line of `trend = "threshold"` are then computed from the rows
+#' whose RoC is not `NA`, as in [detect_peak_points()].
 #' @seealso [estimate_roc()], [detect_peak_points()]
 #' @export
 #' @examples
@@ -163,23 +167,34 @@ plot_roc <- function(
       p_res <-
         p_res +
         ggplot2::geom_hline(
-          yintercept = stats::median(data_source_filter$ROC),
+          yintercept = stats::median(
+            dplyr::pull(data_source_filter, "ROC"),
+            na.rm = TRUE
+          ),
           color = "blue",
           linewidth = 1
         )
     }
 
     if (trend == "trend_linear") {
+      # The trend is fitted to the rows whose RoC is not NA; the warning
+      #    about NA is given above
+      data_roc_complete <-
+        util_skip_na_roc(
+          data_source = data_source,
+          silent = TRUE
+        )
+
       p_res <-
         p_res +
         ggplot2::geom_line(
           data = data.frame(
             ROC = make_trend(
-              data_source = data_source,
+              data_source = data_roc_complete,
               sel_method = "linear",
               silent = silent
             ),
-            Age = data_source$Age
+            Age = dplyr::pull(data_roc_complete, "Age")
           ),
           color = "blue",
           linewidth = 1
@@ -187,16 +202,24 @@ plot_roc <- function(
     }
 
     if (trend == "trend_non_linear") {
+      # The trend is fitted to the rows whose RoC is not NA; the warning
+      #    about NA is given above
+      data_roc_complete <-
+        util_skip_na_roc(
+          data_source = data_source,
+          silent = TRUE
+        )
+
       p_res <-
         p_res +
         ggplot2::geom_line(
           data = data.frame(
             ROC = make_trend(
-              data_source = data_source,
+              data_source = data_roc_complete,
               sel_method = "non_linear",
               silent = silent
             ),
-            Age = data_source$Age
+            Age = dplyr::pull(data_roc_complete, "Age")
           ),
           color = "blue",
           linewidth = 1
