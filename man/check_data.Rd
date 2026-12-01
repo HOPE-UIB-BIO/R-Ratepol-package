@@ -8,7 +8,8 @@ check_data(data_source_check, silent = FALSE)
 }
 \arguments{
 \item{data_source_check}{\code{list} with \code{community} (\code{data.frame}) and \code{age} (\code{data.frame})
-elements.}
+elements, and optionally \code{age_un} (\code{matrix} with one column per sample,
+or \code{NULL}).}
 
 \item{silent}{\code{logical}. If \code{TRUE}, suppress all console output.}
 }

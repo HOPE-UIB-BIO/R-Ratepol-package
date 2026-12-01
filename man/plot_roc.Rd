@@ -39,12 +39,14 @@ Plot RoC scores through time with an upper uncertainty envelope and,
 optionally, a superimposed trend curve and peak-point markers.
 }
 \details{
-If \code{ROC} contains \code{NA}, the function warns unless \code{silent = TRUE}. The
-trend lines and the median line of \code{trend = "threshold"} are then
-computed from the rows whose RoC is not \code{NA}, as in
-\code{\link[=detect_peak_points]{detect_peak_points()}}. The trend lines are fitted to all rows, also
-those older than \code{age_threshold}, so \code{NA} in those rows is reported
-too.
+If \code{ROC} contains \code{NA} in the plotted rows, those not older than
+\code{age_threshold}, the function warns unless \code{silent = TRUE}. The trend
+lines and the median line of \code{trend = "threshold"} are computed from
+the rows whose RoC is not \code{NA}, as in \code{\link[=detect_peak_points]{detect_peak_points()}}. The trend
+lines of \code{"trend_linear"} and \code{"trend_non_linear"} are fitted to all
+rows, also those older than \code{age_threshold}. If \code{NA} occurs only in
+those older rows, the function warns about them when it draws such a
+trend line, unless \code{silent = TRUE}.
 }
 \examples{
 \dontrun{
