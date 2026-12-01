@@ -1,0 +1,184 @@
+# ================================================================ #
+# 1. Input validation                                              #
+# ================================================================ #
+
+testthat::test_that(
+  "util_skip_na_roc() errors on invalid data_source type",
+  {
+    purrr::walk(
+      .x = list(NULL, "my_data", 123, list()),
+      .f = function(bad_input) {
+        testthat::expect_error(
+          util_skip_na_roc(
+            data_source = bad_input
+          ),
+          "'data_source' must be one of the following: 'data.frame'"
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "util_skip_na_roc() errors when data_source lacks ROC",
+  {
+    testthat::expect_error(
+      util_skip_na_roc(
+        data_source = base::data.frame(Age = c(100, 200))
+      ),
+      "'data_source' must contains following columns: 'ROC'"
+    )
+  }
+)
+
+testthat::test_that(
+  "util_skip_na_roc() errors when ROC has only NA",
+  {
+    testthat::expect_error(
+      util_skip_na_roc(
+        data_source = base::data.frame(
+          ROC = c(NA_real_, NA_real_),
+          Age = c(100, 200)
+        )
+      ),
+      "'ROC' must contain at least one value that is not NA"
+    )
+  }
+)
+
+testthat::test_that(
+  "util_skip_na_roc() errors on invalid silent",
+  {
+    purrr::walk(
+      .x = list(NA, "yes", 1, c(TRUE, FALSE)),
+      .f = function(bad_input) {
+        testthat::expect_error(
+          util_skip_na_roc(
+            data_source = base::data.frame(ROC = c(0.2, 0.4)),
+            silent = bad_input
+          ),
+          "'silent' must be a single TRUE or FALSE"
+        )
+      }
+    )
+  }
+)
+
+# ================================================================ #
+# 2. Skipping rows                                                 #
+# ================================================================ #
+
+testthat::test_that(
+  "util_skip_na_roc() returns data without NA unchanged",
+  {
+    data_source <-
+      base::data.frame(
+        ROC = c(0.2, 0.4, 0.1),
+        Age = c(100, 200, 300)
+      )
+
+    testthat::expect_no_warning(
+      res <-
+        util_skip_na_roc(
+          data_source = data_source
+        )
+    )
+
+    testthat::expect_identical(res, data_source)
+  }
+)
+
+testthat::test_that(
+  "util_skip_na_roc() removes rows with NA and keeps their order",
+  {
+    data_source <-
+      base::data.frame(
+        ROC = c(NA, 0.2, 0.4, NA, 0.1),
+        Age = c(100, 200, 300, 400, 500)
+      )
+
+    res <-
+      util_skip_na_roc(
+        data_source = data_source,
+        silent = TRUE
+      )
+
+    testthat::expect_equal(
+      dplyr::pull(res, "ROC"),
+      c(0.2, 0.4, 0.1)
+    )
+
+    testthat::expect_equal(
+      dplyr::pull(res, "Age"),
+      c(200, 300, 500)
+    )
+  }
+)
+
+testthat::test_that(
+  "util_skip_na_roc() keeps the class and columns of data_source",
+  {
+    data_source <-
+      build_roc_with_na_fixture()
+
+    res <-
+      util_skip_na_roc(
+        data_source = data_source,
+        silent = TRUE
+      )
+
+    testthat::expect_s3_class(res, "tbl_df")
+
+    testthat::expect_named(res, base::names(data_source))
+
+    testthat::expect_equal(
+      base::nrow(res),
+      base::nrow(data_source) - 1L
+    )
+
+    testthat::expect_equal(
+      res,
+      dplyr::slice(data_source, -10L)
+    )
+  }
+)
+
+# ================================================================ #
+# 3. Messages                                                      #
+# ================================================================ #
+
+testthat::test_that(
+  "util_skip_na_roc() warns with the number of skipped rows",
+  {
+    data_source <-
+      base::data.frame(
+        ROC = c(NA, 0.2, 0.4, NA),
+        Age = c(100, 200, 300, 400)
+      )
+
+    testthat::expect_warning(
+      util_skip_na_roc(
+        data_source = data_source
+      ),
+      "'ROC' contains 2 value\\(s\\) of NA"
+    )
+  }
+)
+
+testthat::test_that(
+  "util_skip_na_roc() with silent = TRUE does not warn",
+  {
+    data_source <-
+      base::data.frame(
+        ROC = c(NA, 0.2, 0.4, NA),
+        Age = c(100, 200, 300, 400)
+      )
+
+    testthat::expect_no_warning(
+      util_skip_na_roc(
+        data_source = data_source,
+        silent = TRUE
+      )
+    )
+  }
+)
