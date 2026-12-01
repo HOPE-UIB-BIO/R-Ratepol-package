@@ -168,11 +168,15 @@ check_rand <- function(
   n_units <-
     base::length(vec_is_assessed)
 
-  tolerance_percent <- tolerance * 100
+  tolerance_percent <-
+    tolerance * 100
 
   # Written out in full: cli would show 1e+12 for a large recommendation
   rand_recommended_text <-
-    base::format(rand_recommended, scientific = FALSE)
+    base::format(
+      x = rand_recommended,
+      scientific = FALSE
+    )
 
   util_output_comment(
     msg = paste(

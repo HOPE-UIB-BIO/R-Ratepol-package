@@ -471,7 +471,10 @@ estimate_roc <- function(
 
   if (isFALSE(silent)) {
     start_time_text <-
-      base::format(start_time, "%Y-%m-%d %H:%M:%S")
+      base::format(
+        x = start_time,
+        format = "%Y-%m-%d %H:%M:%S"
+      )
 
     util_output_heading(
       msg = "RRatepol started {start_time_text}",
@@ -485,7 +488,11 @@ estimate_roc <- function(
     is.null(rand) || rand < 100
 
   n_runs <-
-    ifelse(is.null(rand), 1, rand)
+    ifelse(
+      test = is.null(rand),
+      yes = 1,
+      no = rand
+    )
 
   # A single run uses the point ages, so age_uncertainty needs rand
   if (isFALSE(is.null(age_uncertainty)) && is.null(rand)) {
@@ -946,10 +953,19 @@ estimate_roc <- function(
 
   if (isFALSE(silent)) {
     end_time_text <-
-      base::format(end_time, "%Y-%m-%d %H:%M:%S")
+      base::format(
+        x = end_time,
+        format = "%Y-%m-%d %H:%M:%S"
+      )
 
     time_duration_text <-
-      paste(round(time_duration, 2), units(time_duration))
+      paste(
+        round(
+          x = time_duration,
+          digits = 2
+        ),
+        units(x = time_duration)
+      )
 
     util_output_comment(
       msg = "RRatepol finished {end_time_text}, after {time_duration_text}.",

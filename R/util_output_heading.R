@@ -30,7 +30,8 @@ util_output_heading <- function(
     msg = "'msg' must be a single character value"
   )
 
-  sel_size <- match.arg(size)
+  sel_size <-
+    match.arg(arg = size)
 
   assertthat::assert_that(
     is.environment(env),

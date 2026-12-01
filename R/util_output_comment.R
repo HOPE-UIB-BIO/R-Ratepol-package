@@ -33,7 +33,8 @@ util_output_comment <- function(
     msg = "'msg' must be a single character value"
   )
 
-  sel_type <- match.arg(type)
+  sel_type <-
+    match.arg(arg = type)
 
   assertthat::assert_that(
     is.environment(env),
