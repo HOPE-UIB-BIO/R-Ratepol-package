@@ -21,6 +21,10 @@
 #' of zero are therefore replaced, for the fit only, by half of the
 #' smallest RoC value above zero (see [util_replace_zero_roc()]), with a
 #' warning unless `silent = TRUE`.
+#'
+#' `ROC` must not contain `NA`, because the fitted values must match the
+#' rows of `data_source`; remove such rows first (see
+#' [util_skip_na_roc()]).
 #' @seealso [detect_peak_points()]
 #' @keywords internal
 make_trend <-
@@ -30,6 +34,13 @@ make_trend <-
         util_check_class(data_source, "data.frame")
 
         util_check_col_names(data_source, c("ROC", "Age"))
+
+        # The fitted values must match the rows of data_source, but the
+        #    models drop rows with NA
+        assertthat::assert_that(
+            !base::anyNA(dplyr::pull(data_source, "ROC")),
+            msg = "'ROC' must not contain NA; remove those rows first"
+        )
 
         util_check_class(sel_method, "character")
 

@@ -443,3 +443,260 @@ testthat::test_that(
     )
   }
 )
+
+# ================================================================ #
+# 7. RoC values of NA                                              #
+# ================================================================ #
+
+# Rows with RoC of NA are skipped: all methods detect peaks from the
+#    remaining rows and return Peak = NA for the skipped rows
+testthat::test_that(
+  "detect_peak_points() skips RoC values of NA with all methods",
+  {
+    data_source <-
+      build_roc_with_na_fixture()
+
+    index_na <-
+      base::which(
+        base::is.na(
+          dplyr::pull(data_source, "ROC")
+        )
+      )
+
+    purrr::walk(
+      .x = base::c(
+        "threshold",
+        "trend_linear",
+        "trend_non_linear",
+        "GAM_deriv",
+        "SNI"
+      ),
+      .f = function(sel_method) {
+        vec_warnings <-
+          testthat::capture_warnings(
+            result <-
+              detect_peak_points(
+                data_source = data_source,
+                sel_method = sel_method
+              )
+          )
+
+        testthat::expect_length(vec_warnings, 1)
+
+        testthat::expect_match(
+          vec_warnings,
+          "'ROC' contains 1 value\\(s\\) of NA"
+        )
+
+        testthat::expect_equal(
+          dplyr::select(result, -"Peak"),
+          data_source
+        )
+
+        vec_peak <-
+          dplyr::pull(result, "Peak")
+
+        testthat::expect_type(vec_peak, "logical")
+
+        testthat::expect_identical(
+          base::which(base::is.na(vec_peak)),
+          index_na
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "detect_peak_points() finds peaks from the rows without NA",
+  {
+    data_source <-
+      build_roc_with_na_fixture()
+
+    data_without_na <-
+      dplyr::slice(data_source, -10L)
+
+    purrr::walk(
+      .x = base::c(
+        "threshold",
+        "trend_linear",
+        "trend_non_linear",
+        "GAM_deriv",
+        "SNI"
+      ),
+      .f = function(sel_method) {
+        result_with_na <-
+          detect_peak_points(
+            data_source = data_source,
+            sel_method = sel_method,
+            silent = TRUE
+          )
+
+        result_without_na <-
+          detect_peak_points(
+            data_source = data_without_na,
+            sel_method = sel_method,
+            silent = TRUE
+          )
+
+        testthat::expect_identical(
+          dplyr::slice(result_with_na, -10L),
+          result_without_na
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "detect_peak_points() skips NA in the first and the last row",
+  {
+    data_roc <-
+      make_roc_data()
+
+    n_rows <-
+      base::nrow(data_roc)
+
+    data_source <-
+      dplyr::mutate(
+        data_roc,
+        ROC = base::replace(
+          x = ROC,
+          list = base::c(1L, n_rows),
+          values = NA_real_
+        )
+      )
+
+    purrr::walk(
+      .x = base::c(
+        "threshold",
+        "trend_linear",
+        "trend_non_linear",
+        "GAM_deriv",
+        "SNI"
+      ),
+      .f = function(sel_method) {
+        result <-
+          detect_peak_points(
+            data_source = data_source,
+            sel_method = sel_method,
+            silent = TRUE
+          )
+
+        testthat::expect_identical(
+          base::which(
+            base::is.na(
+              dplyr::pull(result, "Peak")
+            )
+          ),
+          base::c(1L, n_rows)
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "detect_peak_points() with silent = TRUE does not warn about NA",
+  {
+    data_source <-
+      build_roc_with_na_fixture()
+
+    purrr::walk(
+      .x = base::c(
+        "threshold",
+        "trend_linear",
+        "trend_non_linear",
+        "GAM_deriv",
+        "SNI"
+      ),
+      .f = function(sel_method) {
+        testthat::expect_no_warning(
+          detect_peak_points(
+            data_source = data_source,
+            sel_method = sel_method,
+            silent = TRUE
+          )
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "detect_peak_points() warns once each about NA and zeros",
+  {
+    data_source <-
+      dplyr::mutate(
+        build_roc_with_zeros_fixture(),
+        ROC = base::replace(
+          x = ROC,
+          list = 10L,
+          values = NA_real_
+        )
+      )
+
+    testthat::expect_gt(
+      base::sum(dplyr::pull(data_source, "ROC") == 0, na.rm = TRUE),
+      0
+    )
+
+    purrr::walk(
+      .x = base::c("trend_linear", "trend_non_linear", "GAM_deriv", "SNI"),
+      .f = function(sel_method) {
+        vec_warnings <-
+          testthat::capture_warnings(
+            detect_peak_points(
+              data_source = data_source,
+              sel_method = sel_method
+            )
+          )
+
+        testthat::expect_length(vec_warnings, 2)
+
+        testthat::expect_match(
+          vec_warnings,
+          "'ROC' contains 1 value\\(s\\) of NA",
+          all = FALSE
+        )
+
+        testthat::expect_match(
+          vec_warnings,
+          "'ROC' contains [0-9]+ value\\(s\\) of zero",
+          all = FALSE
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "detect_peak_points() errors when all RoC values are NA",
+  {
+    data_source <-
+      dplyr::mutate(
+        make_roc_data(),
+        ROC = NA_real_
+      )
+
+    purrr::walk(
+      .x = base::c(
+        "threshold",
+        "trend_linear",
+        "trend_non_linear",
+        "GAM_deriv",
+        "SNI"
+      ),
+      .f = function(sel_method) {
+        testthat::expect_error(
+          detect_peak_points(
+            data_source = data_source,
+            sel_method = sel_method,
+            silent = TRUE
+          ),
+          "'ROC' must contain at least one value that is not NA"
+        )
+      }
+    )
+  }
+)

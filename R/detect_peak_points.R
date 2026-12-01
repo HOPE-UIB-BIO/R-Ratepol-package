@@ -28,12 +28,14 @@
 #' a point to be classified as a peak (default = 2). Used by
 #' `"trend_linear"` and `"trend_non_linear"`.
 #' @param silent
-#' `logical`. If `TRUE`, do not warn about RoC values of zero (see
-#' Details). Errors still occur (default = `FALSE`).
+#' `logical`. If `TRUE`, do not warn about RoC values of zero or `NA`
+#' (see Details). Errors still occur (default = `FALSE`).
 #' @return
 #' The input `tibble` with all its columns and an additional `logical`
 #' column `Peak` that is `TRUE` for samples identified as significant peak
-#' points. The output can therefore be passed to [check_rand()].
+#' points and `NA` for samples whose RoC is `NA`. With `"SNI"`, `Peak` is
+#' also `NA` where the SNI cannot be computed and the RoC lies above the
+#' trend. The output can therefore be passed to [check_rand()].
 #' @details
 #' The trends of `"trend_linear"`, `"trend_non_linear"`, and `"SNI"`, and
 #' the GAM of `"GAM_deriv"`, assume a Gamma distribution of RoC (Tweedie
@@ -44,6 +46,12 @@
 #' a warning unless `silent = TRUE`. The returned `ROC` column and the
 #' residuals of `"trend_linear"`, `"trend_non_linear"`, and `"SNI"` use
 #' the original values.
+#'
+#' Rows whose RoC is `NA` are skipped, with a warning unless
+#' `silent = TRUE`: all five methods detect peaks from the remaining rows
+#' only (the median of `"threshold"`, the fitted trends, and the window of
+#' `"SNI"`), and the skipped rows get `Peak = NA`. The function stops with
+#' an error when no RoC value other than `NA` is left.
 #' @seealso [estimate_roc()], [check_rand()], [plot_roc()]
 #' @references
 #' Kelly, R.F., Higuera, P.E., Barrett, C.M., Feng Sheng, H., 2011.
@@ -124,6 +132,14 @@ detect_peak_points <-
       msg = "'silent' must be a single TRUE or FALSE"
     )
 
+    # Peaks are detected from the rows whose RoC is not NA; the skipped
+    #    rows get Peak = NA when the result is assembled
+    data_roc_complete <-
+      util_skip_na_roc(
+        data_source = data_source,
+        silent = silent
+      )
+
     #----------------------------------------------------------#
     # 1. Median peak threshold -----
     #----------------------------------------------------------#
@@ -134,11 +150,11 @@ detect_peak_points <-
 
       # threshold for RoC peaks is set as median of all RoC in dataset
       r_threshold <-
-        stats::median(data_source$ROC)
+        stats::median(data_roc_complete$ROC)
 
       # mark peaks which have 95% quantile above the threshold as Peak
-      data_source$Peak <-
-        data_source$ROC_dw > r_threshold
+      data_roc_complete$Peak <-
+        data_roc_complete$ROC_dw > r_threshold
     }
 
     #----------------------------------------------------------#
@@ -153,15 +169,15 @@ detect_peak_points <-
       #   (exactly sd_threshold SD higher than prediction)
       vec_pred_linear <-
         make_trend(
-          data_source = data_source,
+          data_source = data_roc_complete,
           sel_method = "linear",
           silent = silent
         )
 
       vec_residuals <-
-        purrr::chuck(data_source, "ROC") - vec_pred_linear
+        purrr::chuck(data_roc_complete, "ROC") - vec_pred_linear
 
-      data_source$Peak <-
+      data_roc_complete$Peak <-
         vec_residuals > (sd_threshold * stats::sd(vec_residuals))
     }
 
@@ -176,15 +192,15 @@ detect_peak_points <-
       #   (exactly sd_threshold SD higher than GAM prediction)
       vec_pred_gam <-
         make_trend(
-          data_source = data_source,
+          data_source = data_roc_complete,
           sel_method = "non_linear",
           silent = silent
         )
 
       vec_residuals <-
-        purrr::chuck(data_source, "ROC") - vec_pred_gam
+        purrr::chuck(data_roc_complete, "ROC") - vec_pred_gam
 
-      data_source$Peak <-
+      data_roc_complete$Peak <-
         vec_residuals > (sd_threshold * stats::sd(vec_residuals))
     }
 
@@ -200,7 +216,7 @@ detect_peak_points <-
       #    the fit only
       data_fit <-
         util_replace_zero_roc(
-          data_source = data_source,
+          data_source = data_roc_complete,
           silent = silent
         )
 
@@ -215,7 +231,7 @@ detect_peak_points <-
         )
 
       new_data <-
-        tibble::tibble(Age = data_source$Age)
+        tibble::tibble(Age = data_roc_complete$Age)
 
       gam_deriv <-
         gratia::derivatives(gam_model,
@@ -223,7 +239,7 @@ detect_peak_points <-
           n = 1000
         )
 
-      data_source$Peak <-
+      data_roc_complete$Peak <-
         (gam_deriv$.lower_ci > 0)
     }
 
@@ -235,12 +251,12 @@ detect_peak_points <-
     ) {
       util_check_col_names(data_source, "Age")
       # set moving window of 5 times higher than average distance between samples
-      mean_age_window <- 5 * mean(diff(data_source$Age))
+      mean_age_window <- 5 * mean(diff(data_roc_complete$Age))
 
       # create GAM
       pred_gam <-
         make_trend(
-          data_source = data_source,
+          data_source = data_roc_complete,
           sel_method = "non_linear",
           silent = silent
         )
@@ -249,16 +265,16 @@ detect_peak_points <-
       SNI_calc <-
         detect_sni(
           data.frame(
-            data_source$Age,
-            data_source$ROC,
+            data_roc_complete$Age,
+            data_roc_complete$ROC,
             pred_gam
           ),
           mean_age_window
         )
 
       # mark points with SNI higher than 3
-      data_source$Peak <-
-        (SNI_calc$SNI > 3) & (data_source$ROC > pred_gam)
+      data_roc_complete$Peak <-
+        (SNI_calc$SNI > 3) & (data_roc_complete$ROC > pred_gam)
     }
 
     #----------------------------------------------------------#
@@ -266,6 +282,25 @@ detect_peak_points <-
     #----------------------------------------------------------#
 
     # Keep all input columns, including the Monte Carlo error columns of
-    #   estimate_roc() needed by check_rand()
-    return(data_source)
+    #   estimate_roc() needed by check_rand(); rows whose RoC is NA get
+    #   Peak = NA
+    vec_is_roc_na <-
+      base::is.na(
+        dplyr::pull(data_source, "ROC")
+      )
+
+    vec_peak <-
+      base::replace(
+        x = base::rep(NA, base::nrow(data_source)),
+        list = base::which(!vec_is_roc_na),
+        values = dplyr::pull(data_roc_complete, "Peak")
+      )
+
+    res <-
+      dplyr::mutate(
+        data_source,
+        Peak = vec_peak
+      )
+
+    return(res)
   }
