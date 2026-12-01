@@ -2521,3 +2521,101 @@ testthat::test_that(
     )
   }
 )
+
+# The settings trigger every message and warning of estimate_roc() and
+#    extract_data() when silent = FALSE (see the snapshot tests above)
+testthat::test_that(
+  "estimate_roc() with silent = TRUE prints nothing",
+  {
+    data_community_renamed <-
+      purrr::chuck(RRatepol::example_data, "pollen_data", 1) %>%
+      dplyr::rename(sample.id = "sample_id")
+
+    data_community_renamed[2, 3] <- NA
+
+    data_age_renamed <-
+      purrr::chuck(RRatepol::example_data, "sample_age", 1) %>%
+      dplyr::rename(sample.id = "sample_id")
+
+    testthat::expect_silent(
+      estimate_roc(
+        data_source_community = data_community_renamed,
+        data_source_age = data_age_renamed,
+        age_uncertainty =
+          purrr::chuck(RRatepol::example_data, "age_uncertainty", 1),
+        smooth_method = "grim",
+        working_units = "MW",
+        bin_selection = "random",
+        standardise = TRUE,
+        n_individuals = 150,
+        time_standardisation = 250,
+        rand = 10,
+        use_parallel = FALSE,
+        seed = 900723,
+        verbose = TRUE,
+        silent = TRUE
+      )
+    )
+
+    # One taxon, and age uncertainty that a single run does not use
+    data_one_taxon <-
+      purrr::chuck(RRatepol::example_data, "pollen_data", 1) %>%
+      dplyr::select(1:2)
+
+    testthat::expect_silent(
+      estimate_roc(
+        data_source_community = data_one_taxon,
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        age_uncertainty =
+          purrr::chuck(RRatepol::example_data, "age_uncertainty", 1),
+        working_units = "levels",
+        rand = NULL,
+        use_parallel = FALSE,
+        verbose = TRUE,
+        silent = TRUE
+      )
+    )
+  }
+)
+
+# The mocked runs are those that give the Monte Carlo warning in
+#    "estimate_roc() warns with the recommendation of check_rand()"
+testthat::test_that(
+  "estimate_roc() with silent = TRUE hides the Monte Carlo warning",
+  {
+    vec_roc <-
+      stats::qlnorm(
+        p = stats::ppoints(n = 150),
+        meanlog = 0,
+        sdlog = 1.5
+      )
+
+    index_run <- 0
+
+    testthat::local_mocked_bindings(
+      run_iteration = function(data_source_run, ...) {
+        index_run <<- index_run + 1
+
+        tibble::tibble(
+          label = "a",
+          res_age = 100,
+          roc = vec_roc[index_run]
+        )
+      }
+    )
+
+    testthat::expect_silent(
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        working_units = "levels",
+        standardise = TRUE,
+        rand = 150,
+        silent = TRUE
+      )
+    )
+  }
+)
