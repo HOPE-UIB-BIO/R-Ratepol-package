@@ -38,6 +38,11 @@ A \code{ggplot2} object.
 Plot RoC scores through time with an upper uncertainty envelope and,
 optionally, a superimposed trend curve and peak-point markers.
 }
+\details{
+If \code{ROC} contains \code{NA}, the function warns. The trend lines and the
+median line of \code{trend = "threshold"} are then computed from the rows
+whose RoC is not \code{NA}, as in \code{\link[=detect_peak_points]{detect_peak_points()}}.
+}
 \examples{
 \dontrun{
 data("example_data", package = "RRatepol")

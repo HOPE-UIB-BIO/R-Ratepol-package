@@ -31,6 +31,10 @@ with a log link, which is defined only for values above zero. RoC values
 of zero are therefore replaced, for the fit only, by half of the
 smallest RoC value above zero (see \code{\link[=util_replace_zero_roc]{util_replace_zero_roc()}}), with a
 warning unless \code{silent = TRUE}.
+
+\code{ROC} must not contain \code{NA}, because the fitted values must match the
+rows of \code{data_source}; remove such rows first (see
+\code{\link[=util_skip_na_roc]{util_skip_na_roc()}}).
 }
 \seealso{
 \code{\link[=detect_peak_points]{detect_peak_points()}}

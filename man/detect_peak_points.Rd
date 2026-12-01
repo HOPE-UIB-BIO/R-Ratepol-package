@@ -37,13 +37,14 @@ derivative excludes zero.
 a point to be classified as a peak (default = 2). Used by
 \code{"trend_linear"} and \code{"trend_non_linear"}.}
 
-\item{silent}{\code{logical}. If \code{TRUE}, do not warn about RoC values of zero (see
-Details). Errors still occur (default = \code{FALSE}).}
+\item{silent}{\code{logical}. If \code{TRUE}, do not warn about RoC values of zero or \code{NA}
+(see Details). Errors still occur (default = \code{FALSE}).}
 }
 \value{
 The input \code{tibble} with all its columns and an additional \code{logical}
 column \code{Peak} that is \code{TRUE} for samples identified as significant peak
-points. The output can therefore be passed to \code{\link[=check_rand]{check_rand()}}.
+points and \code{NA} for samples whose RoC is \code{NA}. The output can therefore
+be passed to \code{\link[=check_rand]{check_rand()}}.
 }
 \description{
 Detect points of sudden increase in Rate-of-Change values from the
@@ -59,6 +60,12 @@ values are replaced by half of the smallest RoC value above zero, with
 a warning unless \code{silent = TRUE}. The returned \code{ROC} column and the
 residuals of \code{"trend_linear"}, \code{"trend_non_linear"}, and \code{"SNI"} use
 the original values.
+
+Rows whose RoC is \code{NA} are skipped, with a warning unless
+\code{silent = TRUE}: all five methods detect peaks from the remaining rows
+only (the median of \code{"threshold"}, the fitted trends, and the window of
+\code{"SNI"}), and the skipped rows get \code{Peak = NA}. The function stops with
+an error when no RoC value other than \code{NA} is left.
 }
 \examples{
 \dontrun{
