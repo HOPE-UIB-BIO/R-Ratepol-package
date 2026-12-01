@@ -33,8 +33,9 @@
 #' @return
 #' The input `tibble` with all its columns and an additional `logical`
 #' column `Peak` that is `TRUE` for samples identified as significant peak
-#' points and `NA` for samples whose RoC is `NA`. The output can therefore
-#' be passed to [check_rand()].
+#' points and `NA` for samples whose RoC is `NA`. With `"SNI"`, `Peak` is
+#' also `NA` where the SNI cannot be computed and the RoC lies above the
+#' trend. The output can therefore be passed to [check_rand()].
 #' @details
 #' The trends of `"trend_linear"`, `"trend_non_linear"`, and `"SNI"`, and
 #' the GAM of `"GAM_deriv"`, assume a Gamma distribution of RoC (Tweedie
