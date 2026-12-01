@@ -329,3 +329,117 @@ testthat::test_that(
     )
   }
 )
+
+# ================================================================ #
+# 6. silent                                                        #
+# ================================================================ #
+
+testthat::test_that(
+  "detect_peak_points() errors on invalid silent",
+  {
+    data_source <-
+      make_roc_data()
+
+    purrr::walk(
+      .x = list(NA, "yes", 1, c(TRUE, FALSE)),
+      .f = function(bad_input) {
+        testthat::expect_error(
+          detect_peak_points(
+            data_source = data_source,
+            sel_method = "trend_linear",
+            silent = bad_input
+          ),
+          "'silent' must be a single TRUE or FALSE"
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "detect_peak_points() with silent = TRUE does not warn about zeros",
+  {
+    data_source <-
+      build_roc_with_zeros_fixture()
+
+    purrr::walk(
+      .x = c("trend_linear", "trend_non_linear", "GAM_deriv", "SNI"),
+      .f = function(sel_method) {
+        testthat::expect_no_warning(
+          detect_peak_points(
+            data_source = data_source,
+            sel_method = sel_method,
+            silent = TRUE
+          )
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "detect_peak_points() gives the same peaks for both values of silent",
+  {
+    data_source <-
+      build_roc_with_zeros_fixture()
+
+    purrr::walk(
+      .x = c(
+        "threshold",
+        "trend_linear",
+        "trend_non_linear",
+        "GAM_deriv",
+        "SNI"
+      ),
+      .f = function(sel_method) {
+        result_loud <-
+          base::suppressWarnings(
+            detect_peak_points(
+              data_source = data_source,
+              sel_method = sel_method,
+              silent = FALSE
+            )
+          )
+
+        result_silent <-
+          detect_peak_points(
+            data_source = data_source,
+            sel_method = sel_method,
+            silent = TRUE
+          )
+
+        testthat::expect_identical(result_silent, result_loud)
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "detect_peak_points() with silent = TRUE still errors",
+  {
+    data_source <-
+      make_roc_data()
+
+    testthat::expect_error(
+      detect_peak_points(
+        data_source = data_source,
+        sel_method = "trend_linear",
+        sd_threshold = -1,
+        silent = TRUE
+      ),
+      "'sd_threshold' must be bigger than 0"
+    )
+
+    data_zero <-
+      dplyr::mutate(data_source, ROC = 0)
+
+    testthat::expect_error(
+      detect_peak_points(
+        data_source = data_zero,
+        sel_method = "trend_linear",
+        silent = TRUE
+      ),
+      "'ROC' must contain at least one value above zero to fit a trend"
+    )
+  }
+)
