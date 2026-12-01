@@ -7,7 +7,8 @@
 detect_peak_points(
   data_source,
   sel_method = c("trend_linear", "trend_non_linear", "threshold", "GAM_deriv", "SNI"),
-  sd_threshold = 2
+  sd_threshold = 2,
+  silent = FALSE
 )
 }
 \arguments{
@@ -35,6 +36,9 @@ derivative excludes zero.
 \item{sd_threshold}{\code{numeric}. Number of standard deviations above the trend required for
 a point to be classified as a peak (default = 2). Used by
 \code{"trend_linear"} and \code{"trend_non_linear"}.}
+
+\item{silent}{\code{logical}. If \code{TRUE}, do not warn about RoC values of zero (see
+Details). Errors still occur (default = \code{FALSE}).}
 }
 \value{
 The input \code{tibble} with all its columns and an additional \code{logical}
@@ -52,9 +56,9 @@ with power 2) with a log link, which is defined only for values above
 zero. RoC is zero between two Working Units with identical composition,
 which can happen after smoothing. For fitting the trend only, such
 values are replaced by half of the smallest RoC value above zero, with
-a warning. The returned \code{ROC} column and the residuals of
-\code{"trend_linear"}, \code{"trend_non_linear"}, and \code{"SNI"} use the original
-values.
+a warning unless \code{silent = TRUE}. The returned \code{ROC} column and the
+residuals of \code{"trend_linear"}, \code{"trend_non_linear"}, and \code{"SNI"} use
+the original values.
 }
 \examples{
 \dontrun{

@@ -27,6 +27,9 @@
 #' `numeric`. Number of standard deviations above the trend required for
 #' a point to be classified as a peak (default = 2). Used by
 #' `"trend_linear"` and `"trend_non_linear"`.
+#' @param silent
+#' `logical`. If `TRUE`, do not warn about RoC values of zero (see
+#' Details). Errors still occur (default = `FALSE`).
 #' @return
 #' The input `tibble` with all its columns and an additional `logical`
 #' column `Peak` that is `TRUE` for samples identified as significant peak
@@ -38,9 +41,9 @@
 #' zero. RoC is zero between two Working Units with identical composition,
 #' which can happen after smoothing. For fitting the trend only, such
 #' values are replaced by half of the smallest RoC value above zero, with
-#' a warning. The returned `ROC` column and the residuals of
-#' `"trend_linear"`, `"trend_non_linear"`, and `"SNI"` use the original
-#' values.
+#' a warning unless `silent = TRUE`. The returned `ROC` column and the
+#' residuals of `"trend_linear"`, `"trend_non_linear"`, and `"SNI"` use
+#' the original values.
 #' @seealso [estimate_roc()], [check_rand()], [plot_roc()]
 #' @references
 #' Kelly, R.F., Higuera, P.E., Barrett, C.M., Feng Sheng, H., 2011.
@@ -91,7 +94,8 @@ detect_peak_points <-
              "trend_linear", "trend_non_linear",
              "threshold", "GAM_deriv", "SNI"
            ),
-           sd_threshold = 2) {
+           sd_threshold = 2,
+           silent = FALSE) {
     util_check_class(data_source, "data.frame")
 
     util_check_col_names(data_source, "ROC")
@@ -113,6 +117,11 @@ detect_peak_points <-
     assertthat::assert_that(
       sd_threshold > 0,
       msg = "'sd_threshold' must be bigger than 0"
+    )
+
+    assertthat::assert_that(
+      isTRUE(silent) || isFALSE(silent),
+      msg = "'silent' must be a single TRUE or FALSE"
     )
 
     #----------------------------------------------------------#
@@ -145,7 +154,8 @@ detect_peak_points <-
       vec_pred_linear <-
         make_trend(
           data_source = data_source,
-          sel_method = "linear"
+          sel_method = "linear",
+          silent = silent
         )
 
       vec_residuals <-
@@ -167,7 +177,8 @@ detect_peak_points <-
       vec_pred_gam <-
         make_trend(
           data_source = data_source,
-          sel_method = "non_linear"
+          sel_method = "non_linear",
+          silent = silent
         )
 
       vec_residuals <-
@@ -189,7 +200,8 @@ detect_peak_points <-
       #    the fit only
       data_fit <-
         util_replace_zero_roc(
-          data_source = data_source
+          data_source = data_source,
+          silent = silent
         )
 
       # fit gam well smother gam model and use first derivative of the function
@@ -229,7 +241,8 @@ detect_peak_points <-
       pred_gam <-
         make_trend(
           data_source = data_source,
-          sel_method = "non_linear"
+          sel_method = "non_linear",
+          silent = silent
         )
 
       # calculate SNI (singal to noise ratio)
