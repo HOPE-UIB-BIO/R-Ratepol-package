@@ -22,12 +22,14 @@
 #' @return
 #' A `ggplot2` object.
 #' @details
-#' If `ROC` contains `NA`, the function warns unless `silent = TRUE`. The
-#' trend lines and the median line of `trend = "threshold"` are then
-#' computed from the rows whose RoC is not `NA`, as in
-#' [detect_peak_points()]. The trend lines are fitted to all rows, also
-#' those older than `age_threshold`, so `NA` in those rows is reported
-#' too.
+#' If `ROC` contains `NA` in the plotted rows, those not older than
+#' `age_threshold`, the function warns unless `silent = TRUE`. The trend
+#' lines and the median line of `trend = "threshold"` are computed from
+#' the rows whose RoC is not `NA`, as in [detect_peak_points()]. The trend
+#' lines of `"trend_linear"` and `"trend_non_linear"` are fitted to all
+#' rows, also those older than `age_threshold`. If `NA` occurs only in
+#' those older rows, the function warns about them when it draws such a
+#' trend line, unless `silent = TRUE`.
 #' @seealso [estimate_roc()], [detect_peak_points()]
 #' @export
 #' @examples
