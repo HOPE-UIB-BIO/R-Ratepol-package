@@ -7,12 +7,10 @@ testthat::test_that(
   {
     purrr::walk(
       .x = base::list(NULL, 1, base::c("a", "b")),
-      .f = function(bad_input) {
-        testthat::expect_error(
-          util_output_comment(msg = bad_input),
-          "'msg' must be a single character value"
-        )
-      }
+      .f = ~ testthat::expect_error(
+        util_output_comment(msg = .x),
+        "'msg' must be a single character value"
+      )
     )
   }
 )
@@ -21,7 +19,10 @@ testthat::test_that(
   "util_output_comment() errors on an unknown type",
   {
     testthat::expect_error(
-      util_output_comment(msg = "Text", type = "note"),
+      util_output_comment(
+        msg = "Text",
+        type = "note"
+      ),
       "should be one of"
     )
   }
@@ -31,7 +32,10 @@ testthat::test_that(
   "util_output_comment() errors when env is not an environment",
   {
     testthat::expect_error(
-      util_output_comment(msg = "Text", env = "global"),
+      util_output_comment(
+        msg = "Text",
+        env = "global"
+      ),
       "'env' must be an environment"
     )
   }
@@ -60,7 +64,10 @@ testthat::test_that(
   {
     vec_messages <-
       testthat::capture_messages(
-        util_output_comment(msg = "Finished", type = "success")
+        util_output_comment(
+          msg = "Finished",
+          type = "success"
+        )
       )
 
     testthat::expect_match(vec_messages, "^v Finished\n$")
@@ -125,7 +132,10 @@ testthat::test_that(
   {
     text_long <-
       base::paste(
-        base::rep("Working Unit", 20),
+        base::rep(
+          x = "Working Unit",
+          times = 20
+        ),
         collapse = " "
       )
 

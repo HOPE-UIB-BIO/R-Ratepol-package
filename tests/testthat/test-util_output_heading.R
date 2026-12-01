@@ -7,12 +7,10 @@ testthat::test_that(
   {
     purrr::walk(
       .x = base::list(NULL, 1, base::c("a", "b")),
-      .f = function(bad_input) {
-        testthat::expect_error(
-          util_output_heading(msg = bad_input),
-          "'msg' must be a single character value"
-        )
-      }
+      .f = ~ testthat::expect_error(
+        util_output_heading(msg = .x),
+        "'msg' must be a single character value"
+      )
     )
   }
 )
@@ -21,7 +19,10 @@ testthat::test_that(
   "util_output_heading() errors on an unknown size",
   {
     testthat::expect_error(
-      util_output_heading(msg = "Text", size = "h4"),
+      util_output_heading(
+        msg = "Text",
+        size = "h4"
+      ),
       "should be one of"
     )
   }
@@ -31,7 +32,10 @@ testthat::test_that(
   "util_output_heading() errors when env is not an environment",
   {
     testthat::expect_error(
-      util_output_heading(msg = "Text", env = "global"),
+      util_output_heading(
+        msg = "Text",
+        env = "global"
+      ),
       "'env' must be an environment"
     )
   }
@@ -46,14 +50,20 @@ testthat::test_that(
   {
     purrr::walk(
       .x = base::c("h1", "h2", "h3"),
-      .f = function(sel_size) {
+      .f = ~ {
         vec_messages <-
           testthat::capture_messages(
-            util_output_heading(msg = "Estimation", size = sel_size)
+            util_output_heading(
+              msg = "Estimation",
+              size = .x
+            )
           )
 
         testthat::expect_match(
-          base::paste(vec_messages, collapse = ""),
+          base::paste(
+            vec_messages,
+            collapse = ""
+          ),
           "-- Estimation"
         )
       }
@@ -66,14 +76,22 @@ testthat::test_that(
   {
     vec_lines <-
       testthat::capture_messages(
-        util_output_heading(msg = "Estimation", size = "h1")
+        util_output_heading(
+          msg = "Estimation",
+          size = "h1"
+        )
       ) %>%
       base::paste(collapse = "") %>%
       base::strsplit(split = "\n") %>%
       purrr::chuck(1)
 
     vec_rule <-
-      vec_lines[base::grepl("Estimation", vec_lines)]
+      vec_lines[
+        base::grepl(
+          pattern = "Estimation",
+          x = vec_lines
+        )
+      ]
 
     testthat::expect_equal(
       base::nchar(vec_rule),

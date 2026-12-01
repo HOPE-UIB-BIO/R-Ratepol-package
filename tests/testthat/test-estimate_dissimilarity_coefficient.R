@@ -123,7 +123,7 @@ testthat::test_that(
 )
 
 # ================================================================ #
-# Messages                                                         #
+# 4. Messages                                                      #
 # ================================================================ #
 
 testthat::test_that(
@@ -144,7 +144,10 @@ testthat::test_that(
 
     purrr::iwalk(
       .x = list_expected,
-      .f = function(sel_name, sel_coefficient) {
+      .f = ~ {
+        sel_name <- .x
+        sel_coefficient <- .y
+
         testthat::expect_message(
           estimate_dissimilarity_coefficient(
             data_source_dc = data_source_dc,

@@ -6,10 +6,17 @@ testthat::test_that(
   "util_check_col_names() returns TRUE when all columns are present",
   {
     data_example <-
-      base::data.frame(Age = 100, ROC = 0.1, Peak = TRUE)
+      base::data.frame(
+        Age = 100,
+        ROC = 0.1,
+        Peak = TRUE
+      )
 
     testthat::expect_true(
-      util_check_col_names(data_example, base::c("Age", "ROC"))
+      util_check_col_names(
+        x = data_example,
+        var_list = base::c("Age", "ROC")
+      )
     )
   }
 )
@@ -25,7 +32,10 @@ testthat::test_that(
       base::data.frame(Age = 100)
 
     testthat::expect_error(
-      util_check_col_names(data_example, base::c("Age", "ROC")),
+      util_check_col_names(
+        x = data_example,
+        var_list = base::c("Age", "ROC")
+      ),
       "'data_example' must contains following columns: 'Age', 'ROC'"
     )
   }

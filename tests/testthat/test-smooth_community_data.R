@@ -62,7 +62,7 @@ testthat::test_that(
 )
 
 # ================================================================ #
-# Messages                                                         #
+# 3. Messages                                                      #
 # ================================================================ #
 
 testthat::test_that(
@@ -87,7 +87,10 @@ testthat::test_that(
 
     purrr::iwalk(
       .x = list_expected,
-      .f = function(sel_text, sel_method) {
+      .f = ~ {
+        sel_text <- .x
+        sel_method <- .y
+
         text_messages <-
           testthat::capture_messages(
             base::suppressWarnings(

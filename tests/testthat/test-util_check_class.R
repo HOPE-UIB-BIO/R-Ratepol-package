@@ -8,7 +8,10 @@ testthat::test_that(
     my_value <- 1
 
     testthat::expect_true(
-      util_check_class(my_value, base::c("NULL", "numeric"))
+      util_check_class(
+        x = my_value,
+        sel_class = base::c("NULL", "numeric")
+      )
     )
   }
 )
@@ -20,7 +23,10 @@ testthat::test_that(
       tibble::tibble(ROC = 0.1)
 
     testthat::expect_true(
-      util_check_class(data_example, "data.frame")
+      util_check_class(
+        x = data_example,
+        sel_class = "data.frame"
+      )
     )
   }
 )
@@ -35,7 +41,10 @@ testthat::test_that(
     my_value <- "a"
 
     testthat::expect_error(
-      util_check_class(my_value, base::c("NULL", "numeric")),
+      util_check_class(
+        x = my_value,
+        sel_class = base::c("NULL", "numeric")
+      ),
       "'my_value' must be one of the following: 'NULL', 'numeric'"
     )
   }

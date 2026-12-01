@@ -7,11 +7,9 @@ testthat::test_that(
   {
     purrr::walk(
       .x = base::list(5, 5L, 0, -3),
-      .f = function(n_value) {
-        testthat::expect_true(
-          util_check_if_integer(n_value)
-        )
-      }
+      .f = ~ testthat::expect_true(
+        util_check_if_integer(x = .x)
+      )
     )
   }
 )
@@ -26,7 +24,7 @@ testthat::test_that(
     n_points <- 2.5
 
     testthat::expect_error(
-      util_check_if_integer(n_points),
+      util_check_if_integer(x = n_points),
       "'n_points' must be an integer"
     )
   }
