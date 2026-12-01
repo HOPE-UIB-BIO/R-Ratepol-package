@@ -464,7 +464,7 @@ testthat::test_that(
       )
 
     purrr::walk(
-      .x = c(
+      .x = base::c(
         "threshold",
         "trend_linear",
         "trend_non_linear",
@@ -517,7 +517,7 @@ testthat::test_that(
       dplyr::slice(data_source, -10L)
 
     purrr::walk(
-      .x = c(
+      .x = base::c(
         "threshold",
         "trend_linear",
         "trend_non_linear",
@@ -562,13 +562,13 @@ testthat::test_that(
         data_roc,
         ROC = base::replace(
           x = ROC,
-          list = c(1L, n_rows),
+          list = base::c(1L, n_rows),
           values = NA_real_
         )
       )
 
     purrr::walk(
-      .x = c(
+      .x = base::c(
         "threshold",
         "trend_linear",
         "trend_non_linear",
@@ -589,7 +589,7 @@ testthat::test_that(
               dplyr::pull(result, "Peak")
             )
           ),
-          c(1L, n_rows)
+          base::c(1L, n_rows)
         )
       }
     )
@@ -603,7 +603,7 @@ testthat::test_that(
       build_roc_with_na_fixture()
 
     purrr::walk(
-      .x = c(
+      .x = base::c(
         "threshold",
         "trend_linear",
         "trend_non_linear",
@@ -642,7 +642,7 @@ testthat::test_that(
     )
 
     purrr::walk(
-      .x = c("trend_linear", "trend_non_linear", "GAM_deriv", "SNI"),
+      .x = base::c("trend_linear", "trend_non_linear", "GAM_deriv", "SNI"),
       .f = function(sel_method) {
         vec_warnings <-
           testthat::capture_warnings(
@@ -680,7 +680,7 @@ testthat::test_that(
       )
 
     purrr::walk(
-      .x = c(
+      .x = base::c(
         "threshold",
         "trend_linear",
         "trend_non_linear",

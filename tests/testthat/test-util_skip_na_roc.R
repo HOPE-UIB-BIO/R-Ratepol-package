@@ -6,7 +6,7 @@ testthat::test_that(
   "util_skip_na_roc() errors on invalid data_source type",
   {
     purrr::walk(
-      .x = list(NULL, "my_data", 123, list()),
+      .x = base::list(NULL, "my_data", 123, base::list()),
       .f = function(bad_input) {
         testthat::expect_error(
           util_skip_na_roc(
@@ -24,7 +24,7 @@ testthat::test_that(
   {
     testthat::expect_error(
       util_skip_na_roc(
-        data_source = base::data.frame(Age = c(100, 200))
+        data_source = base::data.frame(Age = base::c(100, 200))
       ),
       "'data_source' must contains following columns: 'ROC'"
     )
@@ -37,8 +37,8 @@ testthat::test_that(
     testthat::expect_error(
       util_skip_na_roc(
         data_source = base::data.frame(
-          ROC = c(NA_real_, NA_real_),
-          Age = c(100, 200)
+          ROC = base::c(NA_real_, NA_real_),
+          Age = base::c(100, 200)
         )
       ),
       "'ROC' must contain at least one value that is not NA"
@@ -50,11 +50,11 @@ testthat::test_that(
   "util_skip_na_roc() errors on invalid silent",
   {
     purrr::walk(
-      .x = list(NA, "yes", 1, c(TRUE, FALSE)),
+      .x = base::list(NA, "yes", 1, base::c(TRUE, FALSE)),
       .f = function(bad_input) {
         testthat::expect_error(
           util_skip_na_roc(
-            data_source = base::data.frame(ROC = c(0.2, 0.4)),
+            data_source = base::data.frame(ROC = base::c(0.2, 0.4)),
             silent = bad_input
           ),
           "'silent' must be a single TRUE or FALSE"
@@ -73,8 +73,8 @@ testthat::test_that(
   {
     data_source <-
       base::data.frame(
-        ROC = c(0.2, 0.4, 0.1),
-        Age = c(100, 200, 300)
+        ROC = base::c(0.2, 0.4, 0.1),
+        Age = base::c(100, 200, 300)
       )
 
     testthat::expect_no_warning(
@@ -93,8 +93,8 @@ testthat::test_that(
   {
     data_source <-
       base::data.frame(
-        ROC = c(NA, 0.2, 0.4, NA, 0.1),
-        Age = c(100, 200, 300, 400, 500)
+        ROC = base::c(NA, 0.2, 0.4, NA, 0.1),
+        Age = base::c(100, 200, 300, 400, 500)
       )
 
     res <-
@@ -105,12 +105,12 @@ testthat::test_that(
 
     testthat::expect_equal(
       dplyr::pull(res, "ROC"),
-      c(0.2, 0.4, 0.1)
+      base::c(0.2, 0.4, 0.1)
     )
 
     testthat::expect_equal(
       dplyr::pull(res, "Age"),
-      c(200, 300, 500)
+      base::c(200, 300, 500)
     )
   }
 )
@@ -152,8 +152,8 @@ testthat::test_that(
   {
     data_source <-
       base::data.frame(
-        ROC = c(NA, 0.2, 0.4, NA),
-        Age = c(100, 200, 300, 400)
+        ROC = base::c(NA, 0.2, 0.4, NA),
+        Age = base::c(100, 200, 300, 400)
       )
 
     testthat::expect_warning(
@@ -170,8 +170,8 @@ testthat::test_that(
   {
     data_source <-
       base::data.frame(
-        ROC = c(NA, 0.2, 0.4, NA),
-        Age = c(100, 200, 300, 400)
+        ROC = base::c(NA, 0.2, 0.4, NA),
+        Age = base::c(100, 200, 300, 400)
       )
 
     testthat::expect_no_warning(

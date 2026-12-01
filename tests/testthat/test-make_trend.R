@@ -50,7 +50,7 @@ testthat::test_that(
       build_roc_with_na_fixture()
 
     purrr::walk(
-      .x = c("linear", "non_linear"),
+      .x = base::c("linear", "non_linear"),
       .f = function(sel_method) {
         testthat::expect_error(
           make_trend(
