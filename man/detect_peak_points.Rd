@@ -43,8 +43,9 @@ a point to be classified as a peak (default = 2). Used by
 \value{
 The input \code{tibble} with all its columns and an additional \code{logical}
 column \code{Peak} that is \code{TRUE} for samples identified as significant peak
-points and \code{NA} for samples whose RoC is \code{NA}. The output can therefore
-be passed to \code{\link[=check_rand]{check_rand()}}.
+points and \code{NA} for samples whose RoC is \code{NA}. With \code{"SNI"}, \code{Peak} is
+also \code{NA} where the SNI cannot be computed and the RoC lies above the
+trend. The output can therefore be passed to \code{\link[=check_rand]{check_rand()}}.
 }
 \description{
 Detect points of sudden increase in Rate-of-Change values from the
