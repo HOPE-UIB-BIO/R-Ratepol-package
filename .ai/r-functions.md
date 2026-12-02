@@ -29,7 +29,7 @@ testthat::test_file(
 ## Writing the function
 
 - One function per file, with a matching test file (see `.ai/r-coding.md`).
-- Validate arguments at the start with `assertthat::assert_that()` (always with `msg`) and the `util_check_*()` helpers.
+- Validate arguments at the start with the `util_check_*()` helpers (see "Argument checks" in `.ai/r-coding.md`).
 - Take `silent = FALSE` when the function prints anything, and forward it.
 - Build the result under a name (`res` or `res_*`) and end with `return(res)`. Early `return(NULL)` and `return(invisible(res))` are fine.
 - Before writing a new helper, search `R/` for an existing one that does nearly the same thing, and extend it with its tests where reasonable.
