@@ -501,7 +501,10 @@ testthat::test_that(
     list_layer_data <-
       purrr::map(
         .x = base::seq_along(vec_geoms),
-        .f = ~ ggplot2::layer_data(plot = p, i = .x)
+        .f = ~ ggplot2::layer_data(
+          plot = p,
+          i = .x
+        )
       ) %>%
       rlang::set_names(vec_geoms)
 
@@ -1267,7 +1270,10 @@ testthat::test_that(
               )
             )
 
-          ggplot2::layer_data(plot = sel_plot, i = index_point) %>%
+          ggplot2::layer_data(
+            plot = sel_plot,
+            i = index_point
+          ) %>%
             dplyr::select("x", "y")
         }
       )
@@ -1275,6 +1281,40 @@ testthat::test_that(
     testthat::expect_equal(
       purrr::chuck(list_points, 1),
       purrr::chuck(list_points, 2)
+    )
+  }
+)
+
+testthat::test_that(
+  "plot_roc() with theme_default = TRUE draws a see-through envelope",
+  {
+    data_source <-
+      make_plot_roc_data()
+
+    p <-
+      plot_roc(
+        data_source = data_source,
+        silent = TRUE,
+        theme_default = TRUE
+      )
+
+    index_ribbon <-
+      base::which(
+        purrr::map_lgl(
+          .x = purrr::pluck(p, "layers"),
+          .f = ~ base::inherits(purrr::pluck(.x, "geom"), "GeomRibbon")
+        )
+      )
+
+    data_ribbon <-
+      ggplot2::layer_data(
+        plot = p,
+        i = index_ribbon
+      )
+
+    testthat::expect_equal(
+      base::unique(dplyr::pull(data_ribbon, "alpha")),
+      0.3
     )
   }
 )

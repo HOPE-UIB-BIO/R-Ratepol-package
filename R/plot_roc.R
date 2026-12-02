@@ -24,7 +24,8 @@
 #' the colours of the RRatepol logo. If `TRUE`, the figure has no package
 #' styling: it uses the ggplot2 theme of the session (the ggplot2 default,
 #' or the theme set with [ggplot2::theme_set()]), the default colours of
-#' the ggplot2 layers, and no age grid lines.
+#' the ggplot2 layers with a see-through uncertainty envelope
+#' (`alpha = 0.3`), and no age grid lines.
 #' @return
 #' A `ggplot2` object.
 #' @details
@@ -171,9 +172,11 @@ plot_roc <- function(
         )
       )
   } else {
+    # The default ribbon fill of ggplot2 is dark and opaque and would hide
+    #    the lines and points drawn on it
     list_style <-
       list(
-        ribbon = list(),
+        ribbon = list(alpha = 0.3),
         roc_line = list(),
         zero_line = list(),
         trend = list(),
