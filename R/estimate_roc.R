@@ -267,15 +267,22 @@ estimate_roc <- function(
   # 0. Arguments check -----
   #----------------------------------------------------------#
 
-  assertthat::assert_that(
-    !missing(data_source_community),
-    msg = "Object 'data_source_community' must be included as a 'data.frame'"
+  util_check_condition(
+    condition = !missing(data_source_community),
+    msg = paste(
+      "{.arg data_source_community} must be supplied as a",
+      "{.cls data.frame}."
+    )
   )
 
-  assertthat::assert_that(
-    !missing(data_source_age),
-    msg = "Object 'data_source_age' must be included as a 'data.frame'"
+  util_check_condition(
+    condition = !missing(data_source_age),
+    msg = "{.arg data_source_age} must be supplied as a {.cls data.frame}."
   )
+
+  util_check_flag(silent)
+
+  util_check_flag(verbose)
 
   util_check_class(data_source_community, "data.frame")
 
@@ -314,12 +321,7 @@ estimate_roc <- function(
     }
   }
 
-  util_check_class(standardise, "logical")
-
-  assertthat::assert_that(
-    base::length(standardise) == 1,
-    msg = "'standardise' must be a single TRUE or FALSE"
-  )
+  util_check_flag(standardise)
 
   if (isTRUE(standardise)) {
     util_check_class(n_individuals, "numeric")
@@ -327,19 +329,17 @@ estimate_roc <- function(
     util_check_if_integer(n_individuals)
   }
 
-  util_check_class(tranform_to_proportions, "logical")
-
-  assertthat::assert_that(
-    base::length(tranform_to_proportions) == 1,
-    msg = "'tranform_to_proportions' must be a single TRUE or FALSE"
-  )
+  util_check_flag(tranform_to_proportions)
 
   util_check_class(interest_threshold, c("NULL", "numeric"))
 
   if (!base::is.null(interest_threshold)) {
-    assertthat::assert_that(
-      base::length(interest_threshold) == 1,
-      msg = "'interest_threshold' must be a single value"
+    util_check_condition(
+      condition = base::length(interest_threshold) == 1,
+      msg = c(
+        "{.arg interest_threshold} must be {.code NULL} or a single number.",
+        "x" = "It has length {.val {length(interest_threshold)}}."
+      )
     )
   }
 
@@ -353,23 +353,35 @@ estimate_roc <- function(
   smooth_method <- match.arg(smooth_method)
 
   if (!smooth_method %in% c("none", "shep")) {
-    assertthat::assert_that(
-      smooth_n_points %% 2 != 0,
-      msg = "'smooth_n_points' must be an odd number"
+    util_check_condition(
+      condition = smooth_n_points %% 2 != 0,
+      msg = paste(
+        "{.arg smooth_n_points} must be odd,",
+        "not {.val {smooth_n_points}}."
+      )
     )
 
     if (smooth_method != "m.avg") {
       util_check_class(smooth_age_range, "numeric")
 
       if (smooth_method == "grim") {
-        assertthat::assert_that(
-          smooth_n_max %% 2 != 0,
-          msg = "'smooth_n_max' must be an odd number"
+        util_check_condition(
+          condition = smooth_n_max %% 2 != 0,
+          msg = paste(
+            "{.arg smooth_n_max} must be odd,",
+            "not {.val {smooth_n_max}}."
+          )
         )
 
-        assertthat::assert_that(
-          smooth_n_points < smooth_n_max,
-          msg = "'smooth_n_max' must be bigger than 'smooth_n_points"
+        util_check_condition(
+          condition = smooth_n_points < smooth_n_max,
+          msg = c(
+            "{.arg smooth_n_max} must be larger than {.arg smooth_n_points}.",
+            "x" = paste(
+              "{.arg smooth_n_max} is {.val {smooth_n_max}} and",
+              "{.arg smooth_n_points} is {.val {smooth_n_points}}."
+            )
+          )
         )
       }
     }
@@ -395,14 +407,12 @@ estimate_roc <- function(
   if (is.numeric(use_parallel)) {
     util_check_if_integer(use_parallel)
 
-    assertthat::assert_that(
-      !base::is.na(use_parallel) && use_parallel != 0,
-      msg = "'use_parallel' must not be 0 or NA when numeric"
-    )
-
-    assertthat::assert_that(
-      use_parallel > 0,
-      msg = "'use_parallel' must be a positive number of cores when numeric"
+    util_check_condition(
+      condition = use_parallel > 0,
+      msg = paste(
+        "{.arg use_parallel} must be a positive number of cores when",
+        "numeric, not {.val {use_parallel}}."
+      )
     )
   }
 
@@ -412,28 +422,19 @@ estimate_roc <- function(
   if (
     isFALSE(is.null(seed))
   ) {
-    assertthat::assert_that(
-      base::length(seed) == 1 &&
-        isTRUE(base::is.finite(seed)) &&
-        isTRUE(base::round(seed) == seed) &&
-        isTRUE(base::abs(seed) <= .Machine[["integer.max"]]),
+    util_check_if_integer(seed)
+
+    n_seed_max <-
+      .Machine[["integer.max"]]
+
+    util_check_condition(
+      condition = base::abs(seed) <= n_seed_max,
       msg = paste(
-        "'seed' must be NULL or a single whole number between",
-        -.Machine[["integer.max"]],
-        "and",
-        .Machine[["integer.max"]]
+        "{.arg seed} must be between {.val {-n_seed_max}} and",
+        "{.val {n_seed_max}}, not {.val {seed}}."
       )
     )
   }
-
-  util_check_class(verbose, "logical")
-
-  assertthat::assert_that(
-    base::length(verbose) == 1,
-    msg = "'verbose' must be a single TRUE or FALSE"
-  )
-
-  util_check_class(silent, "logical")
 
   #--------------------------------------------------#
   # 0.1. Random-number generator -----

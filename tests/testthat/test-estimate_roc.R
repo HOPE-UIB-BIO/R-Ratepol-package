@@ -11,7 +11,21 @@ testthat::test_that(
         data_source_age = RRatepol::example_data$sample_age[[1]],
         silent = TRUE
       ),
-      "Object 'data_source_community' must be included as a 'data.frame'"
+      "^`data_source_community` must be supplied as a <data.frame>[.]$"
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() errors on missing data_source_age",
+  {
+    testthat::expect_error(
+      estimate_roc(
+        data_source_community = RRatepol::example_data$pollen_data[[1]],
+        data_source_age = ,
+        silent = TRUE
+      ),
+      "^`data_source_age` must be supplied as a <data.frame>[.]$"
     )
   }
 )
@@ -19,9 +33,10 @@ testthat::test_that(
 testthat::test_that(
   "estimate_roc() errors on invalid data_source_community type",
   {
-    purrr::walk(
+    purrr::walk2(
       .x = list(NULL, "data", 123, NA, list()),
-      .f = function(bad_input) {
+      .y = base::c("NULL", "character", "numeric", "logical", "list"),
+      .f = function(bad_input, bad_class) {
         testthat::expect_error(
           estimate_roc(
             data_source_community = bad_input,
@@ -29,7 +44,10 @@ testthat::test_that(
               RRatepol::example_data$sample_age[[1]],
             silent = TRUE
           ),
-          "'data_source_community' must be one of the following: 'data.frame'"
+          base::paste0(
+            "^`data_source_community` must be of class <data.frame>, ",
+            "not <", bad_class, ">[.]$"
+          )
         )
       }
     )
@@ -39,9 +57,10 @@ testthat::test_that(
 testthat::test_that(
   "estimate_roc() errors on invalid data_source_age type",
   {
-    purrr::walk(
+    purrr::walk2(
       .x = list(NULL, "data", 123, NA, list()),
-      .f = function(bad_input) {
+      .y = base::c("NULL", "character", "numeric", "logical", "list"),
+      .f = function(bad_input, bad_class) {
         testthat::expect_error(
           estimate_roc(
             data_source_community =
@@ -49,7 +68,10 @@ testthat::test_that(
             data_source_age = bad_input,
             silent = TRUE
           ),
-          "'data_source_age' must be one of the following: 'data.frame'"
+          base::paste0(
+            "^`data_source_age` must be of class <data.frame>, ",
+            "not <", bad_class, ">[.]$"
+          )
         )
       }
     )
@@ -349,7 +371,7 @@ testthat::test_that(
         use_parallel = FALSE,
         silent = TRUE
       ),
-      "'standardise' must be a single TRUE or FALSE"
+      "^`standardise` must be a single `TRUE` or `FALSE`[.]$"
     )
   }
 )
@@ -367,7 +389,38 @@ testthat::test_that(
         use_parallel = FALSE,
         silent = TRUE
       ),
-      "'tranform_to_proportions' must be a single TRUE or FALSE"
+      "^`tranform_to_proportions` must be a single `TRUE` or `FALSE`[.]$"
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() rejects NA in standardise and tranform_to_proportions",
+  {
+    testthat::expect_error(
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        standardise = NA,
+        use_parallel = FALSE,
+        silent = TRUE
+      ),
+      "^`standardise` must be `TRUE` or `FALSE`, not NA[.]$"
+    )
+
+    testthat::expect_error(
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        tranform_to_proportions = NA,
+        use_parallel = FALSE,
+        silent = TRUE
+      ),
+      "^`tranform_to_proportions` must be `TRUE` or `FALSE`, not NA[.]$"
     )
   }
 )
@@ -385,7 +438,67 @@ testthat::test_that(
         use_parallel = FALSE,
         silent = TRUE
       ),
-      "'verbose' must be a single TRUE or FALSE"
+      "^`verbose` must be a single `TRUE` or `FALSE`[.]$"
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() errors when verbose is not a single TRUE or FALSE",
+  {
+    purrr::walk2(
+      .x = base::list(NA, "no", 1),
+      .y = base::c("NA", "\"no\"", "1"),
+      .f = function(bad_input, bad_text) {
+        testthat::expect_error(
+          estimate_roc(
+            data_source_community =
+              RRatepol::example_data$pollen_data[[1]],
+            data_source_age =
+              RRatepol::example_data$sample_age[[1]],
+            verbose = bad_input,
+            silent = TRUE
+          ),
+          base::paste0(
+            "^`verbose` must be `TRUE` or `FALSE`, not ", bad_text, "[.]$"
+          )
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() errors when silent is not a single TRUE or FALSE",
+  {
+    purrr::walk2(
+      .x = base::list(NA, "no", 1),
+      .y = base::c("NA", "\"no\"", "1"),
+      .f = function(bad_input, bad_text) {
+        testthat::expect_error(
+          estimate_roc(
+            data_source_community =
+              RRatepol::example_data$pollen_data[[1]],
+            data_source_age =
+              RRatepol::example_data$sample_age[[1]],
+            silent = bad_input
+          ),
+          base::paste0(
+            "^`silent` must be `TRUE` or `FALSE`, not ", bad_text, "[.]$"
+          )
+        )
+      }
+    )
+
+    testthat::expect_error(
+      estimate_roc(
+        data_source_community =
+          RRatepol::example_data$pollen_data[[1]],
+        data_source_age =
+          RRatepol::example_data$sample_age[[1]],
+        silent = base::c(TRUE, FALSE)
+      ),
+      "^`silent` must be a single `TRUE` or `FALSE`[.]$"
     )
   }
 )
@@ -402,7 +515,10 @@ testthat::test_that(
         use_parallel = 0,
         silent = TRUE
       ),
-      "'use_parallel' must not be 0 or NA when numeric"
+      base::paste0(
+        "^`use_parallel` must be a positive number of cores when numeric, ",
+        "not 0[.]$"
+      )
     )
   }
 )
@@ -419,7 +535,10 @@ testthat::test_that(
         use_parallel = -2,
         silent = TRUE
       ),
-      "'use_parallel' must be a positive number of cores when numeric"
+      base::paste0(
+        "^`use_parallel` must be a positive number of cores when numeric, ",
+        "not -2[.]$"
+      )
     )
   }
 )
@@ -437,7 +556,73 @@ testthat::test_that(
         use_parallel = FALSE,
         silent = TRUE
       ),
-      "'interest_threshold' must be a single value"
+      base::paste0(
+        "^`interest_threshold` must be `NULL` or a single number[.]",
+        "\nx It has length 2[.]$"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() errors when smooth_n_points is even",
+  {
+    purrr::walk(
+      .x = base::c("m.avg", "grim", "age.w"),
+      .f = function(sel_method) {
+        testthat::expect_error(
+          estimate_roc(
+            data_source_community =
+              RRatepol::example_data$pollen_data[[1]],
+            data_source_age =
+              RRatepol::example_data$sample_age[[1]],
+            smooth_method = sel_method,
+            smooth_n_points = 4,
+            silent = TRUE
+          ),
+          "^`smooth_n_points` must be odd, not 4[.]$"
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() errors when smooth_n_max is even",
+  {
+    testthat::expect_error(
+      estimate_roc(
+        data_source_community =
+          RRatepol::example_data$pollen_data[[1]],
+        data_source_age =
+          RRatepol::example_data$sample_age[[1]],
+        smooth_method = "grim",
+        smooth_n_max = 8,
+        silent = TRUE
+      ),
+      "^`smooth_n_max` must be odd, not 8[.]$"
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() errors when smooth_n_max is not above smooth_n_points",
+  {
+    testthat::expect_error(
+      estimate_roc(
+        data_source_community =
+          RRatepol::example_data$pollen_data[[1]],
+        data_source_age =
+          RRatepol::example_data$sample_age[[1]],
+        smooth_method = "grim",
+        smooth_n_points = 11,
+        smooth_n_max = 9,
+        silent = TRUE
+      ),
+      base::paste0(
+        "^`smooth_n_max` must be larger than `smooth_n_points`[.]",
+        "\nx `smooth_n_max` is 9 and `smooth_n_points` is 11[.]$"
+      )
     )
   }
 )
@@ -1703,18 +1888,31 @@ testthat::test_that(
     list_args <-
       purrr::chuck(build_random_settings_fixture(), "rarefaction")
 
-    purrr::walk(
+    # Class, number of values, whole number, and range
+    purrr::walk2(
       .x = list(
         "900723",
         TRUE,
         NA,
-        NA_real_,
         base::numeric(0),
         c(1, 2),
+        NA_real_,
         1.5,
         Inf,
         2^31,
         -2^31
+      ),
+      .y = base::c(
+        "^`seed` must be of class <NULL>, <numeric> or <integer>, not ",
+        "^`seed` must be of class <NULL>, <numeric> or <integer>, not ",
+        "^`seed` must be of class <NULL>, <numeric> or <integer>, not ",
+        "^`seed` must be a single whole number[.]$",
+        "^`seed` must be a single whole number[.]$",
+        "^`seed` must be a whole number, not NA[.]$",
+        "^`seed` must be a whole number, not 1.5[.]$",
+        "^`seed` must be between -2147483647 and 2147483647, not Inf[.]$",
+        "^`seed` must be between -2147483647 and 2147483647, not 2147483648",
+        "^`seed` must be between -2147483647 and 2147483647, not -2147483648"
       ),
       .f = ~ testthat::expect_error(
         rlang::exec(
@@ -1723,7 +1921,7 @@ testthat::test_that(
           seed = .x,
           silent = TRUE
         ),
-        "'seed' must"
+        .y
       )
     )
   }

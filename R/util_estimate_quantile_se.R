@@ -44,10 +44,17 @@ util_estimate_quantile_se <- function(
     sel_class = "numeric"
   )
 
-  assertthat::assert_that(
-    base::length(prob) == 1 && !base::is.na(prob) &&
-      prob > 0 && prob < 1,
-    msg = "'prob' must be a single number between 0 and 1"
+  util_check_condition(
+    condition = base::length(prob) == 1,
+    msg = c(
+      "{.arg prob} must be a single number.",
+      "x" = "It has length {.val {length(prob)}}."
+    )
+  )
+
+  util_check_condition(
+    condition = !base::is.na(prob) && prob > 0 && prob < 1,
+    msg = "{.arg prob} must be above 0 and below 1, not {.val {prob}}."
   )
 
   vec_sorted <-

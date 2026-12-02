@@ -31,23 +31,17 @@ run_iteration <- function(
 ) {
   util_check_class(data_source_run, "list")
 
-  util_check_class(standardise, "logical")
+  util_check_flag(standardise)
 
-  assertthat::assert_that(
-    base::length(standardise) == 1,
-    msg = "'standardise' must be a single TRUE or FALSE"
-  )
+  util_check_flag(tranform_to_proportions)
 
-  util_check_class(tranform_to_proportions, "logical")
-
-  assertthat::assert_that(
-    base::length(tranform_to_proportions) == 1,
-    msg = "'tranform_to_proportions' must be a single TRUE or FALSE"
-  )
-
-  assertthat::assert_that(
-    !base::is.na(time_standardisation) && time_standardisation != 0,
-    msg = "'time_standardisation' must not be 0 or NA"
+  util_check_condition(
+    condition = !base::is.na(time_standardisation) &&
+      time_standardisation != 0,
+    msg = paste(
+      "{.arg time_standardisation} must be a number other than 0,",
+      "not {.val {time_standardisation}}."
+    )
   )
 
   # Draw the random numbers of this run from its own stream, so that the
@@ -117,17 +111,24 @@ run_iteration <- function(
         n_individuals = n_individuals
       )
 
-    assertthat::assert_that(
-      all(
+    util_check_condition(
+      condition = all(
         n_individuals ==
           rowSums(
             subset_community(data_sd),
             na.rm = TRUE
           )
       ),
-      msg = paste(
-        "Data standardisation was unsuccessful,",
-        "try 'standardise' = FALSE"
+      msg = c(
+        paste(
+          "Standardising the counts to {.val {n_individuals}} individuals",
+          "did not succeed."
+        ),
+        "x" = paste(
+          "Not every Working Unit has {.val {n_individuals}} individuals",
+          "afterwards."
+        ),
+        "i" = "Try {.code standardise = FALSE}."
       )
     )
   } else {
@@ -181,9 +182,25 @@ run_iteration <- function(
   # 4.6 Result of a single randomisation run -----
   #----------------------------------------------------------#
 
-  if (nrow(roc_res) < 1) {
-    stop("Estimation not succesfull")
-  }
+  # A single Working Unit has no neighbour to compare with, for example when
+  #    one bin holds the whole record
+  n_working_units <-
+    nrow(data_sd_prop)
+
+  util_check_condition(
+    condition = nrow(roc_res) >= 1,
+    msg = c(
+      "The rate of change could not be estimated.",
+      "x" = paste(
+        "{.val {n_working_units}} Working Unit{?s} {?remains/remain}, but",
+        "at least two are needed."
+      ),
+      "i" = paste(
+        "Check that the data have at least two samples and that",
+        "{.arg bin_size} is smaller than the age range of the data."
+      )
+    )
+  )
 
   return(roc_res)
 }

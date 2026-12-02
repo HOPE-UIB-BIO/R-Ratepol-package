@@ -3,19 +3,39 @@ testthat::test_that(
   {
     testthat::expect_error(
       util_restore_rng_state(rng_state = "state"),
-      "'rng_state' must be one of the following"
+      "^`rng_state` must be of class <list>, not <character>[.]$"
     )
 
-    testthat::expect_error(
-      util_restore_rng_state(rng_state = list()),
-      "'rng_state' must be a list with elements"
+    # cli wraps long texts, so the white space is squished before matching
+    cnd_empty <-
+      rlang::catch_cnd(
+        util_restore_rng_state(rng_state = base::list()),
+        classes = "error"
+      )
+
+    testthat::expect_identical(
+      squish_condition_text(conditionMessage(cnd_empty)),
+      base::paste(
+        "`rng_state` must be a list with the elements seed_exists,",
+        "random_seed, and kind. x seed_exists, random_seed, and kind are",
+        "missing."
+      )
     )
 
-    testthat::expect_error(
-      util_restore_rng_state(
-        rng_state = list(seed_exists = TRUE, kind = "Mersenne-Twister")
-      ),
-      "'rng_state' must be a list with elements"
+    cnd_partial <-
+      rlang::catch_cnd(
+        util_restore_rng_state(
+          rng_state = base::list(seed_exists = TRUE, kind = "Mersenne-Twister")
+        ),
+        classes = "error"
+      )
+
+    testthat::expect_identical(
+      squish_condition_text(conditionMessage(cnd_partial)),
+      base::paste(
+        "`rng_state` must be a list with the elements seed_exists,",
+        "random_seed, and kind. x random_seed is missing."
+      )
     )
   }
 )

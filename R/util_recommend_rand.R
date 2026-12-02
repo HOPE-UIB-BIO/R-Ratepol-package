@@ -73,10 +73,17 @@ util_recommend_rand <- function(
     sel_class = c("numeric", "integer")
   )
 
-  assertthat::assert_that(
-    base::length(tolerance) == 1 && !base::is.na(tolerance) &&
-      tolerance > 0,
-    msg = "'tolerance' must be a single number above 0"
+  util_check_condition(
+    condition = base::length(tolerance) == 1,
+    msg = c(
+      "{.arg tolerance} must be a single number.",
+      "x" = "It has length {.val {length(tolerance)}}."
+    )
+  )
+
+  util_check_condition(
+    condition = !base::is.na(tolerance) && tolerance > 0,
+    msg = "{.arg tolerance} must be above 0, not {.val {tolerance}}."
   )
 
   n_runs_max <-

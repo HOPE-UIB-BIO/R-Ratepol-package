@@ -104,15 +104,7 @@ check_rand <- function(
     )
   )
 
-  util_check_class(
-    x = silent,
-    sel_class = "logical"
-  )
-
-  assertthat::assert_that(
-    base::length(silent) == 1 && !base::is.na(silent),
-    msg = "'silent' must be a single TRUE or FALSE"
-  )
+  util_check_flag(silent)
 
   # The unrounded 90th percentile is used only by the warning of
   #   estimate_roc()

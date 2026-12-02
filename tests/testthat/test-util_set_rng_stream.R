@@ -15,16 +15,19 @@ testthat::test_that(
         c(10403L, 1:6)
       ),
       .y = c(
-        "must be one of the following: 'integer'",
-        "must be one of the following: 'integer'",
-        "must be one of the following: 'integer'",
-        "must be an integer vector of length 7",
-        "must be a state of the \"L'Ecuyer-CMRG\" generator"
+        "^`rng_stream` must be of class <integer>, not <NULL>[.]$",
+        "^`rng_stream` must be of class <integer>, not <character>[.]$",
+        "^`rng_stream` must be of class <integer>, not <numeric>[.]$",
+        "^`rng_stream` must have length 7, not 6[.]$",
+        base::paste0(
+          "^`rng_stream` must be a state of the \"L'Ecuyer-CMRG\" ",
+          "generator[.]\ni A valid stream comes from ",
+          "`util_make_rng_streams[(][)]`[.]$"
+        )
       ),
       .f = ~ testthat::expect_error(
         util_set_rng_stream(rng_stream = .x),
-        .y,
-        fixed = TRUE
+        .y
       )
     )
   }

@@ -25,16 +25,14 @@ testthat::test_that(
   {
     testthat::expect_error(
       util_recommend_rand(data_source = "a"),
-      "'data_source' must be one of the following: 'data.frame'",
-      fixed = TRUE
+      "^`data_source` must be of class <data.frame>, not <character>[.]$"
     )
 
     testthat::expect_error(
       util_recommend_rand(
         data_source = dplyr::select(data_mc_error_test, -"n_runs")
       ),
-      "'data_source' must contains following columns",
-      fixed = TRUE
+      "^`data_source` must contain the columns .*n_runs.*[.]\nx .*n_runs.*"
     )
   }
 )
@@ -47,20 +45,27 @@ testthat::test_that(
         data_source = data_mc_error_test,
         tolerance = "a"
       ),
-      "'tolerance' must be one of the following: 'numeric', 'integer'",
-      fixed = TRUE
+      "^`tolerance` must be of class <numeric> or <integer>, not <character>"
     )
 
-    purrr::walk(
-      .x = list(0, -0.1, NA_real_, c(0.1, 0.2)),
+    purrr::walk2(
+      .x = base::list(0, -0.1, NA_real_),
+      .y = base::c("0", "-0.1", "NA"),
       .f = ~ testthat::expect_error(
         util_recommend_rand(
           data_source = data_mc_error_test,
           tolerance = .x
         ),
-        "'tolerance' must be a single number above 0",
-        fixed = TRUE
+        base::paste0("^`tolerance` must be above 0, not ", .y, "[.]$")
       )
+    )
+
+    testthat::expect_error(
+      util_recommend_rand(
+        data_source = data_mc_error_test,
+        tolerance = base::c(0.1, 0.2)
+      ),
+      "^`tolerance` must be a single number[.]\nx It has length 2[.]$"
     )
   }
 )
