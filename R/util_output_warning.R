@@ -3,10 +3,17 @@
 #' Signal a warning with the cli package. The text can use cli inline
 #' markup, which is evaluated in `env` (see [util_output_comment()]), and
 #' named elements become bullets: `"i"` for information, `"x"` for a
-#' problem, `"!"` for a caution.
+#' problem, `"!"` for a caution. The main text starts with the symbol of
+#' `type`, as in [cli::cli_alert_warning()] and [cli::cli_alert_danger()],
+#' but the condition stays an R warning.
 #' @param msg
 #' `character`. The warning, with optional cli markup; the first element
-#' is the main text and further named elements are bullets.
+#' is the main text and further named elements are bullets. A name of the
+#' first element is replaced by the symbol of `type`.
+#' @param type
+#' `character`. `"warning"` (default, yellow `!`) for advice or for values
+#' left out, `"danger"` (red cross) when the function changed or ignored
+#' part of the input, so that the results differ from what was asked for.
 #' @param env
 #' `environment` in which the markup is evaluated (default = the
 #' environment of the calling function).
@@ -17,6 +24,7 @@
 #' @keywords internal
 util_output_warning <- function(
   msg = "",
+  type = c("warning", "danger"),
   env = parent.frame()
 ) {
   # Evaluate the default now: parent.frame() reads the call stack when
@@ -28,14 +36,44 @@ util_output_warning <- function(
     msg = "'msg' must be a character vector with at least one value"
   )
 
+  sel_type <-
+    match.arg(arg = type)
+
   assertthat::assert_that(
     is.environment(env),
     msg = "'env' must be an environment"
   )
 
+  vec_names <-
+    base::names(msg)
+
+  if (
+    is.null(vec_names)
+  ) {
+    vec_names <-
+      base::rep(
+        x = "",
+        times = base::length(msg)
+      )
+  }
+
+  # The bullet name of the main text gives its symbol
+  vec_names[1] <-
+    switch(
+      sel_type,
+      "warning" = "!",
+      "danger" = "x"
+    )
+
+  msg_named <-
+    stats::setNames(
+      object = msg,
+      nm = vec_names
+    )
+
   # rlang warnings, which cli_warn() signals, carry no call by default
   cli::cli_warn(
-    message = msg,
+    message = msg_named,
     .envir = env
   )
 

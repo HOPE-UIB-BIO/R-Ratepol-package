@@ -80,8 +80,8 @@ util_replace_zero_roc <- function(
     util_output_warning(
       msg = base::c(
         paste(
-          "{.field ROC} contains {n_zero} value{?s} of zero, which a Gamma",
-          "trend cannot fit."
+          "{.field ROC} contains {.val {n_zero}} value{?s} of zero, which a",
+          "Gamma trend cannot fit."
         ),
         "i" = paste(
           "For the trend only, {cli::qty(n_zero)}{?it was/they were}",

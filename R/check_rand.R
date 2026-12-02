@@ -180,11 +180,11 @@ check_rand <- function(
 
   util_output_comment(
     msg = paste(
-      "Monte Carlo error assessed in {n_assessed} of {n_units}",
-      "Working Unit{?s}. With {n_runs_used} run{?s}, it exceeds",
-      "{tolerance_percent} % of the 95 % interval width in {n_exceeding}",
-      "of them. Recommended number of randomisation runs ({.arg rand}):",
-      "{rand_recommended_text}."
+      "Monte Carlo error assessed in {.val {n_assessed}} of",
+      "{.val {n_units}} Working Unit{?s}. With {.val {n_runs_used}} run{?s},",
+      "it exceeds {.val {tolerance_percent}} % of the 95 % interval width in",
+      "{.val {n_exceeding}} of them. Recommended number of randomisation runs",
+      "({.arg rand}): {.strong {rand_recommended_text}}."
     )
   )
 

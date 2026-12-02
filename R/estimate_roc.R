@@ -504,7 +504,8 @@ estimate_roc <- function(
             "the single run uses the point ages."
           ),
           "i" = "Set {.arg rand} to use {.arg age_uncertainty}."
-        )
+        ),
+        type = "danger"
       )
     }
   }
@@ -513,8 +514,8 @@ estimate_roc <- function(
     if (isFALSE(silent)) {
       util_output_comment(
         msg = paste(
-          "Age uncertainty: each run uses one age sequence drawn from",
-          "{.arg age_uncertainty}."
+          "{.strong Age uncertainty:} each run uses one age sequence drawn",
+          "from {.arg age_uncertainty}."
         )
       )
     }
@@ -523,7 +524,7 @@ estimate_roc <- function(
       if (isFALSE(silent)) {
         util_output_warning(
           msg = base::c(
-            "{.arg age_uncertainty} is used with only {n_runs} run{?s}.",
+            "{.arg age_uncertainty} is used with only {.val {n_runs}} run{?s}.",
             "i" = "Increase {.arg rand} to at least 100."
           )
         )
@@ -536,19 +537,23 @@ estimate_roc <- function(
       working_units,
       "levels" = {
         util_output_comment(
-          msg = "Working Units: individual levels."
+          msg = "{.strong Working Units:} individual levels."
         )
       },
       "bins" = {
         util_output_comment(
-          msg = "Working Units: selective binning with {bin_size}-year bins."
+          msg = paste(
+            "{.strong Working Units:} selective binning with",
+            "{.val {bin_size}}-year bins."
+          )
         )
       },
       "MW" = {
         util_output_comment(
           msg = paste(
-            "Working Units: moving-window binning with {bin_size}-year bins",
-            "and {number_of_shifts} shift{?s} of the window."
+            "{.strong Working Units:} moving-window binning with",
+            "{.val {bin_size}}-year bins and {.val {number_of_shifts}}",
+            "shift{?s} of the window."
           )
         )
       }
@@ -559,7 +564,7 @@ estimate_roc <- function(
     if (bin_selection == "random") {
       if (isFALSE(silent)) {
         util_output_comment(
-          msg = "Bin selection: one sample at random in each bin."
+          msg = "{.strong Bin selection:} one sample at random in each bin."
         )
       }
 
@@ -569,7 +574,7 @@ estimate_roc <- function(
             msg = base::c(
               paste(
                 "{.arg bin_selection} is {.val random} with only",
-                "{n_runs} run{?s}."
+                "{.val {n_runs}} run{?s}."
               ),
               "i" = "Increase {.arg rand} to at least 100."
             )
@@ -579,7 +584,7 @@ estimate_roc <- function(
     } else {
       if (isFALSE(silent)) {
         util_output_comment(
-          msg = "Bin selection: the first sample in each bin."
+          msg = "{.strong Bin selection:} the first sample in each bin."
         )
       }
     }
@@ -588,8 +593,8 @@ estimate_roc <- function(
   if (isFALSE(silent)) {
     util_output_comment(
       msg = paste(
-        "Time standardisation: RoC is reported as dissimilarity per",
-        "{time_standardisation} years."
+        "{.strong Time standardisation:} RoC is reported as dissimilarity",
+        "per {.val {time_standardisation}} years."
       )
     )
   }
@@ -610,8 +615,8 @@ estimate_roc <- function(
     if (isFALSE(silent)) {
       util_output_comment(
         msg = paste(
-          "Standardisation: each Working Unit is rarefied to",
-          "{n_individuals} individuals, or to the smallest count in the",
+          "{.strong Standardisation:} each Working Unit is rarefied to",
+          "{.val {n_individuals}} individuals, or to the smallest count in the",
           "data if that is lower."
         )
       )
@@ -621,7 +626,10 @@ estimate_roc <- function(
       if (isFALSE(silent)) {
         util_output_warning(
           msg = base::c(
-            "{.code standardise = TRUE} is used with only {n_runs} run{?s}.",
+            paste(
+              "{.code standardise = TRUE} is used with only",
+              "{.val {n_runs}} run{?s}."
+            ),
             "i" = "Increase {.arg rand} to at least 100."
           )
         )
@@ -653,7 +661,8 @@ estimate_roc <- function(
             "would give RoC values of zero."
           ),
           "i" = "{.arg tranform_to_proportions} was set to {.code FALSE}."
-        )
+        ),
+        type = "danger"
       )
     }
 
@@ -787,8 +796,8 @@ estimate_roc <- function(
 
     util_output_comment(
       msg = paste(
-        "Number of estimations (runs times window shifts):",
-        "{n_estimations}."
+        "{.strong Number of estimations (runs times window shifts):}",
+        "{.val {n_estimations}}."
       )
     )
   }
@@ -939,7 +948,7 @@ estimate_roc <- function(
             "Units."
           ),
           "i" = paste(
-            "About {rand_recommended_text} randomisation runs",
+            "About {.strong {rand_recommended_text}} randomisation runs",
             "({.arg rand}) are recommended; see {.fn check_rand}."
           )
         )
@@ -968,7 +977,10 @@ estimate_roc <- function(
       )
 
     util_output_comment(
-      msg = "RRatepol finished {end_time_text}, after {time_duration_text}.",
+      msg = paste(
+        "RRatepol finished {end_time_text}",
+        "{.timestamp {time_duration_text}}"
+      ),
       type = "success"
     )
   }

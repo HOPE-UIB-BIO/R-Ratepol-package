@@ -158,7 +158,7 @@ testthat::test_that(
 
     testthat::expect_match(
       text_warnings,
-      "Column sample.id of `data_source_age` was renamed to sample_id.",
+      "! Column sample.id of `data_source_age` was renamed to sample_id.",
       fixed = TRUE
     )
   }
@@ -189,7 +189,7 @@ testthat::test_that(
     testthat::expect_match(
       text_warnings,
       base::paste(
-        "`data_source_community` contains missing values, which were",
+        "x `data_source_community` contains missing values, which were",
         "replaced by 0."
       ),
       fixed = TRUE
@@ -197,7 +197,7 @@ testthat::test_that(
 
     testthat::expect_match(
       text_warnings,
-      "`data_source_age` contains missing ages; these samples were removed.",
+      "x `data_source_age` contains missing ages; these samples were removed.",
       fixed = TRUE
     )
   }

@@ -14,7 +14,7 @@
       i Bin selection: one sample at random in each bin.
     Condition
       Warning:
-      `bin_selection` is "random" with only 10 runs.
+      ! `bin_selection` is "random" with only 10 runs.
       i Increase `rand` to at least 100.
     Message
       i Time standardisation: RoC is reported as dissimilarity per 250 years.
@@ -24,11 +24,11 @@
       smallest count in the data if that is lower.
     Condition
       Warning:
-      `standardise = TRUE` is used with only 10 runs.
+      ! `standardise = TRUE` is used with only 10 runs.
       i Increase `rand` to at least 100.
     Output
     Message
-      v RRatepol finished <time>, after <run time>.
+      v RRatepol finished <time> [<run time>]
 
 # estimate_roc() with verbose = TRUE reports each step
 
@@ -72,5 +72,5 @@
       i Dissimilarity coefficient: Euclidean distance.
     Output
     Message
-      v RRatepol finished <time>, after <run time>.
+      v RRatepol finished <time> [<run time>]
 

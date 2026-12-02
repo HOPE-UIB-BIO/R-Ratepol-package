@@ -61,7 +61,7 @@ util_skip_na_roc <- function(
 
     util_output_warning(
       msg = base::c(
-        "{.field ROC} contains {n_roc_na} value{?s} of {.code NA}.",
+        "{.field ROC} contains {.val {n_roc_na}} value{?s} of {.code NA}.",
         "i" = paste(
           "{cli::qty(n_roc_na)}{?This row was/These rows were} skipped for",
           "detecting peaks and fitting trends."

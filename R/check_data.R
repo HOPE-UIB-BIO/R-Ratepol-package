@@ -58,26 +58,26 @@ check_data <- function(
 
     util_output_comment(
       msg = paste0(
-        "Community data: {n_samples_community} sample{?s} and ",
-        "{n_taxa} tax{?on/a}."
+        "{.strong Community data:} {.val {n_samples_community}} ",
+        "sample{?s} and {.val {n_taxa}} tax{?on/a}."
       )
     )
 
     util_output_comment(
-      msg = "Age data: {n_samples_age} sample{?s}."
+      msg = "{.strong Age data:} {.val {n_samples_age}} sample{?s}."
     )
 
     if (
       is.null(mat_age_uncertainty)
     ) {
       util_output_comment(
-        msg = "Age uncertainty: not provided."
+        msg = "{.strong Age uncertainty:} not provided."
       )
 
       util_output_comment(
         msg = paste0(
-          "Missing values: {n_na_community} in the community data and ",
-          "{n_na_age} in the age data."
+          "{.strong Missing values:} {.val {n_na_community}} in the ",
+          "community data and {.val {n_na_age}} in the age data."
         )
       )
     } else {
@@ -88,14 +88,17 @@ check_data <- function(
         base::sum(base::is.na(mat_age_uncertainty))
 
       util_output_comment(
-        msg = "Age uncertainty: {n_samples_age_uncertainty} sample{?s}."
+        msg = paste(
+          "{.strong Age uncertainty:} {.val {n_samples_age_uncertainty}}",
+          "sample{?s}."
+        )
       )
 
       util_output_comment(
         msg = paste0(
-          "Missing values: {n_na_community} in the community data, ",
-          "{n_na_age} in the age data, and {n_na_age_uncertainty} in the ",
-          "age uncertainty."
+          "{.strong Missing values:} {.val {n_na_community}} in the ",
+          "community data, {.val {n_na_age}} in the age data, and ",
+          "{.val {n_na_age_uncertainty}} in the age uncertainty."
         )
       )
     }
@@ -112,20 +115,20 @@ check_data <- function(
 
     util_output_comment(
       msg = paste0(
-        "Sample totals in the community data: ",
-        "minimum {round(min(vec_sample_totals))}, ",
-        "maximum {round(max(vec_sample_totals))}, ",
-        "mean {round(mean(vec_sample_totals))}, and ",
-        "median {round(stats::median(vec_sample_totals))}."
+        "{.strong Sample totals in the community data:} ",
+        "minimum {.val {round(min(vec_sample_totals))}}, ",
+        "maximum {.val {round(max(vec_sample_totals))}}, ",
+        "mean {.val {round(mean(vec_sample_totals))}}, and ",
+        "median {.val {round(stats::median(vec_sample_totals))}}."
       )
     )
 
     util_output_comment(
       msg = paste0(
-        "Ages: minimum {round(min(vec_ages, na.rm = TRUE))}, ",
-        "maximum {round(max(vec_ages, na.rm = TRUE))}, ",
-        "mean {round(mean(vec_ages, na.rm = TRUE))}, and ",
-        "median {round(stats::median(vec_ages, na.rm = TRUE))}."
+        "{.strong Ages:} minimum {.val {round(min(vec_ages, na.rm = TRUE))}}, ",
+        "maximum {.val {round(max(vec_ages, na.rm = TRUE))}}, ",
+        "mean {.val {round(mean(vec_ages, na.rm = TRUE))}}, and ",
+        "median {.val {round(stats::median(vec_ages, na.rm = TRUE))}}."
       )
     )
   }

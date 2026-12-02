@@ -92,8 +92,8 @@ plot_roc <- function(
   ) {
     util_output_warning(
       msg = paste(
-        "{.field ROC} contains {n_roc_na_plotted} value{?s} of {.code NA},",
-        "which {?is/are} left out of the plotted lines."
+        "{.field ROC} contains {.val {n_roc_na_plotted}} value{?s} of",
+        "{.code NA}, which {?is/are} left out of the plotted lines."
       )
     )
   }

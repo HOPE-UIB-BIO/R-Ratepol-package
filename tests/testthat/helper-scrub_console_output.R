@@ -12,10 +12,11 @@ scrub_console_output <- function(vec_lines) {
       x = vec_lines_kept
     )
 
+  # The run time is shown in brackets, such as "[9.38 secs]"
   res <-
     base::gsub(
-      pattern = "after [0-9.]+ [a-z]+[.]",
-      replacement = "after <run time>.",
+      pattern = "[[][0-9.]+ [a-z]+[]]",
+      replacement = "[<run time>]",
       x = vec_lines_no_time
     )
 

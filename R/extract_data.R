@@ -214,7 +214,8 @@ extract_data <- function(
         msg = paste(
           "{.arg data_source_community} contains missing values, which were",
           "replaced by 0."
-        )
+        ),
+        type = "danger"
       )
     }
 
@@ -234,7 +235,8 @@ extract_data <- function(
         msg = paste(
           "{.arg data_source_age} contains missing ages; these samples were",
           "removed."
-        )
+        ),
+        type = "danger"
       )
     }
 

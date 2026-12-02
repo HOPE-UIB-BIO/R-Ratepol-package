@@ -1202,7 +1202,7 @@ testthat::test_that(
           )
         )
       ),
-      "`age_uncertainty` is not used with `rand = NULL`",
+      "x `age_uncertainty` is not used with `rand = NULL`",
       fixed = TRUE
     )
   }
@@ -2513,7 +2513,7 @@ testthat::test_that(
     testthat::expect_match(
       text_warnings,
       base::paste(
-        "The community data contain only one taxon, so proportions would",
+        "x The community data contain only one taxon, so proportions would",
         "give RoC values of zero. i `tranform_to_proportions` was set to",
         "`FALSE`."
       ),

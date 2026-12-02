@@ -28,6 +28,19 @@ testthat::test_that(
   }
 )
 
+testthat::test_that(
+  "util_output_warning() errors for an unknown type",
+  {
+    testthat::expect_error(
+      util_output_warning(
+        msg = "Text",
+        type = "error"
+      ),
+      "should be one of"
+    )
+  }
+)
+
 # ================================================================ #
 # 2. Output                                                        #
 # ================================================================ #
@@ -48,7 +61,7 @@ testthat::test_that(
 
     testthat::expect_match(
       base::conditionMessage(cnd_warning),
-      "^Something to check$"
+      "^! Something to check$"
     )
   }
 )
@@ -80,7 +93,43 @@ testthat::test_that(
 
     testthat::expect_match(
       base::conditionMessage(cnd_warning),
-      "^Main text\ni Additional information$"
+      "^! Main text\ni Additional information$"
+    )
+  }
+)
+
+testthat::test_that(
+  "util_output_warning() marks the main text with the symbol of type",
+  {
+    cnd_danger <-
+      testthat::capture_warning(
+        util_output_warning(
+          msg = base::c(
+            "Main text",
+            "i" = "Additional information"
+          ),
+          type = "danger"
+        )
+      )
+
+    # testthat prints without Unicode, so the red cross shows as "x"
+    testthat::expect_s3_class(cnd_danger, "warning")
+
+    testthat::expect_match(
+      base::conditionMessage(cnd_danger),
+      "^x Main text\ni Additional information$"
+    )
+
+    cnd_named <-
+      testthat::capture_warning(
+        util_output_warning(
+          msg = base::c("i" = "Main text")
+        )
+      )
+
+    testthat::expect_match(
+      base::conditionMessage(cnd_named),
+      "^! Main text$"
     )
   }
 )
