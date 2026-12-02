@@ -53,7 +53,7 @@ Moving-window binning extends selective binning by repeating the selection step 
 
 This approach reduces the sensitivity of selective binning to the arbitrary placement of bin boundaries, while retaining its resistance to uneven sampling density. It is the recommended strategy for most analyses.
 
-![Schematic overview of working-unit strategies in RRatepol.](https://raw.githubusercontent.com/HOPE-UIB-BIO/R-Ratepol-package/master/man/figures/FIG_Scheme.png){width=600px fig-alt="Diagram showing level, bin, and moving-window working-unit strategies"}
+![Schematic overview of working-unit strategies in RRatepol.](../reference/figures/FIG_Scheme.png){width=600px fig-alt="Diagram showing level, bin, and moving-window working-unit strategies"}
 
 ## Dissimilarity coefficients
 

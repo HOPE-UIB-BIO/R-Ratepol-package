@@ -1,0 +1,65 @@
+# RRatepol visual identity, read by pkgdown (through bslib) and Quarto.
+#
+# Colours are sampled from the logo (man/figures/RRatepol_logo.png), except
+# `grey`, which is darkened from the sampled #8F8F8F so that the RoC line in
+# figures stays readable, and `blue`, which is not in the logo and is used
+# only in figures, where the trend line must stay distinct from the red
+# peak points for readers with colour-vision deficiency.
+# The figure colours are repeated in R/util_select_colour.R; keep both in
+# step.
+#
+# Logo use: keep the hexagon whole and in its original colours, on a white
+# or very light background, with clear space of at least a tenth of its
+# width on every side. Do not show it smaller than 120 px high on screen,
+# where the vertical name is about 12 px high.
+
+meta:
+  name: RRatepol
+  link:
+    github: https://github.com/HOPE-UIB-BIO/R-Ratepol-package
+
+logo:
+  images:
+    hex:
+      path: man/figures/RRatepol_logo.png
+      alt: RRatepol logo
+  medium: hex
+
+color:
+  palette:
+    ink: "#030202"
+    grey-dark: "#656565"
+    grey: "#838383"
+    grey-mid: "#B4B2B2"
+    grey-light: "#D7D6D7"
+    grey-lighter: "#EBEBEB"
+    paper: "#FFFFFF"
+    red: "#CC203F"
+    red-dark: "#890E24"
+    red-soft: "#DC5C52"
+    pink: "#DF8F8C"
+    blue: "#2C6E9B"
+  foreground: ink
+  background: paper
+  primary: red
+  secondary: grey-dark
+  info: blue
+  danger: red-dark
+  light: "#F4F3F3"
+  dark: ink
+
+typography:
+  fonts:
+    - family: IBM Plex Sans
+      source: google
+      weight: [400, 600]
+    - family: JetBrains Mono
+      source: google
+      weight: [400, 700]
+  base: IBM Plex Sans
+  headings:
+    family: JetBrains Mono
+    weight: 700
+  monospace: JetBrains Mono
+  link:
+    color: red-dark

@@ -19,6 +19,12 @@
 #' trend line.
 #' @param silent
 #' `logical`. If `TRUE`, suppress all console output (default = `FALSE`).
+#' @param theme_default
+#' `logical`. If `FALSE` (default), the figure uses the RRatepol theme and
+#' the colours of the RRatepol logo. If `TRUE`, the figure has no package
+#' styling: it uses the ggplot2 theme of the session (the ggplot2 default,
+#' or the theme set with [ggplot2::theme_set()]), the default colours of
+#' the ggplot2 layers, and no age grid lines.
 #' @return
 #' A `ggplot2` object.
 #' @details
@@ -30,6 +36,14 @@
 #' rows, also those older than `age_threshold`. If `NA` occurs only in
 #' those older rows, the function warns about them when it draws such a
 #' trend line, unless `silent = TRUE`.
+#'
+#' By default, the colours come from the RRatepol logo: the RoC line is
+#' grey on a light-grey uncertainty envelope, peak points are red with a
+#' white outline, and the trend or threshold line is blue, which stays
+#' distinct from the red points for readers with colour-vision deficiency.
+#' With `theme_default = TRUE`, all layers take the default colours of
+#' ggplot2, so peak points and trend lines are no longer told apart by
+#' colour.
 #' @seealso [estimate_roc()], [detect_peak_points()]
 #' @export
 #' @examples
@@ -60,7 +74,8 @@ plot_roc <- function(
   roc_threshold = NULL,
   peaks = FALSE,
   trend = NULL,
-  silent = FALSE
+  silent = FALSE,
+  theme_default = FALSE
 ) {
   # age_threshold
   util_check_class(data_source, "data.frame")
@@ -111,6 +126,61 @@ plot_roc <- function(
 
   util_check_class(trend, c("NULL", "character"))
 
+  util_check_flag(theme_default)
+
+  # Colour arguments of each layer; with theme_default = TRUE, the layers
+  #    get none, so ggplot2 uses its defaults
+  if (
+    isFALSE(theme_default)
+  ) {
+    vec_colours <-
+      util_select_colour(
+        colour_name = c(
+          "grey_lighter",
+          "grey_light",
+          "grey",
+          "grey_dark",
+          "blue",
+          "red",
+          "paper"
+        )
+      )
+
+    list_style <-
+      list(
+        ribbon = list(
+          fill = purrr::chuck(vec_colours, "grey_light")
+        ),
+        roc_line = list(
+          colour = purrr::chuck(vec_colours, "grey")
+        ),
+        zero_line = list(
+          colour = purrr::chuck(vec_colours, "grey_dark")
+        ),
+        trend = list(
+          colour = purrr::chuck(vec_colours, "blue")
+        ),
+        # A white outline keeps the red points visible on the grey line
+        #    for readers with colour-vision deficiency
+        peaks = list(
+          shape = 21,
+          fill = purrr::chuck(vec_colours, "red"),
+          colour = purrr::chuck(vec_colours, "paper"),
+          stroke = 0.6,
+          size = 3.4
+        )
+      )
+  } else {
+    list_style <-
+      list(
+        ribbon = list(),
+        roc_line = list(),
+        zero_line = list(),
+        trend = list(),
+        peaks = list(size = 3)
+      )
+  }
+
   p_res <-
     ggplot2::ggplot(
       data_source_filter,
@@ -118,34 +188,48 @@ plot_roc <- function(
         y = .data$ROC,
         x = .data$Age
       )
-    ) +
-    ggplot2::theme_classic() +
+    )
+
+  # The age grid lines stand in for the grid that the package theme lacks
+  if (
+    isFALSE(theme_default)
+  ) {
+    p_res <-
+      p_res +
+      util_build_theme() +
+      ggplot2::geom_vline(
+        xintercept = seq(0, age_threshold, 2e3),
+        colour = purrr::chuck(vec_colours, "grey_lighter"),
+        linewidth = 0.1
+      )
+  }
+
+  p_res <-
+    p_res +
     ggplot2::scale_x_continuous(trans = "reverse") +
-    ggplot2::geom_vline(
-      xintercept = seq(0, age_threshold, 2e3),
-      colour = "gray90",
-      linewidth = 0.1
-    ) +
     ggplot2::coord_flip(
       xlim = c(age_threshold, 0),
       ylim = c(0, roc_threshold)
     ) +
-    ggplot2::geom_ribbon(
+    rlang::exec(
+      ggplot2::geom_ribbon,
       mapping = ggplot2::aes(
         ymin = .data$ROC_up,
         ymax = .data$ROC_dw
       ),
-      fill = "gray90"
+      !!!purrr::chuck(list_style, "ribbon")
     ) +
-    ggplot2::geom_line(
+    rlang::exec(
+      ggplot2::geom_line,
       alpha = 1,
       linewidth = 1,
-      color = "gray30"
+      !!!purrr::chuck(list_style, "roc_line")
     ) +
-    ggplot2::geom_hline(
+    rlang::exec(
+      ggplot2::geom_hline,
       yintercept = 0,
-      color = "gray30",
-      lty = 3
+      lty = 3,
+      !!!purrr::chuck(list_style, "zero_line")
     ) +
     ggplot2::labs(
       x = "Age (cal yr BP)",
@@ -174,13 +258,14 @@ plot_roc <- function(
     if (trend == "threshold") {
       p_res <-
         p_res +
-        ggplot2::geom_hline(
+        rlang::exec(
+          ggplot2::geom_hline,
           yintercept = stats::median(
             dplyr::pull(data_source_filter, "ROC"),
             na.rm = TRUE
           ),
-          color = "blue",
-          linewidth = 1
+          linewidth = 1,
+          !!!purrr::chuck(list_style, "trend")
         )
     }
 
@@ -197,7 +282,8 @@ plot_roc <- function(
 
       p_res <-
         p_res +
-        ggplot2::geom_line(
+        rlang::exec(
+          ggplot2::geom_line,
           data = data.frame(
             ROC = make_trend(
               data_source = data_roc_complete,
@@ -206,8 +292,8 @@ plot_roc <- function(
             ),
             Age = dplyr::pull(data_roc_complete, "Age")
           ),
-          color = "blue",
-          linewidth = 1
+          linewidth = 1,
+          !!!purrr::chuck(list_style, "trend")
         )
     }
 
@@ -224,7 +310,8 @@ plot_roc <- function(
 
       p_res <-
         p_res +
-        ggplot2::geom_line(
+        rlang::exec(
+          ggplot2::geom_line,
           data = data.frame(
             ROC = make_trend(
               data_source = data_roc_complete,
@@ -233,8 +320,8 @@ plot_roc <- function(
             ),
             Age = dplyr::pull(data_roc_complete, "Age")
           ),
-          color = "blue",
-          linewidth = 1
+          linewidth = 1,
+          !!!purrr::chuck(list_style, "trend")
         )
     }
   }
@@ -244,12 +331,12 @@ plot_roc <- function(
 
     p_res <-
       p_res +
-      ggplot2::geom_point(
+      rlang::exec(
+        ggplot2::geom_point,
         data = data_source_filter %>%
           dplyr::filter(.data$Peak == TRUE),
-        color = "green",
         alpha = 1,
-        size = 3
+        !!!purrr::chuck(list_style, "peaks")
       )
   }
 

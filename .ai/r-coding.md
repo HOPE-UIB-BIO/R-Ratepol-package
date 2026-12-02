@@ -22,7 +22,7 @@ These override the general conventions further down.
 - **Internal functions.** They have no `@export` and carry `@keywords internal`. Existing helpers use the `util_` prefix without a leading dot; follow that pattern for new helpers of the same kind.
 - **Parallel iteration.** `estimate_roc()` uses `pbapply::pblapply()` with a `parallel` cluster and progress-bar options. Follow that pattern for new parallel work, and only for CPU-heavy, independent iterations.
 - **Randomness.** New tests and examples use `set.seed(900723)`. Existing seeds (for example `set.seed(123)` in `tests/testthat/helper-make_dc_data.R`) stay unless the user decides otherwise, because changing them changes expected values.
-- **Plots.** `plot_roc()` returns a `ggplot2` object with `ggplot2::theme_classic()` and `ggplot2::labs()`; it does not save files. The package does not use `ggview`.
+- **Plots.** `plot_roc()` returns a `ggplot2` object with `ggplot2::labs()`; it does not save files. The package does not use `ggview`. Figures take their theme from `util_build_theme()` and their colours from `util_select_colour()`, never from colour names or hexadecimal codes written in the code; `plot_roc(theme_default = TRUE)` leaves out both, so ggplot2 defaults apply. The palette is sampled from the logo and also defined in `_brand.yml`, which styles the website; keep both in step. Both helpers are internal, so README and article code that draws its own figures writes the hexadecimal codes of `_brand.yml`.
 - **Spelling.** `DESCRIPTION` sets `Language: en-GB`. Use British spelling in documentation and messages (standardise, colour). Keep existing argument names that use other spellings.
 
 ## Files and functions
