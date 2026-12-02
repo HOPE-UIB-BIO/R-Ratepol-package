@@ -19,9 +19,9 @@ transform_into_proportions <- function(
 ) {
   util_check_class(data_source_trans, "data.frame")
 
-  assertthat::assert_that(
-    base::nrow(data_source_trans) > 0,
-    msg = "'data_source_trans' must not be empty"
+  util_check_condition(
+    condition = base::nrow(data_source_trans) > 0,
+    msg = "{.arg data_source_trans} must have at least one row."
   )
 
   util_check_class(sel_method, "character")
@@ -31,9 +31,12 @@ transform_into_proportions <- function(
     c("percentages", "proportions")
   )
 
-  assertthat::assert_that(
-    base::length(sel_method) == 1,
-    msg = "'sel_method' must be a single value"
+  util_check_condition(
+    condition = base::length(sel_method) == 1,
+    msg = c(
+      "{.arg sel_method} must be a single value.",
+      "x" = "It has length {.val {length(sel_method)}}."
+    )
   )
 
   sel_method <- match.arg(sel_method)

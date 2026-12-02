@@ -13,9 +13,9 @@ subset_community <-
              ommit_vars = c("label", "res_age", "age_diff", "age")) {
         util_check_class(data_source, "data.frame")
 
-        assertthat::assert_that(
-            base::nrow(data_source) > 0,
-            msg = "'data_source' must not be empty"
+        util_check_condition(
+            condition = base::nrow(data_source) > 0,
+            msg = "{.arg data_source} must have at least one row."
         )
 
         data_source %>%

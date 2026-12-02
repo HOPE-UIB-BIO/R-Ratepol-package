@@ -16,24 +16,14 @@ reduce_data_simple <-
              check_levels = TRUE) {
         util_check_class(data_source_reduce, "data.frame")
 
-        assertthat::assert_that(
-            base::nrow(data_source_reduce) > 0,
-            msg = "'data_source_reduce' must not be empty"
+        util_check_condition(
+            condition = base::nrow(data_source_reduce) > 0,
+            msg = "{.arg data_source_reduce} must have at least one row."
         )
 
-        util_check_class(check_taxa, "logical")
+        util_check_flag(check_taxa)
 
-        assertthat::assert_that(
-            base::length(check_taxa) == 1,
-            msg = "'check_taxa' must be a single TRUE or FALSE"
-        )
-
-        util_check_class(check_levels, "logical")
-
-        assertthat::assert_that(
-            base::length(check_levels) == 1,
-            msg = "'check_levels' must be a single TRUE or FALSE"
-        )
+        util_check_flag(check_levels)
 
         data_com <-
             subset_community(

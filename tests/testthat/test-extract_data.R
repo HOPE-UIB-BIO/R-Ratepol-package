@@ -86,7 +86,10 @@ testthat::test_that(
         data_age_extract = data_age,
         silent = TRUE
       ),
-      "'age' values must not all be identical across samples"
+      base::paste0(
+        "^Column age of `data_source_age` must contain more than one ",
+        "value[.]$"
+      )
     )
   }
 )
@@ -118,7 +121,135 @@ testthat::test_that(
         age_uncertainty = age_un_identical,
         silent = TRUE
       ),
-      "'age_uncertainty' columns must not all be identical"
+      base::paste0(
+        "^`age_uncertainty` must have more than one value in at least ",
+        "one column[.]$"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "extract_data() errors when sample_id of the community is not character",
+  {
+    data_community <-
+      RRatepol::example_data$pollen_data[[1]]
+
+    data_community$sample_id <-
+      base::as.factor(data_community$sample_id)
+
+    testthat::expect_error(
+      extract_data(
+        data_community_extract = data_community,
+        data_age_extract = RRatepol::example_data$sample_age[[1]],
+        silent = TRUE
+      ),
+      base::paste0(
+        "^Column sample_id of `data_source_community` must be of class ",
+        "<character>, not <factor>[.]$"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "extract_data() errors when sample_id differs between the tables",
+  {
+    data_age <-
+      RRatepol::example_data$sample_age[[1]]
+
+    data_age$sample_id <-
+      base::paste0("x", data_age$sample_id)
+
+    testthat::expect_error(
+      extract_data(
+        data_community_extract = RRatepol::example_data$pollen_data[[1]],
+        data_age_extract = data_age,
+        silent = TRUE
+      ),
+      base::paste0(
+        "^`data_source_community` and `data_source_age` must have the ",
+        "same values in sample_id[.]$"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "extract_data() errors when age is not numeric",
+  {
+    data_age <-
+      RRatepol::example_data$sample_age[[1]]
+
+    data_age$age <-
+      base::as.character(data_age$age)
+
+    testthat::expect_error(
+      extract_data(
+        data_community_extract = RRatepol::example_data$pollen_data[[1]],
+        data_age_extract = data_age,
+        silent = TRUE
+      ),
+      base::paste0(
+        "^Column age of `data_source_age` must be of class <numeric>, ",
+        "not <character>[.]$"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "extract_data() errors when the tables have a different number of levels",
+  {
+    data_age <-
+      RRatepol::example_data$sample_age[[1]]
+
+    # A repeated row keeps the same sample_id values but adds a level
+    data_age_longer <-
+      base::rbind(data_age, data_age[1, ])
+
+    testthat::expect_error(
+      extract_data(
+        data_community_extract = RRatepol::example_data$pollen_data[[1]],
+        data_age_extract = data_age_longer,
+        silent = TRUE
+      ),
+      base::paste0(
+        "^`data_source_community` and `data_source_age` must have the ",
+        "same number of levels[.]\n",
+        "x `data_source_community` has [0-9]+ levels, ",
+        "`data_source_age` has [0-9]+[.]$"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "extract_data() errors when age_uncertainty has a wrong number of columns",
+  {
+    data_age <-
+      RRatepol::example_data$sample_age[[1]]
+
+    age_un_short <-
+      base::matrix(
+        stats::runif(10 * 5),
+        nrow = 10,
+        ncol = 5
+      )
+
+    testthat::expect_error(
+      extract_data(
+        data_community_extract = RRatepol::example_data$pollen_data[[1]],
+        data_age_extract = data_age,
+        age_uncertainty = age_un_short,
+        silent = TRUE
+      ),
+      base::paste0(
+        "^`age_uncertainty` must have one column for each level of ",
+        "`data_source_age`[.]\n",
+        "x It has 5 columns and `data_source_age` has [0-9]+ levels[.]\n",
+        "i Store the samples as columns of `age_uncertainty`[.]$"
+      )
     )
   }
 )

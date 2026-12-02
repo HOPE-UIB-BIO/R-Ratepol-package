@@ -26,14 +26,45 @@ check_data <- function(
   data_age_uncertainty <-
     purrr::pluck(data_source_check, "age_un")
 
-  assertthat::assert_that(
-    nrow(data_community) > 0,
-    ncol(data_community) >= 1,
-    nrow(data_age) > 0,
-    ncol(data_age) == 1,
-    msg = paste0(
-      "Error: Object 'data_source_check' was supplied with empty elements: ",
-      "'community' and 'age'"
+  n_rows_community <-
+    NROW(data_community)
+
+  n_cols_community <-
+    NCOL(data_community)
+
+  util_check_condition(
+    condition = isTRUE(nrow(data_community) > 0) &&
+      isTRUE(ncol(data_community) >= 1),
+    msg = c(
+      paste(
+        "{.arg data_source_check} must have a {.field community} element",
+        "with at least one row and one column."
+      ),
+      "x" = paste(
+        "{.field community} has {.val {n_rows_community}} row{?s} and",
+        "{.val {n_cols_community}} column{?s}."
+      )
+    )
+  )
+
+  n_rows_age <-
+    NROW(data_age)
+
+  n_cols_age <-
+    NCOL(data_age)
+
+  util_check_condition(
+    condition = isTRUE(nrow(data_age) > 0) &&
+      isTRUE(ncol(data_age) == 1),
+    msg = c(
+      paste(
+        "{.arg data_source_check} must have an {.field age} element",
+        "with at least one row and exactly one column."
+      ),
+      "x" = paste(
+        "{.field age} has {.val {n_rows_age}} row{?s} and",
+        "{.val {n_cols_age}} column{?s}."
+      )
     )
   )
 

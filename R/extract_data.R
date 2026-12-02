@@ -79,10 +79,13 @@ extract_data <- function(
 
   util_check_col_names(data_community_extract, "sample_id")
 
-  assertthat::assert_that(
-    "character" %in% class(data_community_extract$sample_id),
-    msg = "Variable 'sample_id' in 'data_community' must
-    be a 'character'"
+  util_check_condition(
+    condition = "character" %in% class(data_community_extract$sample_id),
+    msg = paste(
+      "Column {.field sample_id} of {.arg data_source_community} must be of",
+      "class {.cls character}, not",
+      "{.cls {class(data_community_extract$sample_id)}}."
+    )
   )
 
   # age
@@ -106,20 +109,26 @@ extract_data <- function(
 
   util_check_col_names(data_age_extract, "sample_id")
 
-  assertthat::assert_that(
-    all(data_community_extract$sample_id %in% data_age_extract$sample_id) &&
-      all(data_age_extract$sample_id %in% data_community_extract$sample_id),
-    msg = "Variable 'sample_id' must have same values in
-    'data_age' and 'data_community'"
+  util_check_condition(
+    condition =
+      all(data_community_extract$sample_id %in% data_age_extract$sample_id) &&
+        all(data_age_extract$sample_id %in% data_community_extract$sample_id),
+    msg = paste(
+      "{.arg data_source_community} and {.arg data_source_age} must have the",
+      "same values in {.field sample_id}."
+    )
   )
 
   # 1.3. Age test -----
 
   util_check_col_names(data_age_extract, "sample_id")
 
-  assertthat::assert_that(
-    "numeric" %in% class(data_age_extract$age),
-    msg = "Variable 'age' in 'data_source_age' must be a 'numeric'"
+  util_check_condition(
+    condition = "numeric" %in% class(data_age_extract$age),
+    msg = paste(
+      "Column {.field age} of {.arg data_source_age} must be of class",
+      "{.cls numeric}, not {.cls {class(data_age_extract$age)}}."
+    )
   )
 
   if (isTRUE(is.unsorted(data_age_extract$age))) {
@@ -129,10 +138,14 @@ extract_data <- function(
       dplyr::arrange(.data$age)
   }
 
-  assertthat::assert_that(
-    base::nrow(data_age_extract) == 0 ||
-      base::length(base::unique(data_age_extract$age)) > 1,
-    msg = "'age' values must not all be identical across samples"
+  util_check_condition(
+    condition =
+      base::nrow(data_age_extract) == 0 ||
+        base::length(base::unique(data_age_extract$age)) > 1,
+    msg = paste(
+      "Column {.field age} of {.arg data_source_age} must contain more than",
+      "one value."
+    )
   )
 
   # 1.4. Size test -----
@@ -140,10 +153,18 @@ extract_data <- function(
   n_samples_com <- nrow(data_community_extract)
   n_samples_age <- nrow(data_age_extract)
 
-  assertthat::assert_that(
-    n_samples_com == n_samples_age,
-    msg = "Object 'data_community' and 'data_age'
-    must have the same number of levels"
+  util_check_condition(
+    condition = n_samples_com == n_samples_age,
+    msg = c(
+      paste(
+        "{.arg data_source_community} and {.arg data_source_age} must have",
+        "the same number of levels."
+      ),
+      "x" = paste(
+        "{.arg data_source_community} has {.val {n_samples_com}} level{?s},",
+        "{.arg data_source_age} has {.val {n_samples_age}}."
+      )
+    )
   )
 
   # 2. Processes data -----
@@ -180,11 +201,19 @@ extract_data <- function(
 
     n_samples_un <- ncol(age_uncertainty)
 
-    assertthat::assert_that(
-      n_samples_age == n_samples_un,
-      msg = "Object 'data_source_age' and 'age_uncertainty' must have
-      the same number of levels. 'age_uncertainty' must have samples stored as
-      columns"
+    util_check_condition(
+      condition = n_samples_age == n_samples_un,
+      msg = c(
+        paste(
+          "{.arg age_uncertainty} must have one column for each level of",
+          "{.arg data_source_age}."
+        ),
+        "x" = paste(
+          "It has {.val {n_samples_un}} column{?s} and",
+          "{.arg data_source_age} has {.val {n_samples_age}} level{?s}."
+        ),
+        "i" = "Store the samples as columns of {.arg age_uncertainty}."
+      )
     )
 
     # save as dataframe
@@ -192,16 +221,20 @@ extract_data <- function(
 
     names(age_un) <- row.names(dat_age)
 
-    assertthat::assert_that(
-      base::ncol(age_un) == 0 ||
-        !base::all(
-          base::apply(
-            age_un,
-            2,
-            function(x) base::length(base::unique(x)) == 1
-          )
-        ),
-      msg = "'age_uncertainty' columns must not all be identical"
+    util_check_condition(
+      condition =
+        base::ncol(age_un) == 0 ||
+          !base::all(
+            base::apply(
+              age_un,
+              2,
+              function(x) base::length(base::unique(x)) == 1
+            )
+          ),
+      msg = paste(
+        "{.arg age_uncertainty} must have more than one value in at least",
+        "one column."
+      )
     )
   } else {
     age_un <- NULL
