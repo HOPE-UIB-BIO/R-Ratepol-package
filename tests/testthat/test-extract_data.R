@@ -212,14 +212,16 @@ testthat::test_that(
 
     data_community_na[2, 3] <- NA
 
+    data_age_na <-
+      purrr::chuck(RRatepol::example_data, "sample_age", 1) %>%
+      dplyr::rename(sample.id = "sample_id")
+
+    data_age_na[4, "age"] <- NA
+
     testthat::expect_no_warning(
       extract_data(
         data_community_extract = data_community_na,
-        data_age_extract = purrr::chuck(
-          RRatepol::example_data,
-          "sample_age",
-          1
-        ),
+        data_age_extract = data_age_na,
         silent = TRUE
       )
     )

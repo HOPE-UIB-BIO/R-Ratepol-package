@@ -2522,8 +2522,9 @@ testthat::test_that(
   }
 )
 
-# The settings trigger every message and warning of estimate_roc() and
-#    extract_data() when silent = FALSE (see the snapshot tests above)
+# With silent = FALSE and verbose = TRUE, the three settings together
+#    give every message and warning of estimate_roc() and extract_data(),
+#    except the Monte Carlo warning, which the next test covers
 testthat::test_that(
   "estimate_roc() with silent = TRUE prints nothing",
   {
@@ -2536,6 +2537,8 @@ testthat::test_that(
     data_age_renamed <-
       purrr::chuck(RRatepol::example_data, "sample_age", 1) %>%
       dplyr::rename(sample.id = "sample_id")
+
+    data_age_renamed[4, "age"] <- NA
 
     testthat::expect_silent(
       estimate_roc(
@@ -2571,6 +2574,22 @@ testthat::test_that(
           purrr::chuck(RRatepol::example_data, "age_uncertainty", 1),
         working_units = "levels",
         rand = NULL,
+        use_parallel = FALSE,
+        verbose = TRUE,
+        silent = TRUE
+      )
+    )
+
+    # Selective binning with the first sample, which needs no randomisation
+    testthat::expect_silent(
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        working_units = "bins",
+        bin_selection = "first",
+        rand = 10,
         use_parallel = FALSE,
         verbose = TRUE,
         silent = TRUE
@@ -2654,6 +2673,7 @@ testthat::test_that(
                   dissimilarity_coefficient = sel_coefficient,
                   rand = 2,
                   use_parallel = FALSE,
+                  seed = 900723,
                   verbose = TRUE
                 )
               )

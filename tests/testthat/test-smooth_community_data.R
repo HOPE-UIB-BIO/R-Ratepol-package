@@ -111,3 +111,26 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "smooth_community_data() with silent = TRUE prints nothing",
+  {
+    data_source_smooth <-
+      make_extracted_data()
+
+    purrr::walk(
+      .x = base::c("m.avg", "grim", "age.w", "shep"),
+      .f = ~ testthat::expect_silent(
+        smooth_community_data(
+          data_source_smooth = data_source_smooth,
+          smooth_method = .x,
+          smooth_n_points = 3,
+          smooth_n_max = 9,
+          smooth_age_range = 500,
+          verbose = TRUE,
+          silent = TRUE
+        )
+      )
+    )
+  }
+)
