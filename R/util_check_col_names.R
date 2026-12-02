@@ -1,13 +1,47 @@
+#' @title Stop with an error unless a table has the required columns
+#' @description
+#' Check that `x` has every column named in `var_list`, and stop with a cli
+#' error that names the argument, the required columns, and the missing
+#' ones otherwise.
+#' @param x
+#' `data.frame` or another object with names. The error names it as
+#' written in the call.
+#' @param var_list
+#' `character`. The names of the required columns.
+#' @param env
+#' `environment` whose function the error names (default = the
+#' environment of the calling function).
+#' @return
+#' `TRUE`, invisibly, when all columns are present.
+#' @seealso [util_check_condition()]
 #' @keywords internal
-#' @noRd
-util_check_col_names <- function(x, var_list) {
-  var_name <- deparse(substitute(x))
-  assertthat::assert_that(
-    all(var_list %in% names(x)),
-    msg = paste0(
-      "'", var_name,
-      "' must contains following columns: ",
-      util_paste_as_vector(var_list)
-    )
+util_check_col_names <- function(
+  x,
+  var_list,
+  env = parent.frame()
+) {
+  force(env)
+
+  var_name <-
+    deparse1(substitute(x))
+
+  vec_missing <-
+    setdiff(var_list, names(x))
+
+  if (
+    length(vec_missing) == 0
+  ) {
+    return(invisible(TRUE))
+  }
+
+  cli::cli_abort(
+    message = c(
+      paste(
+        "{.arg {var_name}} must contain the",
+        "{cli::qty(length(var_list))}column{?s} {.field {var_list}}."
+      ),
+      "x" = "{.field {vec_missing}} {?is/are} missing."
+    ),
+    call = env
   )
 }

@@ -45,7 +45,46 @@ testthat::test_that(
         x = my_value,
         sel_class = base::c("NULL", "numeric")
       ),
-      "'my_value' must be one of the following: 'NULL', 'numeric'"
+      "^`my_value` must be of class <NULL> or <numeric>, not <character>[.]$",
+      class = "rlang_error"
+    )
+  }
+)
+
+testthat::test_that(
+  "util_check_class() shows all classes of the object",
+  {
+    data_example <-
+      tibble::tibble(ROC = 0.1)
+
+    testthat::expect_error(
+      util_check_class(
+        x = data_example,
+        sel_class = "matrix"
+      ),
+      base::paste0(
+        "^`data_example` must be of class <matrix>, ",
+        "not <tbl_df/tbl/data[.]frame>[.]$"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "util_check_class() names the calling function in the error",
+  {
+    check_numeric <- function(value) {
+      util_check_class(value, "numeric")
+    }
+
+    cnd_error <-
+      rlang::catch_cnd(
+        check_numeric("a")
+      )
+
+    testthat::expect_identical(
+      base::deparse(purrr::chuck(cnd_error, "call")),
+      "check_numeric(\"a\")"
     )
   }
 )
