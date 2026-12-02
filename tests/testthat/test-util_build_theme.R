@@ -88,8 +88,14 @@ testthat::test_that(
   {
     p <-
       ggplot2::ggplot(
-        data = base::data.frame(x = 1:3, y = 1:3),
-        mapping = ggplot2::aes(x = x, y = y)
+        data = base::data.frame(
+          x = 1:3,
+          y = 1:3
+        ),
+        mapping = ggplot2::aes(
+          x = x,
+          y = y
+        )
       ) +
       ggplot2::geom_point() +
       util_build_theme()

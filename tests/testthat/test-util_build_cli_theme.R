@@ -61,7 +61,10 @@ testthat::test_that(
       })
 
     text_output <-
-      base::paste(vec_messages, collapse = "")
+      base::paste(
+        vec_messages,
+        collapse = ""
+      )
 
     # With 8 ANSI colours, the palette red is printed as red (31), and
     #    the cyan (36) of the default cli theme is gone
@@ -84,7 +87,10 @@ testthat::test_that(
       })
 
     text_output <-
-      base::paste(vec_messages, collapse = "")
+      base::paste(
+        vec_messages,
+        collapse = ""
+      )
 
     testthat::expect_no_match(text_output, "\033[", fixed = TRUE)
 

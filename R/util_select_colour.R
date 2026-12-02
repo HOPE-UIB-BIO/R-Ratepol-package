@@ -17,6 +17,10 @@
 #' distinct from the red peak points for readers with colour-vision
 #' deficiency. `"grey"` is darkened from the logo grey so that the RoC line
 #' stays readable on white.
+#'
+#' The function stops with an error when `colour_name` is neither
+#' `character` nor `NULL`, is an empty vector, or contains a name that is
+#' not in the palette (including `NA`).
 #' @seealso [util_build_theme()]
 #' @keywords internal
 util_select_colour <- function(
@@ -44,27 +48,36 @@ util_select_colour <- function(
   if (
     is.null(colour_name)
   ) {
-    return(vec_palette)
+    vec_names_selected <-
+      names(vec_palette)
+  } else {
+    util_check_condition(
+      condition = length(colour_name) > 0,
+      msg = "{.arg colour_name} must contain at least one colour name."
+    )
+
+    vec_unknown <-
+      setdiff(
+        x = colour_name,
+        y = names(vec_palette)
+      )
+
+    util_check_condition(
+      condition = length(vec_unknown) == 0,
+      msg = c(
+        paste(
+          "{.arg colour_name} must contain only names of the RRatepol",
+          "palette."
+        ),
+        "x" = "Unknown: {.val {vec_unknown}}."
+      )
+    )
+
+    vec_names_selected <- colour_name
   }
 
-  util_check_condition(
-    condition = length(colour_name) > 0,
-    msg = "{.arg colour_name} must contain at least one colour name."
-  )
-
-  vec_unknown <-
-    setdiff(colour_name, names(vec_palette))
-
-  util_check_condition(
-    condition = length(vec_unknown) == 0,
-    msg = c(
-      "{.arg colour_name} must contain only names of the RRatepol palette.",
-      "x" = "Unknown: {.val {vec_unknown}}."
-    )
-  )
-
   res <-
-    vec_palette[colour_name]
+    vec_palette[vec_names_selected]
 
   return(res)
 }

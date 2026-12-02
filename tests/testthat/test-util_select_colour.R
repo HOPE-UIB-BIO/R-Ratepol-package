@@ -136,37 +136,60 @@ testthat::test_that(
     )
 
     vec_lines <-
-      base::readLines(path_brand, warn = FALSE)
+      base::readLines(
+        con = path_brand,
+        warn = FALSE
+      )
 
     # The palette block runs from "  palette:" to the next key indented
     #    by two spaces
     index_start <-
-      base::grep("^  palette:", vec_lines)
+      base::grep(
+        pattern = "^  palette:",
+        x = vec_lines
+      )
 
     vec_keys_after <-
-      base::grep("^  [a-z]", vec_lines)
+      base::grep(
+        pattern = "^  [a-z]",
+        x = vec_lines
+      )
 
     index_end <-
       base::min(vec_keys_after[vec_keys_after > index_start]) - 1
 
-    vec_palette_lines <-
+    vec_palette_block <-
       vec_lines[(index_start + 1):index_end]
 
     pattern_colour <- "^    ([a-z-]+): \"(#[0-9A-Fa-f]{6})\"$"
 
     vec_palette_lines <-
-      base::grep(pattern_colour, vec_palette_lines, value = TRUE)
+      base::grep(
+        pattern = pattern_colour,
+        x = vec_palette_block,
+        value = TRUE
+      )
+
+    vec_brand_names <-
+      base::gsub(
+        pattern = "-",
+        replacement = "_",
+        x = base::sub(
+          pattern = pattern_colour,
+          replacement = "\\1",
+          x = vec_palette_lines
+        )
+      )
 
     vec_brand <-
       base::toupper(
-        base::sub(pattern_colour, "\\2", vec_palette_lines)
-      ) %>%
-      rlang::set_names(
-        base::gsub(
-          "-", "_",
-          base::sub(pattern_colour, "\\1", vec_palette_lines)
+        base::sub(
+          pattern = pattern_colour,
+          replacement = "\\2",
+          x = vec_palette_lines
         )
-      )
+      ) %>%
+      rlang::set_names(vec_brand_names)
 
     testthat::expect_equal(
       base::sort(base::names(util_select_colour())),
