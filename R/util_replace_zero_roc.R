@@ -75,8 +75,12 @@ util_replace_zero_roc <- function(
       base::length(index_zero)
 
     value_replacement_rounded <-
-      base::signif(value_replacement, digits = 3)
+      base::signif(
+        x = value_replacement,
+        digits = 3
+      )
 
+    # A red cross: the trend is fitted to values that differ from the input
     util_output_warning(
       msg = base::c(
         paste(
@@ -85,10 +89,11 @@ util_replace_zero_roc <- function(
         ),
         "i" = paste(
           "For the trend only, {cli::qty(n_zero)}{?it was/they were}",
-          "replaced by {value_replacement_rounded}, half of the smallest",
-          "value above zero."
+          "replaced by {.val {value_replacement_rounded}}, half of the",
+          "smallest value above zero."
         )
-      )
+      ),
+      type = "danger"
     )
   }
 

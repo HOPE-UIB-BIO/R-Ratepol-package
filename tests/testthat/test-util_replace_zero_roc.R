@@ -153,7 +153,7 @@ testthat::test_that(
       util_replace_zero_roc(
         data_source = data_source
       ),
-      "ROC contains 2 values of zero.*0\\.1"
+      "^x ROC contains 2 values of zero.*0\\.1"
     )
   }
 )
