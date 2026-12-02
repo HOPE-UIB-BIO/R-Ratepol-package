@@ -4,7 +4,7 @@
 
 <!-- badges: start -->
 
-[![CRAN status](https://www.r-pkg.org/badges/version/RRatepol.png)](https://CRAN.R-project.org/package=RRatepol) [![R-CMD-check](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/workflows/R-CMD-check/badge.svg)](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions) [![test-coverage.yaml](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions/workflows/test-coverage.yaml)
+[![CRAN status](https://www.r-pkg.org/badges/version/RRatepol.png)](https://CRAN.R-project.org/package=RRatepol) [![R-CMD-check](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/workflows/R-CMD-check/badge.svg)](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions) [![Codecov-test-coverage](https://codecov.io/gh//HOPE-UIB-BIO/R-Ratepol-package/branch/main/graph/badge.svg)](https://app.codecov.io/gh//HOPE-UIB-BIO/R-Ratepol-package?branch=main)
 
 <!-- badges: end -->
 
@@ -96,16 +96,18 @@ example_data %>%
     )
   ) +
   ggplot2::borders(
-    fill = "gray90",
+    fill = "#D7D6D7",
     colour = NA
   ) +
   ggplot2::geom_point(
     shape = 0,
-    size = 2
+    size = 2,
+    colour = "#030202"
   ) +
   ggplot2::geom_point(
     shape = 20,
-    size = 2
+    size = 2,
+    colour = "#CC203F"
   ) +
   ggplot2::coord_quickmap(
     xlim = c(-10, 25),
@@ -135,31 +137,24 @@ sequence_01 <-
     dissimilarity_coefficient = "chisq",
     working_units = "levels"
   )
-#> #----------------------------------------------------------#
-#> ℹ RRatepol started 2026-03-27 09:15:34.451306
-#> #----------------------------------------------------------#
-#> ℹ RoC will be estimated between individual subsequent levels
-#> ℹ 'time_standardisation' = 500 : RoC values will be reported as disimilarity per 500 years.
-#> #----------------------------------------------------------#
-#> ℹ RRatepol finished 2026-03-27 09:15:35.217412 taking 0.77 secs
-#> #----------------------------------------------------------#
+#> 
+#> ── RRatepol started 2026-12-02 15:18:09 ────────────────────────────────────────
+#> ℹ Working Units: individual levels.
+#> ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.
+#> ✔ RRatepol finished 2026-12-02 15:18:10 [0.66 secs]
 ```
 
 ``` r
 RRatepol::plot_roc(
   data_source = sequence_01
 )
-#> Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.
-#> ℹ Please use `linewidth` instead.
-#> ℹ The deprecated feature was likely used in the RRatepol package.
-#>   Please report the issue to the authors.
 ```
 
 <img src="man/figures/README-plot_1-1.png" alt="Rate of change score through time for the first example sequence using age-weighted smoothing and chi-squared dissimilarity." />
 
 #### Example 2
 
-Now try to standardise pollen data in each sample to a maximum of 150 pollen grains and use age uncertainties from *age-depth model*. Process will be repeated 1000 times on multiple cores using parallel computation. This will produce error *wrapper* showing 95th percent quantile.
+Now try to standardise pollen data in each sample to a maximum of 150 pollen grains and use age uncertainties from *age-depth model*. Process will be repeated 1000 times on multiple cores using parallel computation (see [Parallel computation and HPC](https://hope-uib-bio.github.io/R-Ratepol-package/articles/parallel-computation.html) for when and how to use `use_parallel`). This will produce error *wrapper* showing 95th percent quantile.
 
 ``` r
 sequence_02 <-
@@ -173,18 +168,17 @@ sequence_02 <-
     standardise = TRUE,
     n_individuals = 150,
     rand = 1000,
-    use_parallel = TRUE
+    use_parallel = TRUE,
+    seed = 900723
   )
-#> #----------------------------------------------------------#
-#> ℹ RRatepol started 2026-03-27 09:15:35.435993
-#> #----------------------------------------------------------#
-#> ℹ 'age_uncertainty' will be used for in the RoC estimation
-#> ℹ RoC will be estimated between individual subsequent levels
-#> ℹ 'time_standardisation' = 500 : RoC values will be reported as disimilarity per 500 years.
-#> ℹ Data will be standardise in each Working unit to 150 or the lowest number detected in dataset
-#> #----------------------------------------------------------#
-#> ℹ RRatepol finished 2026-03-27 09:15:46.922053 taking 11.49 secs
-#> #----------------------------------------------------------#
+#> 
+#> ── RRatepol started 2026-12-02 15:18:10 ────────────────────────────────────────
+#> ℹ Age uncertainty: each run uses one age sequence drawn from `age_uncertainty`.
+#> ℹ Working Units: individual levels.
+#> ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.
+#> ℹ Standardisation: each Working Unit is rarefied to 150 individuals, or to the
+#> smallest count in the data if that is lower.
+#> ✔ RRatepol finished 2026-12-02 15:18:19 [8.91 secs]
 ```
 
 ``` r
@@ -213,19 +207,19 @@ sequence_03 <-
     standardise = TRUE,
     n_individuals = 150,
     rand = 1000,
-    use_parallel = TRUE
+    use_parallel = TRUE,
+    seed = 900723
   )
-#> #----------------------------------------------------------#
-#> ℹ RRatepol started 2026-03-27 09:15:47.139987
-#> #----------------------------------------------------------#
-#> ℹ 'age_uncertainty' will be used for in the RoC estimation
-#> ℹ RoC will be estimated using 'binning with the mowing window' of 500 yr time bin over 5 number of window shifts
-#> ℹ Sample will randomly selected for each bin
-#> ℹ 'time_standardisation' = 500 : RoC values will be reported as disimilarity per 500 years.
-#> ℹ Data will be standardise in each Working unit to 150 or the lowest number detected in dataset
-#> #----------------------------------------------------------#
-#> ℹ RRatepol finished 2026-03-27 09:16:06.350808 taking 19.21 secs
-#> #----------------------------------------------------------#
+#> 
+#> ── RRatepol started 2026-12-02 15:18:19 ────────────────────────────────────────
+#> ℹ Age uncertainty: each run uses one age sequence drawn from `age_uncertainty`.
+#> ℹ Working Units: moving-window binning with 500-year bins and 5 shifts of the
+#> window.
+#> ℹ Bin selection: one sample at random in each bin.
+#> ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.
+#> ℹ Standardisation: each Working Unit is rarefied to 150 individuals, or to the
+#> smallest count in the data if that is lower.
+#> ✔ RRatepol finished 2026-12-02 15:18:40 [20.54 secs]
 ```
 
 ``` r

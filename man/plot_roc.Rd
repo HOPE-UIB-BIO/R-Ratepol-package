@@ -10,7 +10,8 @@ plot_roc(
   roc_threshold = NULL,
   peaks = FALSE,
   trend = NULL,
-  silent = FALSE
+  silent = FALSE,
+  theme_default = FALSE
 )
 }
 \arguments{
@@ -30,6 +31,12 @@ trend curve used during peak detection. One of \code{"threshold"},
 trend line.}
 
 \item{silent}{\code{logical}. If \code{TRUE}, suppress all console output (default = \code{FALSE}).}
+
+\item{theme_default}{\code{logical}. If \code{FALSE} (default), the figure uses the RRatepol theme and
+the colours of the RRatepol logo. If \code{TRUE}, the figure has no package
+styling: it uses the ggplot2 theme of the session (the ggplot2 default,
+or the theme set with \code{\link[ggplot2:theme_set]{ggplot2::theme_set()}}), the default colours of
+the ggplot2 layers, and no age grid lines.}
 }
 \value{
 A \code{ggplot2} object.
@@ -47,6 +54,14 @@ lines of \code{"trend_linear"} and \code{"trend_non_linear"} are fitted to all
 rows, also those older than \code{age_threshold}. If \code{NA} occurs only in
 those older rows, the function warns about them when it draws such a
 trend line, unless \code{silent = TRUE}.
+
+By default, the colours come from the RRatepol logo: the RoC line is
+grey on a light-grey uncertainty envelope, peak points are red with a
+white outline, and the trend or threshold line is blue, which stays
+distinct from the red points for readers with colour-vision deficiency.
+With \code{theme_default = TRUE}, all layers take the default colours of
+ggplot2, so peak points and trend lines are no longer told apart by
+colour.
 }
 \examples{
 \dontrun{
