@@ -27,6 +27,10 @@ of the package take their colours from here.
 distinct from the red peak points for readers with colour-vision
 deficiency. \code{"grey"} is darkened from the logo grey so that the RoC line
 stays readable on white.
+
+The function stops with an error when \code{colour_name} is neither
+\code{character} nor \code{NULL}, is an empty vector, or contains a name that is
+not in the palette (including \code{NA}).
 }
 \seealso{
 \code{\link[=util_build_theme]{util_build_theme()}}

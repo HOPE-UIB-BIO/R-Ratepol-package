@@ -36,7 +36,8 @@ trend line.}
 the colours of the RRatepol logo. If \code{TRUE}, the figure has no package
 styling: it uses the ggplot2 theme of the session (the ggplot2 default,
 or the theme set with \code{\link[ggplot2:theme_set]{ggplot2::theme_set()}}), the default colours of
-the ggplot2 layers, and no age grid lines.}
+the ggplot2 layers with a see-through uncertainty envelope
+(\code{alpha = 0.3}), and no age grid lines.}
 }
 \value{
 A \code{ggplot2} object.
