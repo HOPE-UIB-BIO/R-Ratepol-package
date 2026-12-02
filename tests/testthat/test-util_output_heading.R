@@ -9,7 +9,7 @@ testthat::test_that(
       .x = base::list(NULL, 1, base::c("a", "b")),
       .f = ~ testthat::expect_error(
         util_output_heading(msg = .x),
-        "'msg' must be a single character value"
+        "^`msg` must be a single character value[.]$"
       )
     )
   }
@@ -36,7 +36,7 @@ testthat::test_that(
         msg = "Text",
         env = "global"
       ),
-      "'env' must be an environment"
+      "^`env` must be an environment[.]$"
     )
   }
 )

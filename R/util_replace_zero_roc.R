@@ -30,10 +30,7 @@ util_replace_zero_roc <- function(
 
   util_check_col_names(data_source, "ROC")
 
-  assertthat::assert_that(
-    isTRUE(silent) || isFALSE(silent),
-    msg = "'silent' must be a single TRUE or FALSE"
-  )
+  util_check_flag(silent)
 
   vec_roc <-
     dplyr::pull(data_source, "ROC")
@@ -41,9 +38,15 @@ util_replace_zero_roc <- function(
   index_positive <-
     base::which(vec_roc > 0)
 
-  assertthat::assert_that(
-    base::length(index_positive) > 0,
-    msg = "'ROC' must contain at least one value above zero to fit a trend"
+  util_check_condition(
+    condition = base::length(index_positive) > 0,
+    msg = c(
+      paste(
+        "{.arg data_source} must contain at least one value of {.field ROC}",
+        "above zero."
+      ),
+      "i" = "Without such a value, a trend cannot be fitted."
+    )
   )
 
   index_zero <-

@@ -18,16 +18,18 @@ prepare_data <- function(
 ) {
   util_check_class(data_source_prep, "list")
 
-  assertthat::assert_that(
-    !base::is.null(data_source_prep$community) &&
-      base::nrow(data_source_prep$community) > 0,
-    msg = "'data_source_prep$community' must not be empty"
+  util_check_condition(
+    condition =
+      !base::is.null(data_source_prep$community) &&
+        base::nrow(data_source_prep$community) > 0,
+    msg = "{.code data_source_prep$community} must have at least one row."
   )
 
-  assertthat::assert_that(
-    !base::is.null(data_source_prep$age) &&
-      base::nrow(data_source_prep$age) > 0,
-    msg = "'data_source_prep$age' must not be empty"
+  util_check_condition(
+    condition =
+      !base::is.null(data_source_prep$age) &&
+        base::nrow(data_source_prep$age) > 0,
+    msg = "{.code data_source_prep$age} must have at least one row."
   )
 
   util_check_class(working_units, "character")

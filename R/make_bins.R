@@ -24,9 +24,12 @@ make_bins <- function(
     c("levels", "bins", "MW")
   )
 
-  assertthat::assert_that(
-    base::length(working_units) == 1,
-    msg = "'working_units' must be a single value"
+  util_check_condition(
+    condition = base::length(working_units) == 1,
+    msg = c(
+      "{.arg working_units} must be a single value.",
+      "x" = "It has length {.val {length(working_units)}}."
+    )
   )
 
   working_units <- match.arg(working_units)

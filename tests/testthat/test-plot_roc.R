@@ -32,7 +32,7 @@ testthat::test_that(
             peaks = FALSE,
             trend = NULL
           ),
-          "'data_source' must be one of the following: 'data.frame'"
+          "^`data_source` must be of class <data.frame>, not <.+>[.]$"
         )
       }
     )
@@ -50,9 +50,10 @@ testthat::test_that(
         peaks = FALSE,
         trend = NULL
       ),
-      paste0(
-        "'data_source' must contains following columns:",
-        " 'Age', 'ROC', 'ROC_up', 'ROC_dw'"
+      base::paste0(
+        "^`data_source` must contain the columns Age, ROC, ROC_up, and ",
+        "ROC_dw[.]\n",
+        "x Age, ROC, ROC_up, and ROC_dw are missing[.]$"
       )
     )
   }
@@ -78,6 +79,43 @@ testthat::test_that(
       ),
       # with age_threshold == NULL it uses max(Age) -> NULL
       "'to' must be a finite number"
+    )
+  }
+)
+
+testthat::test_that(
+  "plot_roc() errors on invalid silent",
+  {
+    data_source <-
+      make_plot_roc_data()
+
+    purrr::walk(
+      .x = base::list(NA, "no", 1, base::c(TRUE, FALSE), NULL),
+      .f = function(bad_input) {
+        testthat::expect_error(
+          plot_roc(
+            data_source = data_source,
+            silent = bad_input
+          ),
+          "^`silent` must be (a single )?`TRUE` or `FALSE`(, not .+)?[.]$"
+        )
+      }
+    )
+
+    testthat::expect_error(
+      plot_roc(
+        data_source = data_source,
+        silent = NA
+      ),
+      "^`silent` must be `TRUE` or `FALSE`, not NA[.]$"
+    )
+
+    testthat::expect_error(
+      plot_roc(
+        data_source = data_source,
+        silent = "no"
+      ),
+      "^`silent` must be `TRUE` or `FALSE`, not \"no\"[.]$"
     )
   }
 )
@@ -121,7 +159,7 @@ testthat::test_that(
             peaks = FALSE,
             trend = NULL
           ),
-          "'age_threshold' must be one of the following: 'NULL', 'numeric'"
+          "^`age_threshold` must be of class <NULL> or <numeric>, not <.+>[.]$"
         )
       }
     )
@@ -205,7 +243,7 @@ testthat::test_that(
             peaks = FALSE,
             trend = NULL
           ),
-          "'roc_threshold' must be one of the following: 'NULL', 'numeric'"
+          "^`roc_threshold` must be of class <NULL> or <numeric>, not <.+>[.]$"
         )
       }
     )
@@ -270,7 +308,7 @@ testthat::test_that(
             peaks = bad_val,
             trend = NULL
           ),
-          "'peaks' must be one of the following: 'logical'"
+          "^`peaks` must be (a single )?`TRUE` or `FALSE`(, not .+)?[.]$"
         )
       }
     )
@@ -316,7 +354,7 @@ testthat::test_that(
             peaks = FALSE,
             trend = bad_val
           ),
-          "'trend' must be one of the following: 'NULL', 'character'"
+          "^`trend` must be of class <NULL> or <character>, not <.+>[.]$"
         )
       }
     )
@@ -337,9 +375,9 @@ testthat::test_that(
         peaks = FALSE,
         trend = "my_trend"
       ),
-      paste0(
-        "'trend' must contains one of the following values:",
-        " 'threshold', 'trend_linear', 'trend_non_linear'"
+      base::paste0(
+        "^`trend` must be one of \"threshold\", \"trend_linear\", or ",
+        "\"trend_non_linear\", not \"my_trend\"[.]$"
       )
     )
   }
@@ -567,7 +605,7 @@ testthat::test_that(
         peaks = c(TRUE, FALSE),
         trend = NULL
       ),
-      "'peaks' must be a single value"
+      "^`peaks` must be a single `TRUE` or `FALSE`[.]$"
     )
   }
 )
@@ -586,7 +624,7 @@ testthat::test_that(
         peaks = NA,
         trend = NULL
       ),
-      "'peaks' must not be NA"
+      "^`peaks` must be `TRUE` or `FALSE`, not NA[.]$"
     )
   }
 )

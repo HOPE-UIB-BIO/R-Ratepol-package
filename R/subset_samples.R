@@ -15,11 +15,9 @@ subset_samples <-
            data_source_bins,
            bin_selection = "first") {
     if (!base::is.null(bin_selection) && base::length(bin_selection) == 1) {
-      assertthat::assert_that(
-        bin_selection %in% c("first", "random"),
-        msg = paste(
-          "'bin_selection' must be 'first', 'random', or NULL"
-        )
+      util_check_vector_values(
+        x = bin_selection,
+        var_list = c("first", "random")
       )
     }
 

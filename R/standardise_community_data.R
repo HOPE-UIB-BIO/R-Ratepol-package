@@ -16,9 +16,12 @@ standardise_community_data <-
 
     util_check_class(n_individuals, "numeric")
 
-    assertthat::assert_that(
-      !base::is.na(n_individuals) && n_individuals > 0,
-      msg = "'n_individuals' must be a positive number"
+    util_check_condition(
+      condition = !base::is.na(n_individuals) && n_individuals > 0,
+      msg = paste(
+        "{.arg n_individuals} must be a positive number, not",
+        "{.val {n_individuals}}."
+      )
     )
 
     data_community <-

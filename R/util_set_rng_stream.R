@@ -17,16 +17,28 @@
 util_set_rng_stream <- function(rng_stream) {
   util_check_class(rng_stream, "integer")
 
-  assertthat::assert_that(
-    base::length(rng_stream) == 7,
-    msg = "'rng_stream' must be an integer vector of length 7"
+  util_check_condition(
+    condition = base::length(rng_stream) == 7,
+    msg = paste(
+      "{.arg rng_stream} must have length 7,",
+      "not {.val {length(rng_stream)}}."
+    )
   )
+
+  kind_required <-
+    "L'Ecuyer-CMRG"
 
   # The last two digits of the first element code the generator kind;
   #    7 is "L'Ecuyer-CMRG"
-  assertthat::assert_that(
-    isTRUE(rng_stream[1] %% 100L == 7L),
-    msg = "'rng_stream' must be a state of the \"L'Ecuyer-CMRG\" generator"
+  util_check_condition(
+    condition = isTRUE(rng_stream[1] %% 100L == 7L),
+    msg = c(
+      paste(
+        "{.arg rng_stream} must be a state of the {.val {kind_required}}",
+        "generator."
+      ),
+      "i" = "A valid stream comes from {.fn util_make_rng_streams}."
+    )
   )
 
   base::assign(

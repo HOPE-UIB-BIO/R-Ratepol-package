@@ -24,8 +24,7 @@ testthat::test_that(
   {
     testthat::expect_error(
       check_rand(data_source = "a"),
-      "'data_source' must be one of the following: 'data.frame'",
-      fixed = TRUE
+      "^`data_source` must be of class <data.frame>, not <character>[.]$"
     )
 
     # Output of estimate_roc() before the Monte Carlo error columns
@@ -40,8 +39,10 @@ testthat::test_that(
           "ROC_dw"
         )
       ),
-      "'data_source' must contains following columns",
-      fixed = TRUE
+      base::paste0(
+        "^`data_source` must contain the columns .*ROC_dw_mc_error[.]",
+        "\nx .*ROC_mc_error.* are[[:space:]]+missing[.]$"
+      )
     )
   }
 )
@@ -49,37 +50,52 @@ testthat::test_that(
 testthat::test_that(
   "check_rand() errors on invalid tolerance and silent",
   {
-    purrr::walk(
-      .x = list(0, -0.1, NA_real_, c(0.1, 0.2)),
+    purrr::walk2(
+      .x = base::list(0, -0.1, NA_real_),
+      .y = base::c("0", "-0.1", "NA"),
       .f = ~ testthat::expect_error(
         check_rand(
           data_source = data_mc_error_test,
           tolerance = .x
         ),
-        "'tolerance' must be a single number above 0",
-        fixed = TRUE
+        base::paste0("^`tolerance` must be above 0, not ", .y, "[.]$")
       )
     )
 
     testthat::expect_error(
       check_rand(
         data_source = data_mc_error_test,
-        silent = "yes"
+        tolerance = base::c(0.1, 0.2)
       ),
-      "'silent' must be one of the following: 'logical'",
-      fixed = TRUE
+      "^`tolerance` must be a single number[.]\nx It has length 2[.]$"
     )
 
-    purrr::walk(
-      .x = list(c(TRUE, FALSE), NA),
+    testthat::expect_error(
+      check_rand(
+        data_source = data_mc_error_test,
+        tolerance = "a"
+      ),
+      "^`tolerance` must be of class <numeric> or <integer>, not <character>"
+    )
+
+    purrr::walk2(
+      .x = base::list("yes", NA, 1),
+      .y = base::c("\"yes\"", "NA", "1"),
       .f = ~ testthat::expect_error(
         check_rand(
           data_source = data_mc_error_test,
           silent = .x
         ),
-        "'silent' must be a single TRUE or FALSE",
-        fixed = TRUE
+        base::paste0("^`silent` must be `TRUE` or `FALSE`, not ", .y, "[.]$")
       )
+    )
+
+    testthat::expect_error(
+      check_rand(
+        data_source = data_mc_error_test,
+        silent = base::c(TRUE, FALSE)
+      ),
+      "^`silent` must be a single `TRUE` or `FALSE`[.]$"
     )
   }
 )

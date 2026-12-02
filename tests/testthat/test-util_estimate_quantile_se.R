@@ -5,15 +5,18 @@
 testthat::test_that(
   "util_estimate_quantile_se() errors on invalid vec_values",
   {
-    purrr::walk(
+    purrr::walk2(
       .x = list(NULL, "a", base::list(1, 2)),
+      .y = base::c("NULL", "character", "list"),
       .f = ~ testthat::expect_error(
         util_estimate_quantile_se(
           vec_values = .x,
           prob = 0.5
         ),
-        "'vec_values' must be one of the following: 'numeric', 'integer'",
-        fixed = TRUE
+        base::paste0(
+          "^`vec_values` must be of class <numeric> or <integer>, ",
+          "not <", .y, ">[.]$"
+        )
       )
     )
   }
@@ -27,20 +30,29 @@ testthat::test_that(
         vec_values = 1:10,
         prob = "a"
       ),
-      "'prob' must be one of the following: 'numeric'",
-      fixed = TRUE
+      "^`prob` must be of class <numeric>, not <character>[.]$"
     )
 
-    purrr::walk(
-      .x = list(0, 1, -0.5, 1.5, NA_real_, c(0.2, 0.5)),
+    purrr::walk2(
+      .x = base::list(0, 1, -0.5, 1.5, NA_real_),
+      .y = base::c("0", "1", "-0.5", "1.5", "NA"),
       .f = ~ testthat::expect_error(
         util_estimate_quantile_se(
           vec_values = 1:10,
           prob = .x
         ),
-        "'prob' must be a single number between 0 and 1",
-        fixed = TRUE
+        base::paste0(
+          "^`prob` must be above 0 and below 1, not ", .y, "[.]$"
+        )
       )
+    )
+
+    testthat::expect_error(
+      util_estimate_quantile_se(
+        vec_values = 1:10,
+        prob = base::c(0.2, 0.5)
+      ),
+      "^`prob` must be a single number[.]\nx It has length 2[.]$"
     )
   }
 )

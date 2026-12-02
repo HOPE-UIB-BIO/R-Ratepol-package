@@ -6,10 +6,11 @@
 #' @keywords internal
 #' @noRd
 util_flatten_list_by_one <- function(data_source) {
-  assertthat::assert_that(
-    is.list(data_source),
-    msg = "'data_source' must be a list"
+  util_check_condition(
+    condition = is.list(data_source),
+    msg = "{.arg data_source} must be a list, not {.cls {class(data_source)}}."
   )
+
   names_high <- names(data_source)
   res <- vector("list", 0)
   for (i in seq_along(data_source)) {

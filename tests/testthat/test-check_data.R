@@ -27,8 +27,7 @@ testthat::test_that(
         data_source_check = data_source_not_list,
         silent = TRUE
       ),
-      "'data_source_check' must be one of the following: 'list'",
-      fixed = TRUE
+      "^`data_source_check` must be of class <list>, not <data[.]frame>[.]$"
     )
   }
 )
@@ -66,8 +65,59 @@ testthat::test_that(
         data_source_check = data_source_empty,
         silent = TRUE
       ),
-      "was supplied with empty elements: 'community' and 'age'",
-      fixed = TRUE
+      base::paste0(
+        "^`data_source_check` must have a community element with at least ",
+        "one row and one column[.]\nx community has 0 rows and 0 columns[.]$"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "check_data() errors when the age element is empty or has several columns",
+  {
+    data_source_check <-
+      extract_data(
+        data_community_extract =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_age_extract =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        age_uncertainty = NULL,
+        silent = TRUE
+      )
+
+    data_age_no_rows <-
+      data_source_check
+
+    data_age_no_rows[["age"]] <-
+      purrr::chuck(data_source_check, "age")[0, , drop = FALSE]
+
+    testthat::expect_error(
+      check_data(
+        data_source_check = data_age_no_rows,
+        silent = TRUE
+      ),
+      base::paste0(
+        "^`data_source_check` must have an age element with at least one ",
+        "row and exactly one column[.]\nx age has 0 rows and 1 column[.]$"
+      )
+    )
+
+    data_age_two_cols <-
+      data_source_check
+
+    data_age_two_cols[["age"]][["extra"]] <-
+      purrr::chuck(data_age_two_cols, "age", "age")
+
+    testthat::expect_error(
+      check_data(
+        data_source_check = data_age_two_cols,
+        silent = TRUE
+      ),
+      base::paste0(
+        "^`data_source_check` must have an age element with at least one ",
+        "row and exactly one column[.]\nx age has 63 rows and 2 columns[.]$"
+      )
     )
   }
 )

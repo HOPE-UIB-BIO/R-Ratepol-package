@@ -27,6 +27,15 @@
 - `detect_peak_points()` now returns all columns of its input with `Peak` added as the last column, as its documentation already stated. Previously it kept only `Working_Unit`, `Age`, `ROC`, `ROC_up`, `ROC_dw`, and `Peak`, so its output lost the new Monte Carlo error columns and could not be passed to `check_rand()`.
 - The documentation of the output of `estimate_roc()` is corrected: `ROC_up` and `ROC_dw` are the 97.5 % and 2.5 % quantiles across runs (not the 95th quantile), `Age` is the median age, and the columns `Working_Unit` and `ROC_dw` are now described.
 
+## Messages, warnings, and errors
+
+- Progress messages, warnings, and errors now use the {cli} package (#134). Their texts are rewritten in one style, with argument, function, and column names marked up, numbers highlighted, and long texts wrapped at the console width; spelling and grammar errors of the old texts are corrected. `cli` is a new dependency; it was already installed with RRatepol, because packages that RRatepol imports depend on it. `assertthat` is no longer a dependency.
+- Warnings start with a symbol: a red cross when a function changed or ignored part of the input (missing values replaced by 0, samples with missing ages removed, `age_uncertainty` not used with `rand = NULL`, the conversion to proportions switched off for a single taxon, RoC values of zero replaced for fitting a trend), and a yellow `!` for advice, such as raising `rand`. They are still R warnings, so `suppressWarnings()` works as before.
+- Errors say what an argument must be and, for a single value, which value was given, for example "`smooth_n_points` must be odd, not 4.", and name the function in which the check failed. They are now `rlang_error` conditions from `cli::cli_abort()` instead of `assertError` conditions from `assertthat`; code that catches RRatepol errors by class or matches their text needs adapting.
+- `estimate_roc(verbose = TRUE)` names the conversion to proportions and the dissimilarity coefficient once, before the progress bar; before, every run printed them, mixed with the progress bar. Time stamps are printed to the second, and the run time follows the final message in brackets. The data summary says "Age uncertainty: not provided." when no age uncertainty is given.
+- `plot_roc(silent = TRUE)` no longer warns about `NA` in `ROC`, as its documentation already stated for all console output. `estimate_roc()` and `plot_roc()` now give an error when `silent` (or `verbose` of `estimate_roc()`) is not a single `TRUE` or `FALSE`; before, `estimate_roc()` accepted `NA`, and an invalid `silent` in `plot_roc()` hid its warning without an error.
+- `estimate_roc()` now gives an error when `standardise` or `tranform_to_proportions` is `NA`; before, `NA` was accepted and acted as `FALSE`.
+
 # RRatepol 1.3.0
 
 ## Complete unit test suite

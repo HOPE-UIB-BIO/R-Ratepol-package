@@ -24,20 +24,15 @@ util_make_rng_streams <- function(
 ) {
   util_check_class(n_streams, c("numeric", "integer"))
 
-  assertthat::assert_that(
-    base::length(n_streams) == 1 && !base::is.na(n_streams) &&
-      n_streams >= 1,
-    msg = "'n_streams' must be a single number of at least 1"
-  )
-
+  # A whole number is a single value that is not missing
   util_check_if_integer(n_streams)
 
-  util_check_class(seed, c("numeric", "integer"))
-
-  assertthat::assert_that(
-    base::length(seed) == 1 && !base::is.na(seed),
-    msg = "'seed' must be a single number"
+  util_check_condition(
+    condition = n_streams >= 1,
+    msg = "{.arg n_streams} must be at least 1, not {.val {n_streams}}."
   )
+
+  util_check_class(seed, c("numeric", "integer"))
 
   util_check_if_integer(seed)
 

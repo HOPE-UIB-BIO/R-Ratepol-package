@@ -28,20 +28,23 @@ util_output_warning <- function(
   env = parent.frame()
 ) {
   # Evaluate the default now: parent.frame() reads the call stack when
-  #    it is evaluated, and inside assert_that() that is a different frame
+  #    it is evaluated, which is a different frame inside the checks
   force(env)
 
-  assertthat::assert_that(
-    is.character(msg) && length(msg) > 0,
-    msg = "'msg' must be a character vector with at least one value"
+  util_check_condition(
+    condition = is.character(msg) && length(msg) > 0,
+    msg = paste(
+      "{.arg msg} must be a character vector with at least one",
+      "value."
+    )
   )
 
   sel_type <-
     match.arg(arg = type)
 
-  assertthat::assert_that(
-    is.environment(env),
-    msg = "'env' must be an environment"
+  util_check_condition(
+    condition = is.environment(env),
+    msg = "{.arg env} must be an environment."
   )
 
   # Elements without a name get "", which cli prints without a bullet

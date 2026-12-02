@@ -22,20 +22,20 @@ util_output_heading <- function(
   env = parent.frame()
 ) {
   # Evaluate the default now: parent.frame() reads the call stack when
-  #    it is evaluated, and inside assert_that() that is a different frame
+  #    it is evaluated, which is a different frame inside the checks
   force(env)
 
-  assertthat::assert_that(
-    is.character(msg) && length(msg) == 1,
-    msg = "'msg' must be a single character value"
+  util_check_condition(
+    condition = is.character(msg) && length(msg) == 1,
+    msg = "{.arg msg} must be a single character value."
   )
 
   sel_size <-
     match.arg(arg = size)
 
-  assertthat::assert_that(
-    is.environment(env),
-    msg = "'env' must be an environment"
+  util_check_condition(
+    condition = is.environment(env),
+    msg = "{.arg env} must be an environment."
   )
 
   switch(

@@ -12,7 +12,7 @@ testthat::test_that(
           make_trend(
             data_source = bad_input
           ),
-          "'data_source' must be one of the following: 'data.frame'"
+          "^`data_source` must be of class <data.frame>, not <.+>[.]$"
         )
       }
     )
@@ -34,7 +34,7 @@ testthat::test_that(
             sel_method = "linear",
             silent = bad_input
           ),
-          "'silent' must be a single TRUE or FALSE"
+          "^`silent` must be (a single )?`TRUE` or `FALSE`(, not .+)?[.]$"
         )
       }
     )
@@ -58,7 +58,11 @@ testthat::test_that(
             sel_method = sel_method,
             silent = TRUE
           ),
-          "'ROC' must not contain NA"
+          base::paste0(
+            "^`data_source` must not contain `NA` in ROC[.]\n",
+            "x ROC has 1 value of `NA`[.]\n",
+            "i Remove those rows first[.]$"
+          )
         )
       }
     )
@@ -105,7 +109,10 @@ testthat::test_that(
         data_source = data_source,
         sel_method = c("linear", "non_linear")
       ),
-      "'sel_method' must be a single value"
+      base::paste0(
+        "^`sel_method` must be a single value[.]\n",
+        "x It has length 2[.]$"
+      )
     )
   }
 )

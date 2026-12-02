@@ -22,13 +22,23 @@
 util_restore_rng_state <- function(rng_state) {
   util_check_class(rng_state, "list")
 
-  assertthat::assert_that(
-    base::all(
-      c("seed_exists", "random_seed", "kind") %in% base::names(rng_state)
-    ),
-    msg = paste(
-      "'rng_state' must be a list with elements",
-      "'seed_exists', 'random_seed', and 'kind'"
+  vec_required <-
+    c("seed_exists", "random_seed", "kind")
+
+  vec_missing <-
+    base::setdiff(
+      x = vec_required,
+      y = base::names(rng_state)
+    )
+
+  util_check_condition(
+    condition = base::length(vec_missing) == 0,
+    msg = c(
+      paste(
+        "{.arg rng_state} must be a list with the elements",
+        "{.field {vec_required}}."
+      ),
+      "x" = "{.field {vec_missing}} {?is/are} missing."
     )
   )
 

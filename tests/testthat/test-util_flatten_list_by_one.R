@@ -9,7 +9,7 @@ testthat::test_that(
       util_flatten_list_by_one(
         data_source = base::c(a = 1, b = 2)
       ),
-      "'data_source' must be a list"
+      "^`data_source` must be a list, not <numeric>[.]$"
     )
   }
 )

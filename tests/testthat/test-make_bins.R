@@ -13,7 +13,10 @@ testthat::test_that(
             data_source_bins = bad_input,
             working_units = "levels"
           ),
-          "'data_source_bins' must be one of the following: 'list'"
+          base::paste0(
+            "^`data_source_bins` must be of class <list>, not ",
+            "<[A-Za-z.]+>[.]$"
+          )
         )
       }
     )
@@ -59,7 +62,10 @@ testthat::test_that(
         data_source_bins = data_input,
         working_units = c("levels", "bins")
       ),
-      "'working_units' must be a single value"
+      base::paste0(
+        "^`working_units` must be a single value[.]\n",
+        "x It has length 2[.]$"
+      )
     )
   }
 )

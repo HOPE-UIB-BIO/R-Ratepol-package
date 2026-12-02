@@ -173,7 +173,11 @@ testthat::test_that(
         CharData = char_data,
         BandWidth = 500
       ),
-      "ROC values in 'CharData' column 2 must not contain NAs"
+      base::paste0(
+        "^`CharData` must not contain `NA` in its second column[.]\n",
+        "x Column 2 has 1 value of `NA`[.]\n",
+        "i The second column holds the RoC values[.]$"
+      )
     )
   }
 )
@@ -204,7 +208,11 @@ testthat::test_that(
         CharData = char_data,
         BandWidth = 500
       ),
-      "Prediction values in 'CharData' column 3 must not contain NAs"
+      base::paste0(
+        "^`CharData` must not contain `NA` in its third column[.]\n",
+        "x Column 3 has 1 value of `NA`[.]\n",
+        "i The third column holds the predicted values[.]$"
+      )
     )
   }
 )

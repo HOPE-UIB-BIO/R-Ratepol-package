@@ -26,19 +26,19 @@ util_skip_na_roc <- function(
 
   util_check_col_names(data_source, "ROC")
 
-  assertthat::assert_that(
-    isTRUE(silent) || isFALSE(silent),
-    msg = "'silent' must be a single TRUE or FALSE"
-  )
+  util_check_flag(silent)
 
   vec_is_roc_na <-
     base::is.na(
       dplyr::pull(data_source, "ROC")
     )
 
-  assertthat::assert_that(
-    base::any(!vec_is_roc_na),
-    msg = "'ROC' must contain at least one value that is not NA"
+  util_check_condition(
+    condition = base::any(!vec_is_roc_na),
+    msg = paste(
+      "{.arg data_source} must contain at least one value of {.field ROC}",
+      "that is not {.code NA}."
+    )
   )
 
   if (
