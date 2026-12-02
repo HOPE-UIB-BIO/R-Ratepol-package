@@ -102,16 +102,18 @@ example_data %>%
     )
   ) +
   ggplot2::borders(
-    fill = "gray90",
+    fill = "#D7D6D7",
     colour = NA
   ) +
   ggplot2::geom_point(
     shape = 0,
-    size = 2
+    size = 2,
+    colour = "#030202"
   ) +
   ggplot2::geom_point(
     shape = 20,
-    size = 2
+    size = 2,
+    colour = "#CC203F"
   ) +
   ggplot2::coord_quickmap(
     xlim = c(-10, 25),

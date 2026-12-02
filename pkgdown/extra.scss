@@ -1,0 +1,14 @@
+// Navbar submenus in the logo pink, with the logo red on hover. The colours
+// are those of `pink`, `ink`, `red`, and `red-dark` in _brand.yml.
+.navbar .dropdown-menu {
+  --bs-dropdown-bg: #DF8F8C;
+  --bs-dropdown-border-color: #DF8F8C;
+  --bs-dropdown-color: #030202;
+  --bs-dropdown-link-color: #030202;
+  --bs-dropdown-header-color: #030202;
+  --bs-dropdown-link-hover-color: #FFFFFF;
+  --bs-dropdown-link-hover-bg: #CC203F;
+  --bs-dropdown-link-active-color: #FFFFFF;
+  --bs-dropdown-link-active-bg: #890E24;
+  --bs-dropdown-divider-bg: rgba(3, 2, 2, 0.25);
+}

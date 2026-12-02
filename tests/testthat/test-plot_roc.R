@@ -461,7 +461,96 @@ testthat::test_that(
     )
 
     testthat::expect_true(
-      base::all(point_data$colour == "green")
+      base::all(
+        dplyr::pull(point_data, "fill") ==
+          util_select_colour(colour_name = "red")
+      )
+    )
+
+    testthat::expect_true(
+      base::all(
+        dplyr::pull(point_data, "colour") ==
+          util_select_colour(colour_name = "paper")
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "plot_roc() draws the layers in the colours of the palette",
+  {
+    data_source <-
+      make_plot_roc_data()
+
+    p <-
+      plot_roc(
+        data_source = data_source,
+        age_threshold = 8000,
+        roc_threshold = NULL,
+        peaks = TRUE,
+        trend = "threshold",
+        silent = TRUE
+      )
+
+    vec_geoms <-
+      purrr::map_chr(
+        .x = purrr::pluck(p, "layers"),
+        .f = ~ base::class(purrr::pluck(.x, "geom"))[1]
+      )
+
+    list_layer_data <-
+      purrr::map(
+        .x = base::seq_along(vec_geoms),
+        .f = ~ ggplot2::layer_data(
+          plot = p,
+          i = .x
+        )
+      ) %>%
+      rlang::set_names(vec_geoms)
+
+    # Layer type, colour column, and expected palette colours; the
+    #    horizontal lines are the zero line and the threshold
+    list_expected <-
+      base::list(
+        base::list("GeomVline", "colour", "grey_lighter"),
+        base::list("GeomRibbon", "fill", "grey_light"),
+        base::list("GeomLine", "colour", "grey"),
+        base::list("GeomHline", "colour", base::c("grey_dark", "blue"))
+      )
+
+    purrr::walk(
+      .x = list_expected,
+      .f = ~ {
+        sel_expected <- .x
+
+        sel_column <-
+          purrr::chuck(sel_expected, 2)
+
+        vec_colours_drawn <-
+          list_layer_data[
+            base::names(list_layer_data) == purrr::chuck(sel_expected, 1)
+          ] %>%
+          purrr::map(
+            .f = ~ base::unique(dplyr::pull(.x, sel_column))
+          ) %>%
+          base::unlist()
+
+        testthat::expect_setequal(
+          base::unname(vec_colours_drawn),
+          base::unname(
+            util_select_colour(
+              colour_name = purrr::chuck(sel_expected, 3)
+            )
+          )
+        )
+      }
+    )
+
+    testthat::expect_equal(
+      purrr::chuck(p, "theme", "text", "colour"),
+      base::unname(
+        util_select_colour(colour_name = "ink")
+      )
     )
   }
 )
@@ -715,9 +804,9 @@ testthat::test_that(
 # 8. RoC values of NA                                              #
 # ================================================================ #
 
-# The trend and the threshold are drawn in blue; the layer data are
-#    built with ggplot2, which warns about the gap that NA leaves in the
-#    RoC line
+# The trend and the threshold are drawn in the palette blue; the layer data
+#    are built with ggplot2, which warns about the gap that NA leaves in
+#    the RoC line
 testthat::test_that(
   "plot_roc() draws trend lines from the rows without NA",
   {
@@ -767,7 +856,10 @@ testthat::test_that(
           purrr::keep(
             .x = list_layer_data,
             .p = ~ base::nrow(.x) > 0 &&
-              base::all(dplyr::pull(.x, "colour") %in% "blue")
+              base::all(
+                dplyr::pull(.x, "colour") %in%
+                  util_select_colour(colour_name = "blue")
+              )
           )
 
         testthat::expect_length(list_trend_data, 1)
@@ -820,7 +912,10 @@ testthat::test_that(
       purrr::keep(
         .x = list_layer_data,
         .p = ~ base::nrow(.x) > 0 &&
-          base::all(dplyr::pull(.x, "colour") %in% "blue")
+          base::all(
+            dplyr::pull(.x, "colour") %in%
+              util_select_colour(colour_name = "blue")
+          )
       )
 
     testthat::expect_length(list_threshold_data, 1)
@@ -1039,6 +1134,187 @@ testthat::test_that(
         data_source = data_source,
         silent = TRUE
       )
+    )
+  }
+)
+
+# ================================================================ #
+# 9. theme_default                                                 #
+# ================================================================ #
+
+testthat::test_that(
+  "plot_roc() errors when theme_default is not a single flag",
+  {
+    data_source <-
+      make_plot_roc_data()
+
+    purrr::walk(
+      .x = base::list(NA, "yes", 1, base::c(TRUE, FALSE), NULL),
+      .f = ~ testthat::expect_error(
+        plot_roc(
+          data_source = data_source,
+          theme_default = .x
+        ),
+        "^`theme_default` must be"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "plot_roc() with theme_default = TRUE adds no theme",
+  {
+    data_source <-
+      make_plot_roc_data()
+
+    p <-
+      plot_roc(
+        data_source = data_source,
+        peaks = TRUE,
+        trend = "threshold",
+        silent = TRUE,
+        theme_default = TRUE
+      )
+
+    testthat::expect_s3_class(p, "ggplot")
+
+    testthat::expect_null(
+      purrr::pluck(p, "theme", "text")
+    )
+
+    testthat::expect_null(
+      purrr::pluck(p, "theme", "axis.line")
+    )
+  }
+)
+
+testthat::test_that(
+  "plot_roc() with theme_default = TRUE sets no layer colours",
+  {
+    data_source <-
+      make_plot_roc_data()
+
+    p <-
+      plot_roc(
+        data_source = data_source,
+        peaks = TRUE,
+        trend = "threshold",
+        silent = TRUE,
+        theme_default = TRUE
+      )
+
+    vec_geoms <-
+      purrr::map_chr(
+        .x = purrr::pluck(p, "layers"),
+        .f = ~ base::class(purrr::pluck(.x, "geom"))[1]
+      )
+
+    # No age grid lines; ribbon, RoC line, zero line, threshold, and
+    #    peak points remain
+    testthat::expect_false("GeomVline" %in% vec_geoms)
+
+    testthat::expect_setequal(
+      vec_geoms,
+      base::c("GeomRibbon", "GeomLine", "GeomHline", "GeomPoint")
+    )
+
+    vec_params_set <-
+      purrr::map(
+        .x = purrr::pluck(p, "layers"),
+        .f = ~ base::names(purrr::pluck(.x, "aes_params"))
+      ) %>%
+      base::unlist()
+
+    testthat::expect_false(
+      base::any(
+        vec_params_set %in% base::c("colour", "fill", "shape", "stroke")
+      )
+    )
+
+    testthat::expect_no_warning(
+      ggplot2::ggplot_build(p)
+    )
+  }
+)
+
+testthat::test_that(
+  "plot_roc() theme_default keeps the plotted values",
+  {
+    data_source <-
+      make_plot_roc_data()
+
+    list_plots <-
+      purrr::map(
+        .x = base::c(FALSE, TRUE),
+        .f = ~ plot_roc(
+          data_source = data_source,
+          age_threshold = 8000,
+          peaks = TRUE,
+          trend = "threshold",
+          silent = TRUE,
+          theme_default = .x
+        )
+      )
+
+    list_points <-
+      purrr::map(
+        .x = list_plots,
+        .f = ~ {
+          sel_plot <- .x
+
+          index_point <-
+            base::which(
+              purrr::map_lgl(
+                .x = purrr::pluck(sel_plot, "layers"),
+                .f = ~ base::inherits(purrr::pluck(.x, "geom"), "GeomPoint")
+              )
+            )
+
+          ggplot2::layer_data(
+            plot = sel_plot,
+            i = index_point
+          ) %>%
+            dplyr::select("x", "y")
+        }
+      )
+
+    testthat::expect_equal(
+      purrr::chuck(list_points, 1),
+      purrr::chuck(list_points, 2)
+    )
+  }
+)
+
+testthat::test_that(
+  "plot_roc() with theme_default = TRUE draws a see-through envelope",
+  {
+    data_source <-
+      make_plot_roc_data()
+
+    p <-
+      plot_roc(
+        data_source = data_source,
+        silent = TRUE,
+        theme_default = TRUE
+      )
+
+    index_ribbon <-
+      base::which(
+        purrr::map_lgl(
+          .x = purrr::pluck(p, "layers"),
+          .f = ~ base::inherits(purrr::pluck(.x, "geom"), "GeomRibbon")
+        )
+      )
+
+    data_ribbon <-
+      ggplot2::layer_data(
+        plot = p,
+        i = index_ribbon
+      )
+
+    testthat::expect_equal(
+      base::unique(dplyr::pull(data_ribbon, "alpha")),
+      0.3
     )
   }
 )

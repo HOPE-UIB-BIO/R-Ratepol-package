@@ -20,7 +20,8 @@ environment of the calling function).}
 \code{silent = FALSE}.
 }
 \description{
-Print a heading with the cli package, as a rule with the text in it.
+Print a heading with the cli package, as a rule with the text in it,
+in the colours of the package cli theme (\code{\link[=util_build_cli_theme]{util_build_cli_theme()}}).
 The text can use cli inline markup, which is evaluated in \code{env} (see
 \code{\link[=util_output_comment]{util_output_comment()}}).
 }

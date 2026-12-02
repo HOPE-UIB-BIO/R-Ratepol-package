@@ -129,3 +129,43 @@ testthat::test_that(
     testthat::expect_null(res)
   }
 )
+
+testthat::test_that(
+  "util_output_heading() uses the package cli theme",
+  {
+    testthat::local_reproducible_output(crayon = TRUE)
+
+    text_output <-
+      base::paste(
+        testthat::capture_messages(
+          util_output_heading(msg = "Estimation")
+        ),
+        collapse = ""
+      )
+
+    # The rule is red (31), not the cyan (36) of the default cli theme
+    testthat::expect_match(text_output, "\033[31m", fixed = TRUE)
+
+    testthat::expect_no_match(text_output, "\033[36m", fixed = TRUE)
+  }
+)
+
+testthat::test_that(
+  "util_output_heading() leaves the cli theme of the caller unchanged",
+  {
+    testthat::local_reproducible_output(crayon = TRUE)
+
+    text_output <-
+      base::paste(
+        testthat::capture_messages({
+          base::suppressMessages(
+            util_output_heading(msg = "Estimation")
+          )
+          cli::cli_h1("Later")
+        }),
+        collapse = ""
+      )
+
+    testthat::expect_match(text_output, "\033[36m", fixed = TRUE)
+  }
+)

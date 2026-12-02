@@ -1,6 +1,7 @@
 #' @title Print a heading
 #' @description
-#' Print a heading with the cli package, as a rule with the text in it.
+#' Print a heading with the cli package, as a rule with the text in it,
+#' in the colours of the package cli theme ([util_build_cli_theme()]).
 #' The text can use cli inline markup, which is evaluated in `env` (see
 #' [util_output_comment()]).
 #' @param msg
@@ -36,6 +37,11 @@ util_output_heading <- function(
   util_check_condition(
     condition = is.environment(env),
     msg = "{.arg env} must be an environment."
+  )
+
+  # The theme applies until this function returns
+  cli::cli_div(
+    theme = util_build_cli_theme()
   )
 
   switch(

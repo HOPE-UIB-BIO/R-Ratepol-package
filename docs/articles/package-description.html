@@ -6,9 +6,16 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>General RRatepol package description • RRatepol</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/JetBrains_Mono-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="package-description_files/libs/quarto-html/popper.min.js"></script><script src="package-description_files/libs/quarto-html/tippy.umd.min.js"></script><link href="package-description_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="package-description_files/libs/quarto-html/light-border.css" rel="stylesheet">
@@ -23,11 +30,11 @@
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top bg-dark" data-bs-theme="dark" aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">RRatepol</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +51,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
     <li><a class="dropdown-item" href="../articles/package-description.html">General RRatepol package description</a></li>
     <li><a class="dropdown-item" href="../articles/workflow-example.html">Example of full workflow</a></li>
+    <li><a class="dropdown-item" href="../articles/parallel-computation.html">Parallel computation and HPC</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -61,8 +69,7 @@
 </nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>General RRatepol package description</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>General RRatepol package description</h1>
 
 
 
@@ -136,14 +143,14 @@
 <p>Moving-window binning extends selective binning by repeating the selection step with the bin window shifted forward by a fraction of <code>bin_size</code>. The shift amount is <code>bin_size / number_of_shifts</code>. This creates <code>number_of_shifts</code> overlapping sets of WUs, all of which are retained and summarised together.</p>
 <p>This approach reduces the sensitivity of selective binning to the arbitrary placement of bin boundaries, while retaining its resistance to uneven sampling density. It is the recommended strategy for most analyses.</p>
 <div class="quarto-figure quarto-figure-center">
-<figure><p><img src="https://raw.githubusercontent.com/HOPE-UIB-BIO/R-Ratepol-package/master/man/figures/FIG_Scheme.png" alt="Diagram showing level, bin, and moving-window working-unit strategies" width="600"></p>
+<figure><p><img src="../reference/figures/FIG_Scheme.png" alt="Diagram showing level, bin, and moving-window working-unit strategies" width="600"></p>
 <figcaption>Schematic overview of working-unit strategies in RRatepol.</figcaption></figure>
 </div>
 </section></section><section class="level2"><h2 id="dissimilarity-coefficients">Dissimilarity coefficients<a class="anchor" aria-label="anchor" href="#dissimilarity-coefficients"></a>
 </h2>
 <p>RoC between two consecutive WUs is defined as:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">RoC</mtext><mo>=</mo><mfrac><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><msub><mi>U</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.222em"></mspace><mi>W</mi><msub><mi>U</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{RoC} = \frac{D(WU_i,\ WU_{i+1})}{\Delta t}</annotation></semantics></math></p>
-<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> is a dissimilarity coefficient and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math> is the age difference between the two WUs. The choice of coefficient should match the properties of the assemblage data. Six coefficients are available via the <code>dissimilarity_coefficient</code> argument:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">RoC</mtext><mo>=</mo><mfrac><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>W</mi><msub><mi>U</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.222em"></mspace><mi>W</mi><msub><mi>U</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{RoC} = \frac{D(WU_i,\ WU_{i+1})}{\Delta t}</annotation></semantics></math></p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> is a dissimilarity coefficient and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math> is the age difference between the two WUs. The choice of coefficient should match the properties of the assemblage data. Six coefficients are available via the <code>dissimilarity_coefficient</code> argument:</p>
 <table class="table caption-top">
 <thead><tr class="header">
 <th><code>dissimilarity_coefficient</code></th>
@@ -177,14 +184,14 @@
 </tbody>
 </table>
 <p>See <code><a href="https://vegandevs.github.io/vegan/reference/vegdist.html" class="external-link">vegan::vegdist()</a></code> for detailed definitions. For percentage-based data such as pollen, Chord distance or Chi-squared are typically preferred.</p>
-<p>By default <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math> equals <code>bin_size</code>. To standardise RoC values to a different time unit (e.g. per 100 years instead of per 500 years), set <code>time_standardisation</code> explicitly.</p>
+<p>By default <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math> equals <code>bin_size</code>. To standardise RoC values to a different time unit (e.g. per 100 years instead of per 500 years), set <code>time_standardisation</code> explicitly.</p>
 <p>Assemblage data are converted to proportions before dissimilarity is computed by default (<code>tranform_to_proportions = TRUE</code>).</p>
 </section><section class="level2"><h2 id="randomisation">Randomisation<a class="anchor" aria-label="anchor" href="#randomisation"></a>
 </h2>
-<p>Because both age estimates and assemblage counts carry statistical uncertainty, <code><a href="../reference/estimate_roc.html">estimate_roc()</a></code> can be run many times (<code>rand</code>) and results summarised across runs (Birks &amp; Gordon, 1985). Two sources of uncertainty can be propagated independently or together.</p>
+<p>Because both age estimates and assemblage counts carry statistical uncertainty, <code><a href="../reference/estimate_roc.html">estimate_roc()</a></code> can be run many times (<code>rand</code>) and results summarised across runs (Birks &amp; Gordon, 1985). Two sources of uncertainty can be propagated independently or together. The runs can be spread over several cores with <code>use_parallel</code>; see <a href="parallel-computation.html">Parallel computation and HPC</a>. How many runs a record needs can be estimated with <code><a href="../reference/check_rand.html">check_rand()</a></code>; see <a href="parallel-computation.html#choosing-the-number-of-runs">Choosing the number of runs</a>.</p>
 <section class="level3"><h3 id="age-model-uncertainty">Age-model uncertainty<a class="anchor" aria-label="anchor" href="#age-model-uncertainty"></a>
 </h3>
-<p>When <code>age_uncertainty</code> is supplied, each run draws one row at random from the matrix to use as the age sequence for that iteration. WU pairs therefore have slightly different time positions and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math> values across runs. The final RoC value for each WU pair is reported as the median across all runs; the 95th quantile is reported as an upper uncertainty bound.</p>
+<p>When <code>age_uncertainty</code> is supplied, each run draws one row at random from the matrix to use as the age sequence for that iteration. WU pairs therefore have slightly different time positions and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math> values across runs. The final RoC value for each WU pair is reported as the median across all runs; the 2.5 % and 97.5 % quantiles are reported as the bounds of a 95 % interval.</p>
 </section><section class="level3"><h3 id="assemblage-standardisation">Assemblage standardisation<a class="anchor" aria-label="anchor" href="#assemblage-standardisation"></a>
 </h3>
 <p>When <code>standardise = TRUE</code>, assemblage counts in each WU are rarefied to <code>n_individuals</code> before dissimilarity is computed. Random sampling without replacement draws the specified number of individuals from each WU (e.g. <code>n_individuals = 150</code> pollen grains). This removes the influence of total count size on dissimilarity estimates and is especially important when count sizes vary substantially across samples.</p>
@@ -197,7 +204,9 @@
 <li><p><strong>Non-linear trend</strong> (<code>sel_method = "trend_non_linear"</code>): A conservative GAM is fitted to RoC vs. age (RoC ~ s(age, k = 3); Wood, 2011). Residuals are used in the same way as for the linear trend, with the same <code>sd_threshold</code>.</p></li>
 <li><p><strong>F-deriv GAM</strong> (<code>sel_method = "GAM_deriv"</code>): A smooth GAM is fitted to RoC vs. age (RoC ~ s(age)). The first derivative and its simultaneous confidence intervals are estimated using the <code>gratia</code> package (Simpson, 2018). A point is significant if the confidence interval of the first derivative at that point excludes zero.</p></li>
 <li><p><strong>Signal-to-noise index</strong> (<code>sel_method = "SNI"</code>): The SNI approach of Kelly et al. (2011), originally developed for sediment-charcoal records, is applied to the RoC sequence. A point is significant if its SNI value exceeds 3.</p></li>
-</ul></section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</ul>
+<p>The trends of the linear trend, non-linear trend, F-deriv GAM, and signal-to-noise index methods assume a Gamma distribution of RoC with a log link, which is defined only for values above zero. RoC is zero between two Working Units with identical composition, which can happen after smoothing. For fitting the trend only, such values are replaced by half of the smallest RoC value above zero, and <code><a href="../reference/detect_peak_points.html">detect_peak_points()</a></code> warns how many values were replaced. The RoC values returned and the residuals compared with the trend are the original ones. Rows whose RoC is <code>NA</code> are skipped with a warning: all five methods detect peaks from the remaining rows, and the skipped rows get <code>Peak = NA</code>.</p>
+</section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>Birks, H.J.B., Gordon, A.D., 1985. Numerical Methods in Quaternary Pollen Analysis. Academic Press, London.</p>
 <p>Davis, J.C., 1986. Statistics and Data Analysis in Geology, 2nd edn. J. Wiley &amp; Sons, New York.</p>
@@ -215,7 +224,8 @@
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -224,8 +234,69 @@
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -239,6 +310,7 @@
         interactiveBorder: 10,
         theme: 'light-border',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -299,7 +371,7 @@
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

@@ -2,6 +2,7 @@
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/404.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/articles/index.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/articles/package-description.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/articles/parallel-computation.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/articles/workflow-example.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/authors.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/index.html</loc></url>
@@ -9,6 +10,7 @@
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/LICENSE.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/news/index.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/check_data.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/check_rand.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/detect_peak_points.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/detect_sni.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/estimate_dissimilarity_coefficient.html</loc></url>
@@ -33,5 +35,26 @@
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/subset_community.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/subset_samples.html</loc></url>
 <url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/transform_into_proportions.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_build_cli_theme.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_build_theme.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_capture_rng_state.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_check_class.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_check_col_names.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_check_condition.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_check_flag.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_check_if_integer.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_check_vector_values.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_estimate_quantile_se.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_make_rng_streams.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_output_comment.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_output_heading.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_output_warning.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_recommend_rand.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_replace_zero_roc.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_restore_rng_state.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_select_colour.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_select_n_cores.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_set_rng_stream.html</loc></url>
+<url><loc>https://hope-uib-bio.github.io/R-Ratepol-package/reference/util_skip_na_roc.html</loc></url>
 </urlset>
 
