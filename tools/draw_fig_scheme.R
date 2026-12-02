@@ -1,5 +1,18 @@
-# Draw man/figures/FIG_Scheme.png, the scheme of the RRatepol workflow
-#    shown in the article "package-description".
+#----------------------------------------------------------#
+#
+#
+#                        RRatepol
+#
+#             Draw the workflow scheme figure
+#                 man/figures/FIG_Scheme.png
+#
+#                      Ondrej Mottl
+#                          2026
+#
+#----------------------------------------------------------#
+
+# The scheme of the RRatepol workflow is shown in the article
+#    "package-description".
 #
 # Run from the package root in a fresh R session:
 #    Rscript tools/draw_fig_scheme.R
@@ -13,12 +26,23 @@
 #
 # The fonts of the website (IBM Plex Sans and JetBrains Mono) are used
 #    when systemfonts can provide them; otherwise the default sans font.
+#
+# Needs devtools, ragg, and systemfonts (listed in Config/Needs/website).
 
-devtools::load_all(".", quiet = TRUE)
+#----------------------------------------------------------#
+# 0. Setup -----
+#----------------------------------------------------------#
+
+devtools::load_all(
+  path = ".",
+  quiet = TRUE
+)
 
 path_figure <- "man/figures/FIG_Scheme.png"
 
+#----------------------------------------------------------#
 # Settings -----
+#----------------------------------------------------------#
 
 bin_size <- 500
 
@@ -45,7 +69,9 @@ vec_shift_colours <-
 vec_shift_shapes <-
   c("1" = 16, "2" = 17, "3" = 15)
 
+#----------------------------------------------------------#
 # Fonts -----
+#----------------------------------------------------------#
 
 sel_font_text <-
   tryCatch(
@@ -84,15 +110,26 @@ theme_panel <-
     panel.background = ggplot2::element_blank(),
     strip.background = ggplot2::element_blank(),
     strip.text = ggplot2::element_blank(),
-    panel.spacing = grid::unit(1, "mm"),
+    panel.spacing = grid::unit(
+      x = 1,
+      units = "mm"
+    ),
     legend.position = "none",
-    plot.margin = ggplot2::margin(4, 8, 2, 8)
+    plot.margin = ggplot2::margin(
+      t = 4,
+      r = 8,
+      b = 2,
+      l = 8
+    )
   )
 
 theme_panel_y <-
   theme_panel +
   ggplot2::theme(
-    axis.title.y = ggplot2::element_text(size = size_axis, angle = 90),
+    axis.title.y = ggplot2::element_text(
+      size = size_axis,
+      angle = 90
+    ),
     axis.line.y = ggplot2::element_line(
       colour = purrr::chuck(vec_colours, "ink"),
       linewidth = 0.6
@@ -101,7 +138,9 @@ theme_panel_y <-
 
 label_age <- "Age (cal yr BP)"
 
+#----------------------------------------------------------#
 # Data through the internal steps of estimate_roc() -----
+#----------------------------------------------------------#
 
 data_community <-
   purrr::chuck(RRatepol::example_data, "pollen_data", 1)
@@ -152,9 +191,11 @@ list_single_steps <-
     .f = ~ {
       sel_shift <- .y
 
-      data_levels <- purrr::chuck(.x, "data")
+      data_levels <-
+        purrr::chuck(.x, "data")
 
-      data_bins <- purrr::chuck(.x, "bins")
+      data_bins <-
+        purrr::chuck(.x, "bins")
 
       base::set.seed(sel_seed + as.numeric(sel_shift))
 
@@ -167,17 +208,22 @@ list_single_steps <-
         reduce_data_simple()
 
       vec_sums <-
-        rowSums(subset_community(data_subset), na.rm = TRUE)
+        rowSums(
+          x = subset_community(data_subset),
+          na.rm = TRUE
+        )
 
       n_common <-
         min(c(vec_sums, n_individuals))
 
-      data_subset <-
+      # Working Units with fewer grains than the common number are left out,
+      #    as in run_iteration()
+      data_subset_common <-
         reduce_data_simple(data_subset[vec_sums >= n_common, ])
 
       data_standardised <-
         standardise_community_data(
-          data_source_standard = data_subset,
+          data_source_standard = data_subset_common,
           n_individuals = n_common
         ) %>%
         reduce_data_simple()
@@ -205,7 +251,7 @@ list_single_steps <-
       list(
         levels = data_levels,
         bins = data_bins,
-        subset = data_subset,
+        subset = data_subset_common,
         standardised = data_standardised,
         n_common = n_common,
         roc = data_roc
@@ -213,7 +259,9 @@ list_single_steps <-
     }
   )
 
+#----------------------------------------------------------#
 # 1. Smoothing of the assemblage data -----
+#----------------------------------------------------------#
 
 sel_taxon <-
   list_extracted %>%
@@ -273,12 +321,20 @@ plot_smoothing <-
     ),
     colour = purrr::chuck(vec_colours, "grey_dark"),
     linewidth = 0.8,
-    arrow = grid::arrow(length = grid::unit(3, "mm"), type = "closed")
+    arrow = grid::arrow(
+      length = grid::unit(
+        x = 3,
+        units = "mm"
+      ),
+      type = "closed"
+    )
   ) +
   ggplot2::labs(x = label_age) +
   theme_panel
 
+#----------------------------------------------------------#
 # 2. Creation of time bins -----
+#----------------------------------------------------------#
 
 data_bins_all <-
   purrr::map(
@@ -328,7 +384,9 @@ plot_bins <-
   ggplot2::labs(x = label_age) +
   theme_panel
 
+#----------------------------------------------------------#
 # 3. Selection of one time series from age uncertainties -----
+#----------------------------------------------------------#
 
 base::set.seed(sel_seed)
 
@@ -381,7 +439,9 @@ plot_age_draws <-
   ggplot2::labs(x = label_age) +
   theme_panel
 
+#----------------------------------------------------------#
 # 4. Subsetting levels in each bin -----
+#----------------------------------------------------------#
 
 # The selected level of each bin is the level whose counts equal the row
 #    that subset_samples() returned for that bin
@@ -389,20 +449,27 @@ data_selected <-
   purrr::imap(
     .x = list_single_steps,
     .f = ~ {
-      data_levels <- purrr::chuck(.x, "levels")
+      sel_steps <- .x
 
-      data_subset <- purrr::chuck(.x, "subset")
+      sel_shift <- .y
 
-      vec_taxa <- names(subset_community(data_subset))
+      data_levels <-
+        purrr::chuck(sel_steps, "levels")
+
+      data_subset <-
+        purrr::chuck(sel_steps, "subset")
+
+      vec_taxa <-
+        names(subset_community(data_subset))
 
       purrr::map(
         .x = seq_len(nrow(data_subset)),
-        .f = function(index_row) {
-          data_row <- data_subset[index_row, ]
+        .f = ~ {
+          data_row <- data_subset[.x, ]
 
           data_bin <-
             dplyr::filter(
-              purrr::chuck(.x, "bins"),
+              purrr::chuck(sel_steps, "bins"),
               .data$label == dplyr::pull(data_row, "label")
             )
 
@@ -416,15 +483,13 @@ data_selected <-
           vec_match <-
             purrr::map_lgl(
               .x = seq_len(nrow(data_candidates)),
-              .f = function(index_candidate) {
-                isTRUE(
-                  all.equal(
-                    unlist(data_candidates[index_candidate, vec_taxa]),
-                    unlist(data_row[1, vec_taxa]),
-                    check.attributes = FALSE
-                  )
+              .f = ~ isTRUE(
+                all.equal(
+                  target = unlist(data_candidates[.x, vec_taxa]),
+                  current = unlist(data_row[1, vec_taxa]),
+                  check.attributes = FALSE
                 )
-              }
+              )
             )
 
           tibble::tibble(
@@ -433,11 +498,14 @@ data_selected <-
         }
       ) %>%
         dplyr::bind_rows() %>%
-        dplyr::mutate(shift = .y)
+        dplyr::mutate(shift = sel_shift)
     }
   ) %>%
   dplyr::bind_rows() %>%
-  dplyr::filter(!is.na(.data$age), .data$age <= age_max)
+  dplyr::filter(
+    !is.na(.data$age),
+    .data$age <= age_max
+  )
 
 data_levels_by_shift <-
   tidyr::crossing(
@@ -493,7 +561,9 @@ plot_selection <-
   ggplot2::labs(x = label_age) +
   theme_panel
 
+#----------------------------------------------------------#
 # 5. Standardisation of abundance in each Working Unit -----
+#----------------------------------------------------------#
 
 # Counts of the first shift before and after rarefaction to the common
 #    number of grains; the five most abundant taxa and the rest
@@ -568,7 +638,9 @@ plot_standardisation <-
   ggplot2::labs(x = label_age, y = "pollen count") +
   theme_panel_y
 
+#----------------------------------------------------------#
 # 6. and 7. RoC of the single run, per shift and combined -----
+#----------------------------------------------------------#
 
 data_single_run <-
   purrr::map(
@@ -617,7 +689,9 @@ plot_roc_single <-
   ggplot2::labs(x = label_age, y = "RoC score") +
   theme_panel_y
 
+#----------------------------------------------------------#
 # 9. Summary of results from all calculations -----
+#----------------------------------------------------------#
 
 # Each shown run uses its own draw from the age uncertainty, its own
 #    level selection, and its own rarefaction, as in estimate_roc()
@@ -722,7 +796,9 @@ plot_summary <-
   ggplot2::labs(x = label_age, y = "RoC score") +
   theme_panel_y
 
+#----------------------------------------------------------#
 # 10. Detection of peak-points -----
+#----------------------------------------------------------#
 
 plot_peaks <-
   ggplot2::ggplot(
@@ -762,7 +838,9 @@ plot_peaks <-
   ggplot2::labs(x = label_age) +
   theme_panel
 
+#----------------------------------------------------------#
 # Layout -----
+#----------------------------------------------------------#
 
 # Positions in inches on the canvas, measured from the bottom-left corner:
 #    centre (x, y), width, and height of each panel, and its caption
@@ -858,11 +936,26 @@ grid::pushViewport(
 
 # Box of the single run
 grid::grid.roundrect(
-  x = grid::unit(4, "native"),
-  y = grid::unit(7.4, "native"),
-  width = grid::unit(7.6, "native"),
-  height = grid::unit(7.9, "native"),
-  r = grid::unit(0.25, "in"),
+  x = grid::unit(
+    x = 4,
+    units = "native"
+  ),
+  y = grid::unit(
+    x = 7.4,
+    units = "native"
+  ),
+  width = grid::unit(
+    x = 7.6,
+    units = "native"
+  ),
+  height = grid::unit(
+    x = 7.9,
+    units = "native"
+  ),
+  r = grid::unit(
+    x = 0.25,
+    units = "in"
+  ),
   gp = grid::gpar(
     fill = grDevices::adjustcolor(
       purrr::chuck(vec_colours, "pink"),
@@ -874,8 +967,14 @@ grid::grid.roundrect(
 
 grid::grid.text(
   label = "Single run",
-  x = grid::unit(5.9, "native"),
-  y = grid::unit(4.75, "native"),
+  x = grid::unit(
+    x = 5.9,
+    units = "native"
+  ),
+  y = grid::unit(
+    x = 4.75,
+    units = "native"
+  ),
   gp = grid::gpar(
     fontsize = 28,
     fontface = "bold",
@@ -887,13 +986,41 @@ grid::grid.text(
 # Panels with their captions
 purrr::pwalk(
   .l = data_layout,
-  .f = function(panel, x, y, w, h, caption) {
+  .f = ~ {
+    # Columns of data_layout: panel, centre (x, y), width, height, caption
+    panel <- ..1
+
+    x <- ..2
+
+    y <- ..3
+
+    w <- ..4
+
+    h <- ..5
+
+    caption <- ..6
+
     grid::grid.roundrect(
-      x = grid::unit(x, "native"),
-      y = grid::unit(y, "native"),
-      width = grid::unit(w, "native"),
-      height = grid::unit(h, "native"),
-      r = grid::unit(0.15, "in"),
+      x = grid::unit(
+        x = x,
+        units = "native"
+      ),
+      y = grid::unit(
+        x = y,
+        units = "native"
+      ),
+      width = grid::unit(
+        x = w,
+        units = "native"
+      ),
+      height = grid::unit(
+        x = h,
+        units = "native"
+      ),
+      r = grid::unit(
+        x = 0.15,
+        units = "in"
+      ),
       gp = grid::gpar(
         fill = purrr::chuck(vec_colours, "paper"),
         col = purrr::chuck(vec_colours, "grey_mid"),
@@ -903,8 +1030,14 @@ purrr::pwalk(
 
     grid::grid.text(
       label = caption,
-      x = grid::unit(x, "native"),
-      y = grid::unit(y - h / 2 - 0.06, "native"),
+      x = grid::unit(
+        x = x,
+        units = "native"
+      ),
+      y = grid::unit(
+        x = y - h / 2 - 0.06,
+        units = "native"
+      ),
       just = "top",
       gp = grid::gpar(
         fontsize = size_caption,
@@ -919,10 +1052,22 @@ purrr::pwalk(
     ) {
       grid::pushViewport(
         grid::viewport(
-          x = grid::unit(x, "native"),
-          y = grid::unit(y, "native"),
-          width = grid::unit(w - 0.16, "native"),
-          height = grid::unit(h - 0.16, "native")
+          x = grid::unit(
+            x = x,
+            units = "native"
+          ),
+          y = grid::unit(
+            x = y,
+            units = "native"
+          ),
+          width = grid::unit(
+            x = w - 0.16,
+            units = "native"
+          ),
+          height = grid::unit(
+            x = h - 0.16,
+            units = "native"
+          )
         )
       )
 
@@ -940,11 +1085,26 @@ purrr::pwalk(
 purrr::walk(
   .x = rev(seq_len(8)) - 1,
   .f = ~ grid::grid.roundrect(
-    x = grid::unit(1.09 + .x * 0.06, "native"),
-    y = grid::unit(1.74 + .x * 0.06, "native"),
-    width = grid::unit(1.2, "native"),
-    height = grid::unit(0.9, "native"),
-    r = grid::unit(0.08, "in"),
+    x = grid::unit(
+      x = 1.09 + .x * 0.06,
+      units = "native"
+    ),
+    y = grid::unit(
+      x = 1.74 + .x * 0.06,
+      units = "native"
+    ),
+    width = grid::unit(
+      x = 1.2,
+      units = "native"
+    ),
+    height = grid::unit(
+      x = 0.9,
+      units = "native"
+    ),
+    r = grid::unit(
+      x = 0.08,
+      units = "in"
+    ),
     gp = grid::gpar(
       fill = purrr::chuck(vec_colours, "pink"),
       col = purrr::chuck(vec_colours, "paper"),
@@ -955,8 +1115,14 @@ purrr::walk(
 
 grid::grid.text(
   label = "x rand",
-  x = grid::unit(1.09, "native"),
-  y = grid::unit(1.74, "native"),
+  x = grid::unit(
+    x = 1.09,
+    units = "native"
+  ),
+  y = grid::unit(
+    x = 1.74,
+    units = "native"
+  ),
   gp = grid::gpar(
     fontsize = 17,
     fontface = "bold",
@@ -969,10 +1135,19 @@ grid::grid.text(
 purrr::walk(
   .x = list_arrows,
   .f = ~ grid::grid.lines(
-    x = grid::unit(purrr::chuck(.x, "x"), "native"),
-    y = grid::unit(purrr::chuck(.x, "y"), "native"),
+    x = grid::unit(
+      x = purrr::chuck(.x, "x"),
+      units = "native"
+    ),
+    y = grid::unit(
+      x = purrr::chuck(.x, "y"),
+      units = "native"
+    ),
     arrow = grid::arrow(
-      length = grid::unit(0.13, "in"),
+      length = grid::unit(
+        x = 0.13,
+        units = "in"
+      ),
       type = "closed"
     ),
     gp = grid::gpar(
