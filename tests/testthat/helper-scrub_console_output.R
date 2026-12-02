@@ -2,8 +2,14 @@
 #    testthat::expect_snapshot(): replace time stamps and the run time,
 #    and drop the progress bar of pbapply, which shows elapsed seconds
 scrub_console_output <- function(vec_lines) {
+  vec_is_progress_bar <-
+    base::grepl(
+      pattern = "[|].*%",
+      x = vec_lines
+    )
+
   vec_lines_kept <-
-    vec_lines[!base::grepl(pattern = "[|].*%", x = vec_lines)]
+    vec_lines[!vec_is_progress_bar]
 
   vec_lines_no_time <-
     base::gsub(

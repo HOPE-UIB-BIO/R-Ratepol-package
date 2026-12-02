@@ -200,7 +200,10 @@ testthat::test_that(
 
     testthat::expect_match(
       testthat::capture_messages(
-        check_rand(data_source = data_huge_error, tolerance = 0.5)
+        check_rand(
+          data_source = data_huge_error,
+          tolerance = 0.5
+        )
       ) %>%
         squish_condition_text(),
       "Recommended number of randomisation runs (`rand`): 1000000000000.",

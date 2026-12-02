@@ -3,7 +3,10 @@
 #    line break
 squish_condition_text <- function(vec_text) {
   text_joined <-
-    base::paste(vec_text, collapse = " ")
+    base::paste(
+      vec_text,
+      collapse = " "
+    )
 
   res <-
     base::gsub(
