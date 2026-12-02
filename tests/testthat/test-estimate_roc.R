@@ -2619,3 +2619,104 @@ testthat::test_that(
     )
   }
 )
+
+# With several runs, the settings of the runs are named once, before the
+#    progress bar, not in each run
+testthat::test_that(
+  "estimate_roc() with verbose = TRUE names the run settings once",
+  {
+    list_expected <-
+      base::list(
+        "euc" = "Euclidean distance",
+        "euc.sd" = "standardised Euclidean distance",
+        "chord" = "chord distance",
+        "chisq" = "chi-squared coefficient",
+        "gower" = "Gower's distance",
+        "bray" = "Bray-Curtis dissimilarity"
+      )
+
+    purrr::iwalk(
+      .x = list_expected,
+      .f = ~ {
+        sel_name <- .x
+        sel_coefficient <- .y
+
+        vec_messages <-
+          testthat::capture_messages(
+            utils::capture.output(
+              base::suppressWarnings(
+                estimate_roc(
+                  data_source_community =
+                    purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+                  data_source_age =
+                    purrr::chuck(RRatepol::example_data, "sample_age", 1),
+                  working_units = "MW",
+                  dissimilarity_coefficient = sel_coefficient,
+                  rand = 2,
+                  use_parallel = FALSE,
+                  verbose = TRUE
+                )
+              )
+            )
+          )
+
+        testthat::expect_identical(
+          base::sum(
+            base::grepl(
+              pattern = base::paste0(
+                "Dissimilarity coefficient: ",
+                sel_name,
+                "."
+              ),
+              x = vec_messages,
+              fixed = TRUE
+            )
+          ),
+          1L
+        )
+
+        testthat::expect_identical(
+          base::sum(
+            base::grepl(
+              pattern = "Converting the community data to proportions.",
+              x = vec_messages,
+              fixed = TRUE
+            )
+          ),
+          1L
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() with verbose = TRUE mentions proportions only if used",
+  {
+    vec_messages <-
+      testthat::capture_messages(
+        utils::capture.output(
+          estimate_roc(
+            data_source_community =
+              purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+            data_source_age =
+              purrr::chuck(RRatepol::example_data, "sample_age", 1),
+            working_units = "levels",
+            tranform_to_proportions = FALSE,
+            use_parallel = FALSE,
+            verbose = TRUE
+          )
+        )
+      )
+
+    testthat::expect_false(
+      base::any(
+        base::grepl(
+          pattern = "proportions",
+          x = vec_messages,
+          fixed = TRUE
+        )
+      )
+    )
+  }
+)

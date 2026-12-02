@@ -142,8 +142,7 @@ make_dc_data <- function(sel_method = "proportions") {
   ) |>
     (\(x) reduce_data_simple(data_source_reduce = x))() |>
     transform_into_proportions(
-      sel_method = sel_method,
-      silent = TRUE
+      sel_method = sel_method
     )
 }
 

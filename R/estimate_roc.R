@@ -800,6 +800,31 @@ estimate_roc <- function(
         "{.val {n_estimations}}."
       )
     )
+
+    # Printed once here, before the progress bar: inside the runs, these
+    #    lines would repeat in every run and mix with the progress bar
+    if (
+      isTRUE(tranform_to_proportions)
+    ) {
+      util_output_comment(
+        msg = "Converting the community data to proportions."
+      )
+    }
+
+    dissimilarity_text <-
+      switch(
+        dissimilarity_coefficient,
+        "euc" = "Euclidean distance",
+        "euc.sd" = "standardised Euclidean distance",
+        "chord" = "chord distance",
+        "chisq" = "chi-squared coefficient",
+        "gower" = "Gower's distance",
+        "bray" = "Bray-Curtis dissimilarity"
+      )
+
+    util_output_comment(
+      msg = "{.strong Dissimilarity coefficient:} {dissimilarity_text}."
+    )
   }
 
   # select the preferred number of cores for parallel computation
@@ -848,9 +873,7 @@ estimate_roc <- function(
       n_individuals = n_individuals,
       tranform_to_proportions = tranform_to_proportions,
       dissimilarity_coefficient = dissimilarity_coefficient,
-      time_standardisation = time_standardisation,
-      verbose = verbose,
-      silent = silent
+      time_standardisation = time_standardisation
     )
 
   gc(verbose = FALSE)

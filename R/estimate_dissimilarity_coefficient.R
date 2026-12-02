@@ -25,9 +25,7 @@
 #' @keywords internal
 estimate_dissimilarity_coefficient <- function(
   data_source_dc,
-  dissimilarity_coefficient = "chord",
-  verbose = FALSE,
-  silent =FALSE
+  dissimilarity_coefficient = "chord"
 ) {
   n_res <-
     nrow(data_source_dc) - 1
@@ -49,12 +47,6 @@ estimate_dissimilarity_coefficient <- function(
   # for euc.sd use custom made calculation
 
   if (dissimilarity_coefficient == "euc.sd") {
-    if (isFALSE(silent) && isTRUE(verbose)) {
-      util_output_comment(
-        msg = "Dissimilarity coefficient: standardised Euclidean distance."
-      )
-    }
-
     # calculation of standard deviation for each species
 
     # calculate the SD for each species
@@ -111,12 +103,6 @@ estimate_dissimilarity_coefficient <- function(
   #----------------------------------------------------------#
 
   if (dissimilarity_coefficient == "euc") {
-    if (isFALSE(silent) && isTRUE(verbose)) {
-      util_output_comment(
-        msg = "Dissimilarity coefficient: Euclidean distance."
-      )
-    }
-
     corrmat <-
       as.matrix(
         vegan::vegdist(
@@ -130,12 +116,6 @@ estimate_dissimilarity_coefficient <- function(
   #----------------------------------------------------------#
 
   if (dissimilarity_coefficient == "chord") {
-    if (isFALSE(silent) && isTRUE(verbose)) {
-      util_output_comment(
-        msg = "Dissimilarity coefficient: chord distance."
-      )
-    }
-
     # use pre-made function from vegan package to
     #   calculate correlation between all samples
     corrmat <-
@@ -152,12 +132,6 @@ estimate_dissimilarity_coefficient <- function(
   #----------------------------------------------------------#
 
   if (dissimilarity_coefficient == "chisq") {
-    if (isFALSE(silent) && isTRUE(verbose)) {
-      util_output_comment(
-        msg = "Dissimilarity coefficient: chi-squared coefficient."
-      )
-    }
-
     # use pre-made function from vegan package to
     #   calculate correlation between all samples
     corrmat <-
@@ -174,12 +148,6 @@ estimate_dissimilarity_coefficient <- function(
   #----------------------------------------------------------#
 
   if (dissimilarity_coefficient == "gower") {
-    if (isFALSE(silent) && isTRUE(verbose)) {
-      util_output_comment(
-        msg = "Dissimilarity coefficient: Gower's distance."
-      )
-    }
-
     # use pre-made function from vegan package to
     #   calculate correlation between all samples
     corrmat <- as.matrix(
@@ -195,12 +163,6 @@ estimate_dissimilarity_coefficient <- function(
   #----------------------------------------------------------#
 
   if (dissimilarity_coefficient == "bray") {
-    if (isFALSE(silent) && isTRUE(verbose)) {
-      util_output_comment(
-        msg = "Dissimilarity coefficient: Bray-Curtis dissimilarity."
-      )
-    }
-
     # use pre-made function from vegan package to
     #   calculate correlation between all samples
     corrmat <-

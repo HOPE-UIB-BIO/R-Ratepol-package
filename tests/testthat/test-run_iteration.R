@@ -12,8 +12,7 @@ testthat::test_that(
         standardise = FALSE,
         tranform_to_proportions = TRUE,
         dissimilarity_coefficient = "euc",
-        time_standardisation = 500,
-        silent = TRUE
+        time_standardisation = 500
       ),
       'argument "data_source_run" is missing, with no default'
     )
@@ -33,8 +32,7 @@ testthat::test_that(
             standardise = FALSE,
             tranform_to_proportions = TRUE,
             dissimilarity_coefficient = "euc",
-            time_standardisation = 500,
-            silent = TRUE
+            time_standardisation = 500
           )
         )
       }
@@ -59,8 +57,7 @@ testthat::test_that(
         standardise = FALSE,
         tranform_to_proportions = TRUE,
         dissimilarity_coefficient = "euc",
-        time_standardisation = 500,
-        silent = TRUE
+        time_standardisation = 500
       )
 
     testthat::expect_s3_class(result, "data.frame")
@@ -89,8 +86,7 @@ testthat::test_that(
             standardise = FALSE,
             tranform_to_proportions = TRUE,
             dissimilarity_coefficient = dc,
-            time_standardisation = 500,
-            silent = TRUE
+            time_standardisation = 500
           )
 
         testthat::expect_s3_class(result, "data.frame")
@@ -113,8 +109,7 @@ testthat::test_that(
         standardise = FALSE,
         tranform_to_proportions = TRUE,
         dissimilarity_coefficient = "euc",
-        time_standardisation = 0,
-        silent = TRUE
+        time_standardisation = 0
       ),
       "'time_standardisation' must not be 0 or NA"
     )
@@ -134,8 +129,7 @@ testthat::test_that(
         standardise = FALSE,
         tranform_to_proportions = TRUE,
         dissimilarity_coefficient = "euc",
-        time_standardisation = NA_real_,
-        silent = TRUE
+        time_standardisation = NA_real_
       ),
       "'time_standardisation' must not be 0 or NA"
     )
@@ -155,8 +149,7 @@ testthat::test_that(
         standardise = "yes",
         tranform_to_proportions = TRUE,
         dissimilarity_coefficient = "euc",
-        time_standardisation = 500,
-        silent = TRUE
+        time_standardisation = 500
       )
     )
   }
@@ -208,8 +201,7 @@ testthat::test_that(
             n_individuals = 150,
             tranform_to_proportions = TRUE,
             dissimilarity_coefficient = "euc",
-            time_standardisation = 500,
-            silent = TRUE
+            time_standardisation = 500
           )
         }
       )

@@ -66,8 +66,6 @@
       -- Estimation --
       
       i Number of estimations (runs times window shifts): 1.
-    Output
-    Message
       i Converting the community data to proportions.
       i Dissimilarity coefficient: Euclidean distance.
     Output
