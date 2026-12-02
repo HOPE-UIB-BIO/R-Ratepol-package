@@ -44,31 +44,28 @@ util_output_warning <- function(
     msg = "'env' must be an environment"
   )
 
-  vec_names <-
-    base::names(msg)
+  # Elements without a name get "", which cli prints without a bullet
+  vec_names_given <-
+    rlang::names2(msg)
 
-  if (
-    is.null(vec_names)
-  ) {
-    vec_names <-
-      base::rep(
-        x = "",
-        times = base::length(msg)
-      )
-  }
-
-  # The bullet name of the main text gives its symbol
-  vec_names[1] <-
+  symbol_type <-
     switch(
       sel_type,
       "warning" = "!",
       "danger" = "x"
     )
 
+  # The bullet name of the main text gives its symbol
+  vec_names_bullet <-
+    c(
+      symbol_type,
+      vec_names_given[-1]
+    )
+
   msg_named <-
     stats::setNames(
       object = msg,
-      nm = vec_names
+      nm = vec_names_bullet
     )
 
   # rlang warnings, which cli_warn() signals, carry no call by default

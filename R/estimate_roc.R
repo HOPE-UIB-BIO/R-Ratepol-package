@@ -959,7 +959,7 @@ estimate_roc <- function(
       # Written out in full: cli would show 1e+12 for a large number
       rand_recommended_text <-
         base::format(
-          purrr::chuck(list_rand, "rand_recommended"),
+          x = purrr::chuck(list_rand, "rand_recommended"),
           scientific = FALSE
         )
 

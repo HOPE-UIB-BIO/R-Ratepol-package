@@ -3,8 +3,8 @@
 #' Output summary information about the input data to the console.
 #' @param data_source_check
 #' `list` with `community` (`data.frame`) and `age` (`data.frame`)
-#' elements, and optionally `age_un` (`matrix` with one column per sample,
-#' or `NULL`).
+#' elements, and optionally `age_un` (`data.frame` with one column per
+#' sample, or `NULL`).
 #' @param silent
 #' `logical`. If `TRUE`, suppress all console output.
 #' @return
@@ -23,14 +23,14 @@ check_data <- function(
     purrr::chuck(data_source_check, "age")
 
   # The element age_un is missing or NULL without age uncertainty
-  mat_age_uncertainty <-
+  data_age_uncertainty <-
     purrr::pluck(data_source_check, "age_un")
 
   assertthat::assert_that(
-    base::nrow(data_community) > 0,
-    base::ncol(data_community) >= 1,
-    base::nrow(data_age) > 0,
-    base::ncol(data_age) == 1,
+    nrow(data_community) > 0,
+    ncol(data_community) >= 1,
+    nrow(data_age) > 0,
+    ncol(data_age) == 1,
     msg = paste0(
       "Error: Object 'data_source_check' was supplied with empty elements: ",
       "'community' and 'age'"
@@ -42,19 +42,19 @@ check_data <- function(
   ) {
     # 1. Dimensions and missing values
     n_samples_community <-
-      base::nrow(data_community)
+      nrow(data_community)
 
     n_taxa <-
-      base::ncol(data_community)
+      ncol(data_community)
 
     n_samples_age <-
-      base::nrow(data_age)
+      nrow(data_age)
 
     n_na_community <-
-      base::sum(base::is.na(data_community))
+      sum(is.na(data_community))
 
     n_na_age <-
-      base::sum(base::is.na(data_age))
+      sum(is.na(data_age))
 
     util_output_comment(
       msg = paste0(
@@ -68,7 +68,7 @@ check_data <- function(
     )
 
     if (
-      is.null(mat_age_uncertainty)
+      is.null(data_age_uncertainty)
     ) {
       util_output_comment(
         msg = "{.strong Age uncertainty:} not provided."
@@ -82,10 +82,10 @@ check_data <- function(
       )
     } else {
       n_samples_age_uncertainty <-
-        base::ncol(mat_age_uncertainty)
+        ncol(data_age_uncertainty)
 
       n_na_age_uncertainty <-
-        base::sum(base::is.na(mat_age_uncertainty))
+        sum(is.na(data_age_uncertainty))
 
       util_output_comment(
         msg = paste(
@@ -105,7 +105,7 @@ check_data <- function(
 
     # 2. Summary of the data
     vec_sample_totals <-
-      base::rowSums(
+      rowSums(
         x = data_community,
         na.rm = TRUE
       )
