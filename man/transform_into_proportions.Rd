@@ -6,9 +6,7 @@
 \usage{
 transform_into_proportions(
   data_source_trans,
-  sel_method = c("proportions", "percentages"),
-  verbose = FALSE,
-  silent = FALSE
+  sel_method = c("proportions", "percentages")
 )
 }
 \arguments{
@@ -19,8 +17,6 @@ transform_into_proportions(
 \item \code{"proportions"} - values sum to 1 per sample.
 \item \code{"percentages"} - values sum to 100 per sample.
 }}
-
-\item{verbose}{\code{logical}. If \code{TRUE}, print progress messages.}
 }
 \value{
 The input \code{data.frame} with community columns replaced by the

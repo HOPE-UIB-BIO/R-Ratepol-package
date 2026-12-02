@@ -11,9 +11,7 @@ run_iteration(
   n_individuals = 150,
   tranform_to_proportions = TRUE,
   dissimilarity_coefficient = "euc",
-  time_standardisation = 500,
-  verbose = FALSE,
-  silent = FALSE
+  time_standardisation = 500
 )
 }
 \arguments{
@@ -53,11 +51,6 @@ See \code{vegan::vegdist()} for details.
 
 \item{time_standardisation}{\code{numeric}. Time unit for RoC values. RoC is reported as dissimilarity
 per \code{time_standardisation} years. Defaults to \code{bin_size} when \code{NULL}.}
-
-\item{verbose}{\code{logical}. If \code{TRUE}, print progress messages during computation.}
-
-\item{silent}{\code{logical}. If \code{TRUE}, suppress all console output (overrides
-\code{verbose}).}
 }
 \value{
 A \code{tibble} with one row per WU pair containing columns \code{Age}, \code{ROC},

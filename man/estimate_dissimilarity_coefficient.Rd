@@ -6,9 +6,7 @@
 \usage{
 estimate_dissimilarity_coefficient(
   data_source_dc,
-  dissimilarity_coefficient = "chord",
-  verbose = FALSE,
-  silent = FALSE
+  dissimilarity_coefficient = "chord"
 )
 }
 \arguments{
@@ -24,11 +22,6 @@ See \code{vegan::vegdist()} for details.
 \item \code{"gower"} - Gower's distance
 \item \code{"bray"} - Bray-Curtis dissimilarity
 }}
-
-\item{verbose}{\code{logical}. If \code{TRUE}, print progress messages during computation.}
-
-\item{silent}{\code{logical}. If \code{TRUE}, suppress all console output (overrides
-\code{verbose}).}
 }
 \value{
 \code{numeric} vector of length \code{nrow(data_source_dc) - 1} with the

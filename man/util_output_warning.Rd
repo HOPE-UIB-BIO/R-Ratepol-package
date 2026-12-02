@@ -4,11 +4,20 @@
 \alias{util_output_warning}
 \title{Signal a warning}
 \usage{
-util_output_warning(msg = "", env = parent.frame())
+util_output_warning(
+  msg = "",
+  type = c("warning", "danger"),
+  env = parent.frame()
+)
 }
 \arguments{
 \item{msg}{\code{character}. The warning, with optional cli markup; the first element
-is the main text and further named elements are bullets.}
+is the main text and further named elements are bullets. A name of the
+first element is replaced by the symbol of \code{type}.}
+
+\item{type}{\code{character}. \code{"warning"} (default, yellow \code{!}) for advice or for values
+left out, \code{"danger"} (red cross) when the function changed or ignored
+part of the input, so that the results differ from what was asked for.}
 
 \item{env}{\code{environment} in which the markup is evaluated (default = the
 environment of the calling function).}
@@ -21,7 +30,9 @@ environment of the calling function).}
 Signal a warning with the cli package. The text can use cli inline
 markup, which is evaluated in \code{env} (see \code{\link[=util_output_comment]{util_output_comment()}}), and
 named elements become bullets: \code{"i"} for information, \code{"x"} for a
-problem, \code{"!"} for a caution.
+problem, \code{"!"} for a caution. The main text starts with the symbol of
+\code{type}, as in \code{\link[cli:cli_alert_warning]{cli::cli_alert_warning()}} and \code{\link[cli:cli_alert_danger]{cli::cli_alert_danger()}},
+but the condition stays an R warning.
 }
 \seealso{
 \code{\link[=util_output_comment]{util_output_comment()}}, \code{\link[=util_output_heading]{util_output_heading()}}
