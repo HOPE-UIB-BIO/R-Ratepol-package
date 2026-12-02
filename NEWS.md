@@ -39,7 +39,7 @@
 ## Figures and website
 
 - `plot_roc()` has a new look that follows the RRatepol logo (#143): the RoC line is grey, peak points are red with a white outline instead of green, and the trend or threshold line is a darker blue. The values, axes, and layers of the figure do not change. The new colours stay distinct for readers with colour-vision deficiency, for whom the green peak points were hard to see on the grey line.
-- `plot_roc()` has a new last argument, `theme_default = FALSE`. With `theme_default = TRUE`, the figure has no package styling: it uses the ggplot2 theme of the session (the ggplot2 default, or the theme set with `ggplot2::theme_set()`) and the default ggplot2 colours of all layers, and it has no age grid lines, so it can be styled freely.
+- `plot_roc()` has a new last argument, `theme_default = FALSE`. With `theme_default = TRUE`, the figure has no package styling: it uses the ggplot2 theme of the session (the ggplot2 default, or the theme set with `ggplot2::theme_set()`) and the default ggplot2 colours of all layers, with a see-through uncertainty envelope, and it has no age grid lines, so it can be styled freely.
 - The package website uses the colours and fonts of the logo: a black navigation bar, red accents, and the JetBrains Mono and IBM Plex Sans typefaces.
 
 # RRatepol 1.3.0
