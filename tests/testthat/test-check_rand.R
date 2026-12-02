@@ -148,21 +148,27 @@ testthat::test_that(
   "check_rand() prints a summary unless silent",
   {
     # 3 of 6 assessed; at 100 runs, a and c exceed the tolerance
-    testthat::expect_message(
-      check_rand(data_source = data_mc_error_test),
+    text_messages <-
+      testthat::capture_messages(
+        check_rand(data_source = data_mc_error_test)
+      ) %>%
+      squish_condition_text()
+
+    testthat::expect_match(
+      text_messages,
       "assessed in 3 of 6 Working Units",
       fixed = TRUE
     )
 
-    testthat::expect_message(
-      check_rand(data_source = data_mc_error_test),
+    testthat::expect_match(
+      text_messages,
       "exceeds 10 % of the 95 % interval width in 2 of them",
       fixed = TRUE
     )
 
-    testthat::expect_message(
-      check_rand(data_source = data_mc_error_test),
-      "Recommended number of randomisation runs ('rand'): 800",
+    testthat::expect_match(
+      text_messages,
+      "Recommended number of randomisation runs (`rand`): 800",
       fixed = TRUE
     )
 
@@ -192,9 +198,15 @@ testthat::test_that(
         ROC_dw_mc_error = 12500
       )
 
-    testthat::expect_message(
-      check_rand(data_source = data_huge_error, tolerance = 0.5),
-      "Recommended number of randomisation runs ('rand'): 1000000000000.",
+    testthat::expect_match(
+      testthat::capture_messages(
+        check_rand(
+          data_source = data_huge_error,
+          tolerance = 0.5
+        )
+      ) %>%
+        squish_condition_text(),
+      "Recommended number of randomisation runs (`rand`): 1000000000000.",
       fixed = TRUE
     )
   }
@@ -226,6 +238,28 @@ testthat::test_that(
       check_rand(data_source = data_few_runs),
       "fewer than 100 runs",
       fixed = TRUE
+    )
+  }
+)
+
+testthat::test_that(
+  "check_rand() prints the summary and the case without an estimate",
+  {
+    testthat::expect_snapshot(
+      base::invisible(
+        check_rand(data_source = data_mc_error_test)
+      )
+    )
+
+    testthat::expect_snapshot(
+      base::invisible(
+        check_rand(
+          data_source = dplyr::filter(
+            data_mc_error_test,
+            Working_Unit %in% base::c("e", "f")
+          )
+        )
+      )
     )
   }
 )
@@ -305,9 +339,12 @@ testthat::test_that(
         ROC_dw_mc_error = 0.05
       )
 
-    testthat::expect_message(
-      check_rand(data_source = data_partial_runs),
-      "in 9 of them. Recommended number of randomisation runs ('rand'): 200",
+    testthat::expect_match(
+      testthat::capture_messages(
+        check_rand(data_source = data_partial_runs)
+      ) %>%
+        squish_condition_text(),
+      "in 9 of them. Recommended number of randomisation runs (`rand`): 200",
       fixed = TRUE
     )
   }

@@ -138,7 +138,7 @@ check_rand <- function(
       msg = paste(
         "The Monte Carlo error could not be estimated:",
         "too few runs or no randomisation.",
-        "Run estimate_roc() with at least 100 runs ('rand')."
+        "Run {.fn estimate_roc} with at least 100 runs ({.arg rand})."
       )
     )
 
@@ -162,14 +162,29 @@ check_rand <- function(
     ) %>%
     base::nrow()
 
+  n_assessed <-
+    base::sum(vec_is_assessed)
+
+  n_units <-
+    base::length(vec_is_assessed)
+
+  tolerance_percent <-
+    tolerance * 100
+
+  # Written out in full: cli would show 1e+12 for a large recommendation
+  rand_recommended_text <-
+    base::format(
+      x = rand_recommended,
+      scientific = FALSE
+    )
+
   util_output_comment(
-    msg = paste0(
-      "Monte Carlo error assessed in ", base::sum(vec_is_assessed), " of ",
-      base::length(vec_is_assessed), " Working Units. With ", n_runs_used,
-      " runs, it exceeds ", tolerance * 100, " % of the 95 % interval ",
-      "width in ", n_exceeding, " of them. Recommended number of ",
-      "randomisation runs ('rand'): ",
-      base::format(rand_recommended, scientific = FALSE), "."
+    msg = paste(
+      "Monte Carlo error assessed in {.val {n_assessed}} of",
+      "{.val {n_units}} Working Unit{?s}. With {.val {n_runs_used}} run{?s},",
+      "it exceeds {.val {tolerance_percent}} % of the 95 % interval width in",
+      "{.val {n_exceeding}} of them. Recommended number of randomisation runs",
+      "({.arg rand}): {.strong {rand_recommended_text}}."
     )
   )
 
@@ -179,7 +194,7 @@ check_rand <- function(
     util_output_comment(
       msg = paste(
         "The estimate is based on fewer than 100 runs and is unreliable;",
-        "use at least 100 runs."
+        "use at least 100 runs ({.arg rand})."
       )
     )
   }

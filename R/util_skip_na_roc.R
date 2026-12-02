@@ -56,10 +56,16 @@ util_skip_na_roc <- function(
   if (
     isFALSE(silent)
   ) {
+    n_roc_na <-
+      base::sum(vec_is_roc_na)
+
     util_output_warning(
-      msg = paste0(
-        "'ROC' contains ", base::sum(vec_is_roc_na), " value(s) of NA. ",
-        "These rows were skipped for detecting peaks and fitting trends"
+      msg = base::c(
+        "{.field ROC} contains {.val {n_roc_na}} value{?s} of {.code NA}.",
+        "i" = paste(
+          "{cli::qty(n_roc_na)}{?This row was/These rows were} skipped for",
+          "detecting peaks and fitting trends."
+        )
       )
     )
   }

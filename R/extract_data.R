@@ -45,10 +45,7 @@ extract_data <- function(
 
   if (isFALSE(silent) && isTRUE(verbose)) {
     util_output_heading(
-      paste(
-        "Data extraction started",
-        Sys.time()
-      ),
+      msg = "Data extraction",
       size = "h2"
     )
   }
@@ -65,17 +62,19 @@ extract_data <- function(
   if ("sample.id" %in% names(data_community_extract)) {
     if (isFALSE(silent)) {
       util_output_warning(
-        paste(
-          "'sample.id' was detected in 'data_community'",
-          "but 'sample_id' is prefered.",
-          "Recommend renaming your data"
+        msg = base::c(
+          paste(
+            "Column {.field sample.id} of {.arg data_source_community} was",
+            "renamed to {.field sample_id}."
+          ),
+          "i" = "Name the column {.field sample_id} to avoid this warning."
         )
       )
     }
 
     data_community_extract <-
       data_community_extract %>%
-      dplyr::rename(sample_id = .data$sample.id)
+      dplyr::rename(sample_id = "sample.id")
   }
 
   util_check_col_names(data_community_extract, "sample_id")
@@ -90,16 +89,19 @@ extract_data <- function(
   if ("sample.id" %in% names(data_age_extract)) {
     if (isFALSE(silent)) {
       util_output_warning(
-        paste(
-          "'sample.id' was detected in 'data_age' but 'sample_id' is prefered.",
-          "Recomend renaming your data"
+        msg = base::c(
+          paste(
+            "Column {.field sample.id} of {.arg data_source_age} was renamed",
+            "to {.field sample_id}."
+          ),
+          "i" = "Name the column {.field sample_id} to avoid this warning."
         )
       )
     }
 
     data_age_extract <-
       data_age_extract %>%
-      dplyr::rename(sample_id = .data$sample.id)
+      dplyr::rename(sample_id = "sample.id")
   }
 
   util_check_col_names(data_age_extract, "sample_id")
@@ -209,10 +211,11 @@ extract_data <- function(
   if (any(is.na(dat_community))) {
     if (isFALSE(silent)) {
       util_output_warning(
-        paste(
-          "Missing data has been detected in community data",
-          "and automatically replaces with '0'"
-        )
+        msg = paste(
+          "{.arg data_source_community} contains missing values, which were",
+          "replaced by 0."
+        ),
+        type = "danger"
       )
     }
 
@@ -229,10 +232,11 @@ extract_data <- function(
   if (any(is.na(dat_age$age))) {
     if (isFALSE(silent)) {
       util_output_warning(
-        paste(
-          "Missing 'age' values has detected in age data",
-          "Such levels has been filtered out"
-        )
+        msg = paste(
+          "{.arg data_source_age} contains missing ages; these samples were",
+          "removed."
+        ),
+        type = "danger"
       )
     }
 
@@ -265,12 +269,9 @@ extract_data <- function(
       silent = silent
     )
 
-    util_output_heading(
-      paste(
-        "Data extraction completed",
-        Sys.time()
-      ),
-      size = "h2"
+    util_output_comment(
+      msg = "Data extraction finished.",
+      type = "success"
     )
   }
 

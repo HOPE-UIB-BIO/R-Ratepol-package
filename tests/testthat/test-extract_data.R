@@ -122,3 +122,108 @@ testthat::test_that(
     )
   }
 )
+
+# ================================================================ #
+# 3. Warnings                                                      #
+# ================================================================ #
+
+testthat::test_that(
+  "extract_data() renames sample.id with a warning",
+  {
+    data_community_renamed <-
+      purrr::chuck(RRatepol::example_data, "pollen_data", 1) %>%
+      dplyr::rename(sample.id = "sample_id")
+
+    data_age_renamed <-
+      purrr::chuck(RRatepol::example_data, "sample_age", 1) %>%
+      dplyr::rename(sample.id = "sample_id")
+
+    text_warnings <-
+      testthat::capture_warnings(
+        extract_data(
+          data_community_extract = data_community_renamed,
+          data_age_extract = data_age_renamed
+        )
+      ) %>%
+      squish_condition_text()
+
+    testthat::expect_match(
+      text_warnings,
+      base::paste(
+        "Column sample.id of `data_source_community` was renamed to",
+        "sample_id. i Name the column sample_id to avoid this warning."
+      ),
+      fixed = TRUE
+    )
+
+    testthat::expect_match(
+      text_warnings,
+      "! Column sample.id of `data_source_age` was renamed to sample_id.",
+      fixed = TRUE
+    )
+  }
+)
+
+testthat::test_that(
+  "extract_data() warns about missing values in community and age data",
+  {
+    data_community_na <-
+      purrr::chuck(RRatepol::example_data, "pollen_data", 1)
+
+    data_community_na[2, 3] <- NA
+
+    data_age_na <-
+      purrr::chuck(RRatepol::example_data, "sample_age", 1)
+
+    data_age_na[4, "age"] <- NA
+
+    text_warnings <-
+      testthat::capture_warnings(
+        extract_data(
+          data_community_extract = data_community_na,
+          data_age_extract = data_age_na
+        )
+      ) %>%
+      squish_condition_text()
+
+    testthat::expect_match(
+      text_warnings,
+      base::paste(
+        "x `data_source_community` contains missing values, which were",
+        "replaced by 0."
+      ),
+      fixed = TRUE
+    )
+
+    testthat::expect_match(
+      text_warnings,
+      "x `data_source_age` contains missing ages; these samples were removed.",
+      fixed = TRUE
+    )
+  }
+)
+
+testthat::test_that(
+  "extract_data() with silent = TRUE does not warn",
+  {
+    data_community_na <-
+      purrr::chuck(RRatepol::example_data, "pollen_data", 1) %>%
+      dplyr::rename(sample.id = "sample_id")
+
+    data_community_na[2, 3] <- NA
+
+    data_age_na <-
+      purrr::chuck(RRatepol::example_data, "sample_age", 1) %>%
+      dplyr::rename(sample.id = "sample_id")
+
+    data_age_na[4, "age"] <- NA
+
+    testthat::expect_no_warning(
+      extract_data(
+        data_community_extract = data_community_na,
+        data_age_extract = data_age_na,
+        silent = TRUE
+      )
+    )
+  }
+)

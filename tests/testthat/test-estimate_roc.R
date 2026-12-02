@@ -1175,7 +1175,7 @@ testthat::test_that(
             )
           )
         ),
-        "with low number of replication. Recommend to increase 'rand'",
+        "Increase `rand` to at least 100.",
         fixed = TRUE
       )
     )
@@ -1202,7 +1202,7 @@ testthat::test_that(
           )
         )
       ),
-      "'age_uncertainty' is not used with 'rand' = NULL",
+      "x `age_uncertainty` is not used with `rand = NULL`",
       fixed = TRUE
     )
   }
@@ -1254,7 +1254,7 @@ testthat::test_that(
           )
         )
       ),
-      "'age_uncertainty' was selected to be used with low number",
+      "`age_uncertainty` is used with only 4 runs.",
       fixed = TRUE
     )
   }
@@ -1493,11 +1493,11 @@ testthat::test_that(
           base::any(
             base::grepl(
               base::paste0(
-                "in at least 10 % of the assessed Working Units. About ",
+                "in at least 10 % of the assessed Working Units. i About ",
                 purrr::chuck(.x, "rand_recommended"),
-                " randomisation runs ('rand') are recommended"
+                " randomisation runs (`rand`) are recommended"
               ),
-              vec_warnings,
+              squish_condition_text(vec_warnings),
               fixed = TRUE
             )
           )
@@ -1674,9 +1674,9 @@ testthat::test_that(
               base::paste0(
                 "About ",
                 base::format(rand_recommended, scientific = FALSE),
-                " randomisation runs ('rand') are recommended"
+                " randomisation runs (`rand`) are recommended"
               ),
-              vec_warnings,
+              squish_condition_text(vec_warnings),
               fixed = TRUE
             )
           )
@@ -2372,6 +2372,371 @@ testthat::test_that(
     testthat::expect_identical(
       vec_kind_after,
       c("Wichmann-Hill", "Box-Muller", "Rounding")
+    )
+  }
+)
+
+# ================================================================ #
+# 10. Console output                                               #
+# ================================================================ #
+
+# Time stamps, run time, and the progress bar are scrubbed, because they
+#    change from run to run
+testthat::test_that(
+  "estimate_roc() reports its settings and warnings",
+  {
+    testthat::expect_snapshot(
+      base::invisible(
+        estimate_roc(
+          data_source_community =
+            purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+          data_source_age =
+            purrr::chuck(RRatepol::example_data, "sample_age", 1),
+          working_units = "MW",
+          bin_selection = "random",
+          standardise = TRUE,
+          n_individuals = 150,
+          time_standardisation = 250,
+          rand = 10,
+          use_parallel = FALSE,
+          seed = 900723
+        )
+      ),
+      transform = scrub_console_output
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() with verbose = TRUE reports each step",
+  {
+    testthat::expect_snapshot(
+      base::invisible(
+        estimate_roc(
+          data_source_community =
+            purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+          data_source_age =
+            purrr::chuck(RRatepol::example_data, "sample_age", 1),
+          smooth_method = "grim",
+          working_units = "levels",
+          rand = NULL,
+          use_parallel = FALSE,
+          verbose = TRUE
+        )
+      ),
+      transform = scrub_console_output
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() reports the first sample of each bin",
+  {
+    text_messages <-
+      testthat::capture_messages(
+        utils::capture.output(
+          estimate_roc(
+            data_source_community =
+              purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+            data_source_age =
+              purrr::chuck(RRatepol::example_data, "sample_age", 1),
+            working_units = "bins",
+            bin_selection = "first",
+            use_parallel = FALSE
+          )
+        )
+      ) %>%
+      squish_condition_text()
+
+    testthat::expect_match(
+      text_messages,
+      "Bin selection: the first sample in each bin.",
+      fixed = TRUE
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() with verbose = TRUE says when rand is not needed",
+  {
+    text_messages <-
+      testthat::capture_messages(
+        utils::capture.output(
+          estimate_roc(
+            data_source_community =
+              purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+            data_source_age =
+              purrr::chuck(RRatepol::example_data, "sample_age", 1),
+            working_units = "levels",
+            rand = 10,
+            use_parallel = FALSE,
+            verbose = TRUE
+          )
+        )
+      ) %>%
+      squish_condition_text()
+
+    testthat::expect_match(
+      text_messages,
+      base::paste(
+        "Randomisation is not needed with these settings; `rand` was set",
+        "to `NULL`."
+      ),
+      fixed = TRUE
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() warns that proportions are not used for one taxon",
+  {
+    data_one_taxon <-
+      purrr::chuck(RRatepol::example_data, "pollen_data", 1) %>%
+      dplyr::select(1:2)
+
+    text_warnings <-
+      testthat::capture_warnings(
+        utils::capture.output(
+          base::suppressMessages(
+            estimate_roc(
+              data_source_community = data_one_taxon,
+              data_source_age =
+                purrr::chuck(RRatepol::example_data, "sample_age", 1),
+              working_units = "levels",
+              use_parallel = FALSE
+            )
+          )
+        )
+      ) %>%
+      squish_condition_text()
+
+    testthat::expect_match(
+      text_warnings,
+      base::paste(
+        "x The community data contain only one taxon, so proportions would",
+        "give RoC values of zero. i `tranform_to_proportions` was set to",
+        "`FALSE`."
+      ),
+      fixed = TRUE
+    )
+  }
+)
+
+# With silent = FALSE and verbose = TRUE, the three settings together
+#    give every message and warning of estimate_roc() and extract_data(),
+#    except the Monte Carlo warning, which the next test covers
+testthat::test_that(
+  "estimate_roc() with silent = TRUE prints nothing",
+  {
+    data_community_renamed <-
+      purrr::chuck(RRatepol::example_data, "pollen_data", 1) %>%
+      dplyr::rename(sample.id = "sample_id")
+
+    data_community_renamed[2, 3] <- NA
+
+    data_age_renamed <-
+      purrr::chuck(RRatepol::example_data, "sample_age", 1) %>%
+      dplyr::rename(sample.id = "sample_id")
+
+    data_age_renamed[4, "age"] <- NA
+
+    testthat::expect_silent(
+      estimate_roc(
+        data_source_community = data_community_renamed,
+        data_source_age = data_age_renamed,
+        age_uncertainty =
+          purrr::chuck(RRatepol::example_data, "age_uncertainty", 1),
+        smooth_method = "grim",
+        working_units = "MW",
+        bin_selection = "random",
+        standardise = TRUE,
+        n_individuals = 150,
+        time_standardisation = 250,
+        rand = 10,
+        use_parallel = FALSE,
+        seed = 900723,
+        verbose = TRUE,
+        silent = TRUE
+      )
+    )
+
+    # One taxon, and age uncertainty that a single run does not use
+    data_one_taxon <-
+      purrr::chuck(RRatepol::example_data, "pollen_data", 1) %>%
+      dplyr::select(1:2)
+
+    testthat::expect_silent(
+      estimate_roc(
+        data_source_community = data_one_taxon,
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        age_uncertainty =
+          purrr::chuck(RRatepol::example_data, "age_uncertainty", 1),
+        working_units = "levels",
+        rand = NULL,
+        use_parallel = FALSE,
+        verbose = TRUE,
+        silent = TRUE
+      )
+    )
+
+    # Selective binning with the first sample, which needs no randomisation
+    testthat::expect_silent(
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        working_units = "bins",
+        bin_selection = "first",
+        rand = 10,
+        use_parallel = FALSE,
+        verbose = TRUE,
+        silent = TRUE
+      )
+    )
+  }
+)
+
+# The mocked runs are those that give the Monte Carlo warning in
+#    "estimate_roc() warns with the recommendation of check_rand()"
+testthat::test_that(
+  "estimate_roc() with silent = TRUE hides the Monte Carlo warning",
+  {
+    vec_roc <-
+      stats::qlnorm(
+        p = stats::ppoints(n = 150),
+        meanlog = 0,
+        sdlog = 1.5
+      )
+
+    index_run <- 0
+
+    testthat::local_mocked_bindings(
+      run_iteration = function(data_source_run, ...) {
+        index_run <<- index_run + 1
+
+        tibble::tibble(
+          label = "a",
+          res_age = 100,
+          roc = vec_roc[index_run]
+        )
+      }
+    )
+
+    testthat::expect_silent(
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        working_units = "levels",
+        standardise = TRUE,
+        rand = 150,
+        silent = TRUE
+      )
+    )
+  }
+)
+
+# With several runs, the settings of the runs are named once, before the
+#    progress bar, not in each run
+testthat::test_that(
+  "estimate_roc() with verbose = TRUE names the run settings once",
+  {
+    list_expected <-
+      base::list(
+        "euc" = "Euclidean distance",
+        "euc.sd" = "standardised Euclidean distance",
+        "chord" = "chord distance",
+        "chisq" = "chi-squared coefficient",
+        "gower" = "Gower's distance",
+        "bray" = "Bray-Curtis dissimilarity"
+      )
+
+    purrr::iwalk(
+      .x = list_expected,
+      .f = ~ {
+        sel_name <- .x
+        sel_coefficient <- .y
+
+        vec_messages <-
+          testthat::capture_messages(
+            utils::capture.output(
+              base::suppressWarnings(
+                estimate_roc(
+                  data_source_community =
+                    purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+                  data_source_age =
+                    purrr::chuck(RRatepol::example_data, "sample_age", 1),
+                  working_units = "MW",
+                  dissimilarity_coefficient = sel_coefficient,
+                  rand = 2,
+                  use_parallel = FALSE,
+                  seed = 900723,
+                  verbose = TRUE
+                )
+              )
+            )
+          )
+
+        testthat::expect_identical(
+          base::sum(
+            base::grepl(
+              pattern = base::paste0(
+                "Dissimilarity coefficient: ",
+                sel_name,
+                "."
+              ),
+              x = vec_messages,
+              fixed = TRUE
+            )
+          ),
+          1L
+        )
+
+        testthat::expect_identical(
+          base::sum(
+            base::grepl(
+              pattern = "Converting the community data to proportions.",
+              x = vec_messages,
+              fixed = TRUE
+            )
+          ),
+          1L
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() with verbose = TRUE mentions proportions only if used",
+  {
+    vec_messages <-
+      testthat::capture_messages(
+        utils::capture.output(
+          estimate_roc(
+            data_source_community =
+              purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+            data_source_age =
+              purrr::chuck(RRatepol::example_data, "sample_age", 1),
+            working_units = "levels",
+            tranform_to_proportions = FALSE,
+            use_parallel = FALSE,
+            verbose = TRUE
+          )
+        )
+      )
+
+    testthat::expect_false(
+      base::any(
+        base::grepl(
+          pattern = "proportions",
+          x = vec_messages,
+          fixed = TRUE
+        )
+      )
     )
   }
 )

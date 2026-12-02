@@ -7,7 +7,6 @@
 #' \item `"proportions"` - values sum to 1 per sample.
 #' \item `"percentages"` - values sum to 100 per sample.
 #' }
-#' @param verbose `logical`. If `TRUE`, print progress messages.
 #' @description
 #' Transform community count data into proportions or percentages.
 #' @return
@@ -16,9 +15,7 @@
 #' @keywords internal
 transform_into_proportions <- function(
   data_source_trans,
-  sel_method = c("proportions", "percentages"),
-  verbose = FALSE,
-  silent =FALSE
+  sel_method = c("proportions", "percentages")
 ) {
   util_check_class(data_source_trans, "data.frame")
 
@@ -40,16 +37,6 @@ transform_into_proportions <- function(
   )
 
   sel_method <- match.arg(sel_method)
-
-  util_check_class(verbose, "logical")
-
-  util_check_class(silent, "logical")
-
-  if (isFALSE(silent) && isTRUE(verbose)) {
-    util_output_comment(
-      "Community data values are being converted to proportions"
-    )
-  }
 
   data_com <-
     subset_community(data_source_trans)

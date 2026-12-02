@@ -160,7 +160,7 @@ testthat::test_that(
       util_skip_na_roc(
         data_source = data_source
       ),
-      "'ROC' contains 2 value\\(s\\) of NA"
+      "ROC contains 2 values of `NA`"
     )
   }
 )

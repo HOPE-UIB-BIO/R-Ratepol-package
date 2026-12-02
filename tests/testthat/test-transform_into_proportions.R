@@ -42,8 +42,7 @@ testthat::test_that(
     result <-
       transform_into_proportions(
         data_source_trans = data_input,
-        sel_method = "proportions",
-        silent = TRUE
+        sel_method = "proportions"
       )
 
     testthat::expect_s3_class(result, "data.frame")
@@ -79,8 +78,7 @@ testthat::test_that(
     result <-
       transform_into_proportions(
         data_source_trans = data_input,
-        sel_method = "percentages",
-        silent = TRUE
+        sel_method = "percentages"
       )
 
     testthat::expect_s3_class(result, "data.frame")

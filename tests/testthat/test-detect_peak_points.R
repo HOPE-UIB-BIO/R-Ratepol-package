@@ -251,7 +251,7 @@ testthat::test_that(
 
         testthat::expect_match(
           vec_warnings,
-          "'ROC' contains [0-9]+ value\\(s\\) of zero"
+          "ROC contains [0-9]+ values? of zero"
         )
 
         testthat::expect_equal(
@@ -485,7 +485,7 @@ testthat::test_that(
 
         testthat::expect_match(
           vec_warnings,
-          "'ROC' contains 1 value\\(s\\) of NA"
+          "ROC contains 1 value of `NA`"
         )
 
         testthat::expect_equal(
@@ -656,13 +656,13 @@ testthat::test_that(
 
         testthat::expect_match(
           vec_warnings,
-          "'ROC' contains 1 value\\(s\\) of NA",
+          "ROC contains 1 value of `NA`",
           all = FALSE
         )
 
         testthat::expect_match(
           vec_warnings,
-          "'ROC' contains [0-9]+ value\\(s\\) of zero",
+          "ROC contains [0-9]+ values? of zero",
           all = FALSE
         )
       }

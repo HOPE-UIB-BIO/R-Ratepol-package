@@ -27,9 +27,7 @@ run_iteration <- function(
   n_individuals = 150,
   tranform_to_proportions = TRUE,
   dissimilarity_coefficient = "euc",
-  time_standardisation = 500,
-  verbose = FALSE,
-  silent = FALSE
+  time_standardisation = 500
 ) {
   util_check_class(data_source_run, "list")
 
@@ -45,13 +43,6 @@ run_iteration <- function(
   assertthat::assert_that(
     base::length(tranform_to_proportions) == 1,
     msg = "'tranform_to_proportions' must be a single TRUE or FALSE"
-  )
-
-  util_check_class(verbose, "logical")
-
-  assertthat::assert_that(
-    base::length(verbose) == 1,
-    msg = "'verbose' must be a single TRUE or FALSE"
   )
 
   assertthat::assert_that(
@@ -154,9 +145,7 @@ run_iteration <- function(
     data_sd_prop <-
       transform_into_proportions(
         data_source_trans = data_sd,
-        sel_method = "proportions",
-        verbose = verbose,
-        silent = silent
+        sel_method = "proportions"
       )
   } else {
     data_sd_prop <-
@@ -171,9 +160,7 @@ run_iteration <- function(
   dc_res <-
     estimate_dissimilarity_coefficient(
       data_source_dc = data_sd_prop,
-      dissimilarity_coefficient = dissimilarity_coefficient,
-      verbose = verbose,
-      silent = silent
+      dissimilarity_coefficient = dissimilarity_coefficient
     )
 
   #----------------------------------------------------------#
