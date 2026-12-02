@@ -9,7 +9,7 @@ testthat::test_that(
       .x = base::list(NULL, 1, base::character(0)),
       .f = ~ testthat::expect_error(
         util_output_warning(msg = .x),
-        "'msg' must be a character vector with at least one value"
+        "^`msg` must be a character vector with at least one value[.]$"
       )
     )
   }
@@ -23,7 +23,7 @@ testthat::test_that(
         msg = "Text",
         env = "global"
       ),
-      "'env' must be an environment"
+      "^`env` must be an environment[.]$"
     )
   }
 )

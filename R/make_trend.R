@@ -37,24 +37,41 @@ make_trend <-
 
         # The fitted values must match the rows of data_source, but the
         #    models drop rows with NA
-        assertthat::assert_that(
-            !base::anyNA(dplyr::pull(data_source, "ROC")),
-            msg = "'ROC' must not contain NA; remove those rows first"
+        n_roc_na <-
+            base::sum(
+                base::is.na(
+                    dplyr::pull(data_source, "ROC")
+                )
+            )
+
+        util_check_condition(
+            condition = n_roc_na == 0,
+            msg = c(
+                paste(
+                    "{.arg data_source} must not contain {.code NA} in",
+                    "{.field ROC}."
+                ),
+                "x" = paste(
+                    "{.field ROC} has {.val {n_roc_na}} value{?s} of",
+                    "{.code NA}."
+                ),
+                "i" = "Remove those rows first."
+            )
         )
 
         util_check_class(sel_method, "character")
 
         util_check_vector_values(sel_method, c("linear", "non_linear"))
 
-        assertthat::assert_that(
-            base::length(sel_method) == 1,
-            msg = "'sel_method' must be a single value"
+        util_check_condition(
+            condition = base::length(sel_method) == 1,
+            msg = c(
+                "{.arg sel_method} must be a single value.",
+                "x" = "It has length {.val {base::length(sel_method)}}."
+            )
         )
 
-        assertthat::assert_that(
-            isTRUE(silent) || isFALSE(silent),
-            msg = "'silent' must be a single TRUE or FALSE"
-        )
+        util_check_flag(silent)
 
         sel_method <- match.arg(sel_method)
 

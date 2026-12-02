@@ -28,7 +28,7 @@ testthat::test_that(
             sel_method = "trend_linear",
             sd_threshold = 2
           ),
-          "'data_source' must be one of the following: 'data.frame'"
+          "^`data_source` must be of class <data.frame>, not <.+>[.]$"
         )
       }
     )
@@ -44,7 +44,7 @@ testthat::test_that(
         sel_method = "trend_linear",
         sd_threshold = 2
       ),
-      "'data_source' must contains following columns: 'ROC'"
+      "^`data_source` must contain the column ROC[.]\nx ROC is missing[.]$"
     )
   }
 )
@@ -68,7 +68,7 @@ testthat::test_that(
             sel_method = bad_method,
             sd_threshold = 2
           ),
-          "'sel_method' must be one of the following: 'character'"
+          "^`sel_method` must be of class <character>, not <.+>[.]$"
         )
       }
     )
@@ -87,7 +87,11 @@ testthat::test_that(
         sel_method = "my_method",
         sd_threshold = 2
       ),
-      "'sel_method' must contains one of the following values"
+      base::paste0(
+        "^`sel_method` must be one of \"trend_linear\", ",
+        "\"trend_non_linear\", \"threshold\", \"GAM_deriv\" or \"SNI\", ",
+        "not \"my_method\"[.]$"
+      )
     )
   }
 )
@@ -127,9 +131,33 @@ testthat::test_that(
             data_source = data_source,
             sel_method = "trend_linear",
             sd_threshold = bad_val
-          )
+          ),
+          "^`sd_threshold` must be of class <numeric>, not <.+>[.]$"
         )
       }
+    )
+
+    purrr::walk(
+      .x = base::list(0, -1, NA_real_),
+      .f = function(bad_val) {
+        testthat::expect_error(
+          detect_peak_points(
+            data_source = data_source,
+            sel_method = "trend_linear",
+            sd_threshold = bad_val
+          ),
+          "^`sd_threshold` must be above zero, not (0|-1|NA)[.]$"
+        )
+      }
+    )
+
+    testthat::expect_error(
+      detect_peak_points(
+        data_source = data_source,
+        sel_method = "trend_linear",
+        sd_threshold = base::c(1, 2)
+      ),
+      "^`sd_threshold` must be a single number above zero[.]$"
     )
   }
 )
@@ -349,9 +377,27 @@ testthat::test_that(
             sel_method = "trend_linear",
             silent = bad_input
           ),
-          "'silent' must be a single TRUE or FALSE"
+          "^`silent` must be (a single )?`TRUE` or `FALSE`(, not .+)?[.]$"
         )
       }
+    )
+
+    testthat::expect_error(
+      detect_peak_points(
+        data_source = data_source,
+        sel_method = "trend_linear",
+        silent = NA
+      ),
+      "^`silent` must be `TRUE` or `FALSE`, not NA[.]$"
+    )
+
+    testthat::expect_error(
+      detect_peak_points(
+        data_source = data_source,
+        sel_method = "trend_linear",
+        silent = "no"
+      ),
+      "^`silent` must be `TRUE` or `FALSE`, not \"no\"[.]$"
     )
   }
 )
@@ -427,7 +473,7 @@ testthat::test_that(
         sd_threshold = -1,
         silent = TRUE
       ),
-      "'sd_threshold' must be bigger than 0"
+      "^`sd_threshold` must be above zero, not -1[.]$"
     )
 
     data_zero <-
@@ -439,7 +485,10 @@ testthat::test_that(
         sel_method = "trend_linear",
         silent = TRUE
       ),
-      "'ROC' must contain at least one value above zero to fit a trend"
+      base::paste0(
+        "^`data_source` must contain at least one value of ROC above zero[.]\n",
+        "i Without such a value, a trend cannot be fitted[.]$"
+      )
     )
   }
 )
@@ -694,7 +743,10 @@ testthat::test_that(
             sel_method = sel_method,
             silent = TRUE
           ),
-          "'ROC' must contain at least one value that is not NA"
+          base::paste0(
+          "^`data_source` must contain at least one value of ROC that is ",
+          "not `NA`[.]$"
+        )
         )
       }
     )

@@ -70,6 +70,8 @@ plot_roc <- function(
     c("Age", "ROC", "ROC_up", "ROC_dw")
   )
 
+  util_check_flag(silent)
+
   util_check_class(age_threshold, c("NULL", "numeric"))
 
   if (isTRUE(is.null(age_threshold))) {
@@ -105,17 +107,7 @@ plot_roc <- function(
     roc_threshold <- max(data_source$ROC_up)
   }
 
-  util_check_class(peaks, "logical")
-
-  assertthat::assert_that(
-    base::length(peaks) == 1,
-    msg = "'peaks' must be a single value"
-  )
-
-  assertthat::assert_that(
-    !base::is.na(peaks),
-    msg = "'peaks' must not be NA"
-  )
+  util_check_flag(peaks)
 
   util_check_class(trend, c("NULL", "character"))
 

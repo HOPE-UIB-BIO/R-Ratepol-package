@@ -53,14 +53,28 @@ detect_sni <-
     # Data setup
     ages <- CharData[, 1]
 
-    assertthat::assert_that(
-      !base::any(base::is.na(CharData[, 2])),
-      msg = "ROC values in 'CharData' column 2 must not contain NAs"
+    n_na_column_2 <-
+      base::sum(base::is.na(CharData[, 2]))
+
+    util_check_condition(
+      condition = n_na_column_2 == 0,
+      msg = c(
+        "{.arg CharData} must not contain {.code NA} in its second column.",
+        "x" = "Column 2 has {.val {n_na_column_2}} value{?s} of {.code NA}.",
+        "i" = "The second column holds the RoC values."
+      )
     )
 
-    assertthat::assert_that(
-      !base::any(base::is.na(CharData[, 3])),
-      msg = "Prediction values in 'CharData' column 3 must not contain NAs"
+    n_na_column_3 <-
+      base::sum(base::is.na(CharData[, 3]))
+
+    util_check_condition(
+      condition = n_na_column_3 == 0,
+      msg = c(
+        "{.arg CharData} must not contain {.code NA} in its third column.",
+        "x" = "Column 3 has {.val {n_na_column_3}} value{?s} of {.code NA}.",
+        "i" = "The third column holds the predicted values."
+      )
     )
 
     CHAR <- CharData[, 2]

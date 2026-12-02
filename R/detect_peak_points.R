@@ -108,6 +108,8 @@ detect_peak_points <-
 
     util_check_col_names(data_source, "ROC")
 
+    util_check_flag(silent)
+
     util_check_class(sel_method, "character")
 
     util_check_vector_values(
@@ -122,14 +124,19 @@ detect_peak_points <-
 
     util_check_class(sd_threshold, "numeric")
 
-    assertthat::assert_that(
-      sd_threshold > 0,
-      msg = "'sd_threshold' must be bigger than 0"
-    )
+    if (
+      length(sd_threshold) == 1
+    ) {
+      msg_sd_threshold <-
+        "{.arg sd_threshold} must be above zero, not {.val {sd_threshold}}."
+    } else {
+      msg_sd_threshold <-
+        "{.arg sd_threshold} must be a single number above zero."
+    }
 
-    assertthat::assert_that(
-      isTRUE(silent) || isFALSE(silent),
-      msg = "'silent' must be a single TRUE or FALSE"
+    util_check_condition(
+      condition = isTRUE(sd_threshold > 0),
+      msg = msg_sd_threshold
     )
 
     # Peaks are detected from the rows whose RoC is not NA; the skipped

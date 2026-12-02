@@ -12,7 +12,7 @@ testthat::test_that(
           util_skip_na_roc(
             data_source = bad_input
           ),
-          "'data_source' must be one of the following: 'data.frame'"
+          "^`data_source` must be of class <data.frame>, not <.+>[.]$"
         )
       }
     )
@@ -26,7 +26,7 @@ testthat::test_that(
       util_skip_na_roc(
         data_source = base::data.frame(Age = base::c(100, 200))
       ),
-      "'data_source' must contains following columns: 'ROC'"
+      "^`data_source` must contain the column ROC[.]\nx ROC is missing[.]$"
     )
   }
 )
@@ -41,7 +41,10 @@ testthat::test_that(
           Age = base::c(100, 200)
         )
       ),
-      "'ROC' must contain at least one value that is not NA"
+      base::paste0(
+        "^`data_source` must contain at least one value of ROC that is not ",
+        "`NA`[.]$"
+      )
     )
   }
 )
@@ -57,7 +60,7 @@ testthat::test_that(
             data_source = base::data.frame(ROC = base::c(0.2, 0.4)),
             silent = bad_input
           ),
-          "'silent' must be a single TRUE or FALSE"
+          "^`silent` must be (a single )?`TRUE` or `FALSE`(, not .+)?[.]$"
         )
       }
     )
