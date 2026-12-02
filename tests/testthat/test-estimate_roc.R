@@ -21,7 +21,8 @@ testthat::test_that(
   {
     testthat::expect_error(
       estimate_roc(
-        data_source_community = RRatepol::example_data$pollen_data[[1]],
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
         data_source_age = ,
         silent = TRUE
       ),
@@ -453,9 +454,9 @@ testthat::test_that(
         testthat::expect_error(
           estimate_roc(
             data_source_community =
-              RRatepol::example_data$pollen_data[[1]],
+              purrr::chuck(RRatepol::example_data, "pollen_data", 1),
             data_source_age =
-              RRatepol::example_data$sample_age[[1]],
+              purrr::chuck(RRatepol::example_data, "sample_age", 1),
             verbose = bad_input,
             silent = TRUE
           ),
@@ -478,9 +479,9 @@ testthat::test_that(
         testthat::expect_error(
           estimate_roc(
             data_source_community =
-              RRatepol::example_data$pollen_data[[1]],
+              purrr::chuck(RRatepol::example_data, "pollen_data", 1),
             data_source_age =
-              RRatepol::example_data$sample_age[[1]],
+              purrr::chuck(RRatepol::example_data, "sample_age", 1),
             silent = bad_input
           ),
           base::paste0(
@@ -493,9 +494,9 @@ testthat::test_that(
     testthat::expect_error(
       estimate_roc(
         data_source_community =
-          RRatepol::example_data$pollen_data[[1]],
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
         data_source_age =
-          RRatepol::example_data$sample_age[[1]],
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
         silent = base::c(TRUE, FALSE)
       ),
       "^`silent` must be a single `TRUE` or `FALSE`[.]$"
@@ -569,20 +570,18 @@ testthat::test_that(
   {
     purrr::walk(
       .x = base::c("m.avg", "grim", "age.w"),
-      .f = function(sel_method) {
-        testthat::expect_error(
-          estimate_roc(
-            data_source_community =
-              RRatepol::example_data$pollen_data[[1]],
-            data_source_age =
-              RRatepol::example_data$sample_age[[1]],
-            smooth_method = sel_method,
-            smooth_n_points = 4,
-            silent = TRUE
-          ),
-          "^`smooth_n_points` must be odd, not 4[.]$"
-        )
-      }
+      .f = ~ testthat::expect_error(
+        estimate_roc(
+          data_source_community =
+            purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+          data_source_age =
+            purrr::chuck(RRatepol::example_data, "sample_age", 1),
+          smooth_method = .x,
+          smooth_n_points = 4,
+          silent = TRUE
+        ),
+        "^`smooth_n_points` must be odd, not 4[.]$"
+      )
     )
   }
 )
@@ -593,9 +592,9 @@ testthat::test_that(
     testthat::expect_error(
       estimate_roc(
         data_source_community =
-          RRatepol::example_data$pollen_data[[1]],
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
         data_source_age =
-          RRatepol::example_data$sample_age[[1]],
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
         smooth_method = "grim",
         smooth_n_max = 8,
         silent = TRUE
@@ -611,9 +610,9 @@ testthat::test_that(
     testthat::expect_error(
       estimate_roc(
         data_source_community =
-          RRatepol::example_data$pollen_data[[1]],
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
         data_source_age =
-          RRatepol::example_data$sample_age[[1]],
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
         smooth_method = "grim",
         smooth_n_points = 11,
         smooth_n_max = 9,
@@ -623,6 +622,37 @@ testthat::test_that(
         "^`smooth_n_max` must be larger than `smooth_n_points`[.]",
         "\nx `smooth_n_max` is 9 and `smooth_n_points` is 11[.]$"
       )
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() errors when smooth_n_points or smooth_n_max is a vector",
+  {
+    testthat::expect_error(
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        smooth_method = "m.avg",
+        smooth_n_points = base::c(3, 5),
+        silent = TRUE
+      ),
+      "^`smooth_n_points` must be a single number[.]\nx It has length 2[.]$"
+    )
+
+    testthat::expect_error(
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        smooth_method = "grim",
+        smooth_n_max = base::c(9, 11),
+        silent = TRUE
+      ),
+      "^`smooth_n_max` must be a single number[.]\nx It has length 2[.]$"
     )
   }
 )
@@ -1903,9 +1933,9 @@ testthat::test_that(
         -2^31
       ),
       .y = base::c(
-        "^`seed` must be of class <NULL>, <numeric> or <integer>, not ",
-        "^`seed` must be of class <NULL>, <numeric> or <integer>, not ",
-        "^`seed` must be of class <NULL>, <numeric> or <integer>, not ",
+        "^`seed` must be of class <NULL>, <numeric>, or <integer>, not ",
+        "^`seed` must be of class <NULL>, <numeric>, or <integer>, not ",
+        "^`seed` must be of class <NULL>, <numeric>, or <integer>, not ",
         "^`seed` must be a single whole number[.]$",
         "^`seed` must be a single whole number[.]$",
         "^`seed` must be a whole number, not NA[.]$",

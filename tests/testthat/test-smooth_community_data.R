@@ -34,8 +34,8 @@ testthat::test_that(
     data_no_rows <-
       data_source_smooth
 
-    data_no_rows$community <-
-      data_source_smooth$community[0, , drop = FALSE]
+    data_no_rows[["community"]] <-
+      purrr::chuck(data_source_smooth, "community")[0, , drop = FALSE]
 
     testthat::expect_error(
       smooth_community_data(
@@ -51,8 +51,8 @@ testthat::test_that(
     data_no_cols <-
       data_source_smooth
 
-    data_no_cols$community <-
-      data_source_smooth$community[, 0, drop = FALSE]
+    data_no_cols[["community"]] <-
+      purrr::chuck(data_source_smooth, "community")[, 0, drop = FALSE]
 
     testthat::expect_error(
       smooth_community_data(
@@ -69,8 +69,8 @@ testthat::test_that(
     data_rownames <-
       data_source_smooth
 
-    base::rownames(data_rownames$age) <-
-      base::rev(base::rownames(data_rownames$age))
+    base::rownames(data_rownames[["age"]]) <-
+      base::rev(base::rownames(purrr::chuck(data_rownames, "age")))
 
     testthat::expect_error(
       smooth_community_data(
@@ -87,8 +87,8 @@ testthat::test_that(
     data_character <-
       data_source_smooth
 
-    data_character$community[[1]] <-
-      base::as.character(data_character$community[[1]])
+    data_character[["community"]][[1]] <-
+      base::as.character(purrr::chuck(data_character, "community", 1))
 
     testthat::expect_error(
       smooth_community_data(
@@ -105,7 +105,7 @@ testthat::test_that(
     data_na_community <-
       data_source_smooth
 
-    data_na_community$community[1, 1] <-
+    data_na_community[["community"]][1, 1] <-
       NA_real_
 
     testthat::expect_error(
@@ -122,7 +122,7 @@ testthat::test_that(
     data_na_age <-
       data_source_smooth
 
-    data_na_age$age[1:2, "age"] <-
+    data_na_age[["age"]][1:2, "age"] <-
       NA_real_
 
     testthat::expect_error(
@@ -140,8 +140,8 @@ testthat::test_that(
     data_unsorted <-
       data_source_smooth
 
-    data_unsorted$age$age <-
-      base::rev(data_unsorted$age$age)
+    data_unsorted[["age"]][["age"]] <-
+      base::rev(purrr::chuck(data_unsorted, "age", "age"))
 
     testthat::expect_error(
       smooth_community_data(

@@ -376,7 +376,7 @@ testthat::test_that(
         trend = "my_trend"
       ),
       base::paste0(
-        "^`trend` must be one of \"threshold\", \"trend_linear\" or ",
+        "^`trend` must be one of \"threshold\", \"trend_linear\", or ",
         "\"trend_non_linear\", not \"my_trend\"[.]$"
       )
     )

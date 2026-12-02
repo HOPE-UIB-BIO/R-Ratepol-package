@@ -61,5 +61,7 @@ util_check_condition <- function(
     )
   }
 
-  return(invisible(TRUE))
+  res <- TRUE
+
+  return(invisible(res))
 }

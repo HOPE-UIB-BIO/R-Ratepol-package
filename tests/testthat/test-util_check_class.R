@@ -74,17 +74,20 @@ testthat::test_that(
   "util_check_class() names the calling function in the error",
   {
     check_numeric <- function(value) {
-      util_check_class(value, "numeric")
+      util_check_class(
+        x = value,
+        sel_class = "numeric"
+      )
     }
 
     cnd_error <-
       rlang::catch_cnd(
-        check_numeric("a")
+        check_numeric(value = "a")
       )
 
     testthat::expect_identical(
       base::deparse(purrr::chuck(cnd_error, "call")),
-      "check_numeric(\"a\")"
+      "check_numeric(value = \"a\")"
     )
   }
 )

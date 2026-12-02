@@ -26,26 +26,28 @@ util_check_flag <- function(
     deparse1(substitute(x))
 
   if (
-    isTRUE(x) || isFALSE(x)
+    !isTRUE(x) && !isFALSE(x)
   ) {
-    return(invisible(TRUE))
+    if (
+      is.atomic(x) && length(x) == 1
+    ) {
+      msg_error <-
+        paste(
+          "{.arg {var_name}} must be {.code TRUE} or {.code FALSE},",
+          "not {.val {x}}."
+        )
+    } else {
+      msg_error <-
+        "{.arg {var_name}} must be a single {.code TRUE} or {.code FALSE}."
+    }
+
+    cli::cli_abort(
+      message = msg_error,
+      call = env
+    )
   }
 
-  if (
-    is.atomic(x) && length(x) == 1
-  ) {
-    msg_error <-
-      paste(
-        "{.arg {var_name}} must be {.code TRUE} or {.code FALSE},",
-        "not {.val {x}}."
-      )
-  } else {
-    msg_error <-
-      "{.arg {var_name}} must be a single {.code TRUE} or {.code FALSE}."
-  }
+  res <- TRUE
 
-  cli::cli_abort(
-    message = msg_error,
-    call = env
-  )
+  return(invisible(res))
 }

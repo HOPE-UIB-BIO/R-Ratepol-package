@@ -16,8 +16,8 @@ subset_samples <-
            bin_selection = "first") {
     if (!base::is.null(bin_selection) && base::length(bin_selection) == 1) {
       util_check_vector_values(
-        bin_selection,
-        c("first", "random")
+        x = bin_selection,
+        var_list = c("first", "random")
       )
     }
 

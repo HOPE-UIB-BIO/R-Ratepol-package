@@ -65,17 +65,20 @@ testthat::test_that(
   "util_check_col_names() names the calling function in the error",
   {
     check_roc <- function(data_source) {
-      util_check_col_names(data_source, "ROC")
+      util_check_col_names(
+        x = data_source,
+        var_list = "ROC"
+      )
     }
 
     cnd_error <-
       rlang::catch_cnd(
-        check_roc(base::data.frame(Age = 1))
+        check_roc(data_source = base::data.frame(Age = 1))
       )
 
     testthat::expect_identical(
       base::deparse(purrr::chuck(cnd_error, "call"))[1],
-      "check_roc(base::data.frame(Age = 1))"
+      "check_roc(data_source = base::data.frame(Age = 1))"
     )
   }
 )

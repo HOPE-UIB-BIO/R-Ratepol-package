@@ -14,7 +14,9 @@ testthat::test_that(
       )
 
     testthat::expect_identical(
-      squish_condition_text(conditionMessage(cnd_empty)),
+      squish_condition_text(
+        vec_text = base::conditionMessage(cnd_empty)
+      ),
       base::paste(
         "`rng_state` must be a list with the elements seed_exists,",
         "random_seed, and kind. x seed_exists, random_seed, and kind are",
@@ -31,7 +33,9 @@ testthat::test_that(
       )
 
     testthat::expect_identical(
-      squish_condition_text(conditionMessage(cnd_partial)),
+      squish_condition_text(
+        vec_text = base::conditionMessage(cnd_partial)
+      ),
       base::paste(
         "`rng_state` must be a list with the elements seed_exists,",
         "random_seed, and kind. x random_seed is missing."

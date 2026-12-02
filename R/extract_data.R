@@ -144,7 +144,7 @@ extract_data <- function(
         base::length(base::unique(data_age_extract$age)) > 1,
     msg = paste(
       "Column {.field age} of {.arg data_source_age} must contain more than",
-      "one value."
+      "one distinct value."
     )
   )
 
@@ -232,8 +232,8 @@ extract_data <- function(
             )
           ),
       msg = paste(
-        "{.arg age_uncertainty} must have more than one value in at least",
-        "one column."
+        "{.arg age_uncertainty} must have more than one distinct value in at",
+        "least one column."
       )
     )
   } else {

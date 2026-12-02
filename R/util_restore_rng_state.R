@@ -26,7 +26,10 @@ util_restore_rng_state <- function(rng_state) {
     c("seed_exists", "random_seed", "kind")
 
   vec_missing <-
-    base::setdiff(vec_required, base::names(rng_state))
+    base::setdiff(
+      x = vec_required,
+      y = base::names(rng_state)
+    )
 
   util_check_condition(
     condition = base::length(vec_missing) == 0,

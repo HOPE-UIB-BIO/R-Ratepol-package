@@ -26,22 +26,27 @@ util_check_col_names <- function(
     deparse1(substitute(x))
 
   vec_missing <-
-    setdiff(var_list, names(x))
+    setdiff(
+      x = var_list,
+      y = names(x)
+    )
 
   if (
-    length(vec_missing) == 0
+    length(vec_missing) > 0
   ) {
-    return(invisible(TRUE))
+    cli::cli_abort(
+      message = c(
+        paste(
+          "{.arg {var_name}} must contain the",
+          "{cli::qty(length(var_list))}column{?s} {.field {var_list}}."
+        ),
+        "x" = "{.field {vec_missing}} {?is/are} missing."
+      ),
+      call = env
+    )
   }
 
-  cli::cli_abort(
-    message = c(
-      paste(
-        "{.arg {var_name}} must contain the",
-        "{cli::qty(length(var_list))}column{?s} {.field {var_list}}."
-      ),
-      "x" = "{.field {vec_missing}} {?is/are} missing."
-    ),
-    call = env
-  )
+  res <- TRUE
+
+  return(invisible(res))
 }

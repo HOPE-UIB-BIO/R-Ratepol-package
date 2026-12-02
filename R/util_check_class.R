@@ -25,33 +25,35 @@ util_check_class <- function(
     deparse1(substitute(x))
 
   if (
-    any(class(x) %in% sel_class)
+    !any(class(x) %in% sel_class)
   ) {
-    return(invisible(TRUE))
+    # Each class is marked on its own: {.cls} joins several classes with
+    #    "/", which reads as the classes of one object
+    vec_class_marked <-
+      sel_class %>%
+      purrr::map_chr(
+        .f = ~ cli::format_inline("{.cls {.x}}")
+      )
+
+    vec_class_allowed <-
+      cli::cli_vec(
+        x = vec_class_marked,
+        style = list(
+          "vec-sep2" = " or ",
+          "vec-last" = ", or "
+        )
+      )
+
+    cli::cli_abort(
+      message = paste(
+        "{.arg {var_name}} must be of class {vec_class_allowed},",
+        "not {.cls {class(x)}}."
+      ),
+      call = env
+    )
   }
 
-  # Each class is marked on its own: {.cls} joins several classes with "/",
-  #    which reads as the classes of one object
-  vec_class_marked <-
-    purrr::map_chr(
-      .x = sel_class,
-      .f = ~ cli::format_inline("{.cls {.x}}")
-    )
+  res <- TRUE
 
-  vec_class_allowed <-
-    cli::cli_vec(
-      x = vec_class_marked,
-      style = list(
-        "vec-sep2" = " or ",
-        "vec-last" = " or "
-      )
-    )
-
-  cli::cli_abort(
-    message = paste(
-      "{.arg {var_name}} must be of class {vec_class_allowed},",
-      "not {.cls {class(x)}}."
-    ),
-    call = env
-  )
+  return(invisible(res))
 }

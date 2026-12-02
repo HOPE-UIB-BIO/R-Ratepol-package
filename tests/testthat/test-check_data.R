@@ -89,8 +89,8 @@ testthat::test_that(
     data_age_no_rows <-
       data_source_check
 
-    data_age_no_rows$age <-
-      data_source_check$age[0, , drop = FALSE]
+    data_age_no_rows[["age"]] <-
+      purrr::chuck(data_source_check, "age")[0, , drop = FALSE]
 
     testthat::expect_error(
       check_data(
@@ -106,8 +106,8 @@ testthat::test_that(
     data_age_two_cols <-
       data_source_check
 
-    data_age_two_cols$age$extra <-
-      data_age_two_cols$age$age
+    data_age_two_cols[["age"]][["extra"]] <-
+      purrr::chuck(data_age_two_cols, "age", "age")
 
     testthat::expect_error(
       check_data(

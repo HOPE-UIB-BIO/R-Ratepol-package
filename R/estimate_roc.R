@@ -354,6 +354,14 @@ estimate_roc <- function(
 
   if (!smooth_method %in% c("none", "shep")) {
     util_check_condition(
+      condition = base::length(smooth_n_points) == 1,
+      msg = c(
+        "{.arg smooth_n_points} must be a single number.",
+        "x" = "It has length {.val {length(smooth_n_points)}}."
+      )
+    )
+
+    util_check_condition(
       condition = smooth_n_points %% 2 != 0,
       msg = paste(
         "{.arg smooth_n_points} must be odd,",
@@ -365,6 +373,14 @@ estimate_roc <- function(
       util_check_class(smooth_age_range, "numeric")
 
       if (smooth_method == "grim") {
+        util_check_condition(
+          condition = base::length(smooth_n_max) == 1,
+          msg = c(
+            "{.arg smooth_n_max} must be a single number.",
+            "x" = "It has length {.val {length(smooth_n_max)}}."
+          )
+        )
+
         util_check_condition(
           condition = smooth_n_max %% 2 != 0,
           msg = paste(

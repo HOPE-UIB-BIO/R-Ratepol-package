@@ -88,7 +88,7 @@ testthat::test_that(
       ),
       base::paste0(
         "^Column age of `data_source_age` must contain more than one ",
-        "value[.]$"
+        "distinct value[.]$"
       )
     )
   }
@@ -122,8 +122,8 @@ testthat::test_that(
         silent = TRUE
       ),
       base::paste0(
-        "^`age_uncertainty` must have more than one value in at least ",
-        "one column[.]$"
+        "^`age_uncertainty` must have more than one distinct value in at ",
+        "least one column[.]$"
       )
     )
   }
@@ -133,15 +133,16 @@ testthat::test_that(
   "extract_data() errors when sample_id of the community is not character",
   {
     data_community <-
-      RRatepol::example_data$pollen_data[[1]]
+      purrr::chuck(RRatepol::example_data, "pollen_data", 1)
 
-    data_community$sample_id <-
-      base::as.factor(data_community$sample_id)
+    data_community[["sample_id"]] <-
+      base::as.factor(purrr::chuck(data_community, "sample_id"))
 
     testthat::expect_error(
       extract_data(
         data_community_extract = data_community,
-        data_age_extract = RRatepol::example_data$sample_age[[1]],
+        data_age_extract =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
         silent = TRUE
       ),
       base::paste0(
@@ -156,14 +157,15 @@ testthat::test_that(
   "extract_data() errors when sample_id differs between the tables",
   {
     data_age <-
-      RRatepol::example_data$sample_age[[1]]
+      purrr::chuck(RRatepol::example_data, "sample_age", 1)
 
-    data_age$sample_id <-
-      base::paste0("x", data_age$sample_id)
+    data_age[["sample_id"]] <-
+      base::paste0("x", purrr::chuck(data_age, "sample_id"))
 
     testthat::expect_error(
       extract_data(
-        data_community_extract = RRatepol::example_data$pollen_data[[1]],
+        data_community_extract =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
         data_age_extract = data_age,
         silent = TRUE
       ),
@@ -179,14 +181,15 @@ testthat::test_that(
   "extract_data() errors when age is not numeric",
   {
     data_age <-
-      RRatepol::example_data$sample_age[[1]]
+      purrr::chuck(RRatepol::example_data, "sample_age", 1)
 
-    data_age$age <-
-      base::as.character(data_age$age)
+    data_age[["age"]] <-
+      base::as.character(purrr::chuck(data_age, "age"))
 
     testthat::expect_error(
       extract_data(
-        data_community_extract = RRatepol::example_data$pollen_data[[1]],
+        data_community_extract =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
         data_age_extract = data_age,
         silent = TRUE
       ),
@@ -202,7 +205,7 @@ testthat::test_that(
   "extract_data() errors when the tables have a different number of levels",
   {
     data_age <-
-      RRatepol::example_data$sample_age[[1]]
+      purrr::chuck(RRatepol::example_data, "sample_age", 1)
 
     # A repeated row keeps the same sample_id values but adds a level
     data_age_longer <-
@@ -210,7 +213,8 @@ testthat::test_that(
 
     testthat::expect_error(
       extract_data(
-        data_community_extract = RRatepol::example_data$pollen_data[[1]],
+        data_community_extract =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
         data_age_extract = data_age_longer,
         silent = TRUE
       ),
@@ -228,7 +232,7 @@ testthat::test_that(
   "extract_data() errors when age_uncertainty has a wrong number of columns",
   {
     data_age <-
-      RRatepol::example_data$sample_age[[1]]
+      purrr::chuck(RRatepol::example_data, "sample_age", 1)
 
     age_un_short <-
       base::matrix(
@@ -239,7 +243,8 @@ testthat::test_that(
 
     testthat::expect_error(
       extract_data(
-        data_community_extract = RRatepol::example_data$pollen_data[[1]],
+        data_community_extract =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
         data_age_extract = data_age,
         age_uncertainty = age_un_short,
         silent = TRUE

@@ -89,7 +89,7 @@ testthat::test_that(
       ),
       base::paste0(
         "^`sel_method` must be one of \"trend_linear\", ",
-        "\"trend_non_linear\", \"threshold\", \"GAM_deriv\" or \"SNI\", ",
+        "\"trend_non_linear\", \"threshold\", \"GAM_deriv\", or \"SNI\", ",
         "not \"my_method\"[.]$"
       )
     )

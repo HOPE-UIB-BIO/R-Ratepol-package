@@ -26,38 +26,40 @@ util_check_vector_values <- function(
     deparse1(substitute(x))
 
   if (
-    any(var_list %in% x)
+    !any(var_list %in% x)
   ) {
-    return(invisible(TRUE))
-  }
-
-  vec_values_allowed <-
-    cli::cli_vec(
-      x = var_list,
-      style = list(
-        "vec-sep2" = " or ",
-        "vec-last" = " or "
+    vec_values_allowed <-
+      cli::cli_vec(
+        x = var_list,
+        style = list(
+          "vec-sep2" = " or ",
+          "vec-last" = ", or "
+        )
       )
+
+    if (
+      is.atomic(x) && length(x) == 1
+    ) {
+      msg_error <-
+        paste(
+          "{.arg {var_name}} must be {cli::qty(length(var_list))}{?/one of}",
+          "{.val {vec_values_allowed}}, not {.val {x}}."
+        )
+    } else {
+      msg_error <-
+        paste(
+          "{.arg {var_name}} must be {cli::qty(length(var_list))}{?/one of}",
+          "{.val {vec_values_allowed}}."
+        )
+    }
+
+    cli::cli_abort(
+      message = msg_error,
+      call = env
     )
-
-  if (
-    is.atomic(x) && length(x) == 1
-  ) {
-    msg_error <-
-      paste(
-        "{.arg {var_name}} must be {cli::qty(length(var_list))}{?/one of}",
-        "{.val {vec_values_allowed}}, not {.val {x}}."
-      )
-  } else {
-    msg_error <-
-      paste(
-        "{.arg {var_name}} must be {cli::qty(length(var_list))}{?/one of}",
-        "{.val {vec_values_allowed}}."
-      )
   }
 
-  cli::cli_abort(
-    message = msg_error,
-    call = env
-  )
+  res <- TRUE
+
+  return(invisible(res))
 }

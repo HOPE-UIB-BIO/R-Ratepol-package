@@ -54,7 +54,8 @@ testthat::test_that(
 testthat::test_that(
   "util_check_flag() shows no value for a value of length other than one",
   {
-    my_switch <- base::c(TRUE, FALSE)
+    my_switch <-
+      base::c(TRUE, FALSE)
 
     testthat::expect_error(
       util_check_flag(x = my_switch),
@@ -74,17 +75,17 @@ testthat::test_that(
   "util_check_flag() names the calling function in the error",
   {
     check_switch <- function(silent) {
-      util_check_flag(silent)
+      util_check_flag(x = silent)
     }
 
     cnd_error <-
       rlang::catch_cnd(
-        check_switch("yes")
+        check_switch(silent = "yes")
       )
 
     testthat::expect_identical(
       base::deparse(purrr::chuck(cnd_error, "call")),
-      "check_switch(\"yes\")"
+      "check_switch(silent = \"yes\")"
     )
   }
 )

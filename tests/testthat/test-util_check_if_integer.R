@@ -41,7 +41,8 @@ testthat::test_that(
       "^`n_points` must be a whole number, not NA[.]$"
     )
 
-    vec_points <- base::c(1, 2)
+    vec_points <-
+      base::c(1, 2)
 
     testthat::expect_error(
       util_check_if_integer(x = vec_points),
@@ -54,17 +55,17 @@ testthat::test_that(
   "util_check_if_integer() names the calling function in the error",
   {
     check_whole <- function(value) {
-      util_check_if_integer(value)
+      util_check_if_integer(x = value)
     }
 
     cnd_error <-
       rlang::catch_cnd(
-        check_whole(0.5)
+        check_whole(value = 0.5)
       )
 
     testthat::expect_identical(
       base::deparse(purrr::chuck(cnd_error, "call")),
-      "check_whole(0.5)"
+      "check_whole(value = 0.5)"
     )
   }
 )

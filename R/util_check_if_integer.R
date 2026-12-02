@@ -25,23 +25,25 @@ util_check_if_integer <- function(
     deparse1(substitute(x))
 
   if (
-    isTRUE(round(x) == x)
+    !isTRUE(round(x) == x)
   ) {
-    return(invisible(TRUE))
+    if (
+      is.atomic(x) && length(x) == 1
+    ) {
+      msg_error <-
+        "{.arg {var_name}} must be a whole number, not {.val {x}}."
+    } else {
+      msg_error <-
+        "{.arg {var_name}} must be a single whole number."
+    }
+
+    cli::cli_abort(
+      message = msg_error,
+      call = env
+    )
   }
 
-  if (
-    is.atomic(x) && length(x) == 1
-  ) {
-    msg_error <-
-      "{.arg {var_name}} must be a whole number, not {.val {x}}."
-  } else {
-    msg_error <-
-      "{.arg {var_name}} must be a single whole number."
-  }
+  res <- TRUE
 
-  cli::cli_abort(
-    message = msg_error,
-    call = env
-  )
+  return(invisible(res))
 }

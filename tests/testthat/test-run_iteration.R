@@ -279,7 +279,9 @@ testthat::test_that(
 
     # cli wraps long texts, so the white space is squished before matching
     testthat::expect_match(
-      squish_condition_text(conditionMessage(cnd_error)),
+      squish_condition_text(
+        vec_text = base::conditionMessage(cnd_error)
+      ),
       base::paste0(
         "^Standardising the counts to [0-9]+ individuals did not succeed[.] ",
         "x Not every Working Unit has [0-9]+ individuals afterwards[.] ",
@@ -324,7 +326,9 @@ testthat::test_that(
 
     # cli wraps long texts, so the white space is squished before matching
     testthat::expect_identical(
-      squish_condition_text(conditionMessage(cnd_error)),
+      squish_condition_text(
+        vec_text = base::conditionMessage(cnd_error)
+      ),
       base::paste(
         "The rate of change could not be estimated.",
         "x 1 Working Unit remains, but at least two are needed.",

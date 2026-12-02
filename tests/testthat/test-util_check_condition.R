@@ -86,12 +86,12 @@ testthat::test_that(
 
     cnd_error <-
       rlang::catch_cnd(
-        check_positive(-1)
+        check_positive(value = -1)
       )
 
     testthat::expect_identical(
       base::deparse(purrr::chuck(cnd_error, "call")),
-      "check_positive(-1)"
+      "check_positive(value = -1)"
     )
   }
 )

@@ -104,7 +104,7 @@ check_rand <- function(
     )
   )
 
-  util_check_flag(silent)
+  util_check_flag(x = silent)
 
   # The unrounded 90th percentile is used only by the warning of
   #   estimate_roc()

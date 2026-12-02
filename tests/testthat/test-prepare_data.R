@@ -109,8 +109,8 @@ testthat::test_that(
     data_empty_age <-
       data_extracted
 
-    data_empty_age$age <-
-      data_empty_age$age[0, , drop = FALSE]
+    data_empty_age[["age"]] <-
+      purrr::chuck(data_empty_age, "age")[0, , drop = FALSE]
 
     testthat::expect_error(
       prepare_data(
