@@ -26,13 +26,14 @@ computed.
 \item \code{"m.avg"} - moving average
 \item \code{"age.w"} - age-weighted average
 \item \code{"grim"} - Grimm's smoothing (Grimm & Jacobson, 1992). The
-window starts with \code{smooth_n_points} samples around each sample (fewer
-at the ends of the sequence) and widens by one sample on each side at
-a time while it spans less than \code{smooth_age_range} years and has at
-most \code{smooth_n_max} samples. The window is therefore not always
-centred on its sample, and neighbouring samples can end up with the
-same window. Their smoothed values are then identical, and the RoC
-between them is zero.
+window of each sample starts with about \code{smooth_n_points} samples
+around it and widens by one sample on each side at a time, in at most
+\code{smooth_n_max - smooth_n_points} steps, while it spans less than
+\code{smooth_age_range} years and has at most \code{smooth_n_max} samples.
+Windows near the ends of the sequence can therefore stay smaller than
+\code{smooth_n_max}. The window is not always centred on its sample, and
+neighbouring samples can end up with the same window. Their smoothed
+values are then identical, and the RoC between them is zero.
 }}
 
 \item{smooth_n_points}{\code{numeric}. Number of points used for moving average, Grimm, and
