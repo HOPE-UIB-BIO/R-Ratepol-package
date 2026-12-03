@@ -71,34 +71,62 @@ only (the median of \code{"threshold"}, the fitted trends, and the window of
 an error when no RoC value other than \code{NA} is left.
 }
 \examples{
-\dontrun{
+\donttest{
 data("example_data", package = "RRatepol")
 
-sequence_01 <-
+# RoC of the first sequence with age uncertainty. 100 runs are only a
+#    pilot; see `check_rand()` for the number of runs of a real analysis.
+data_roc <-
   estimate_roc(
-    data_source_community = example_data$pollen_data[[1]],
-    data_source_age = example_data$sample_age[[1]],
+    data_source_community = purrr::chuck(example_data, "pollen_data", 1),
+    data_source_age = purrr::chuck(example_data, "sample_age", 1),
+    age_uncertainty = purrr::chuck(example_data, "age_uncertainty", 1),
     smooth_method = "shep",
-    working_units = "MW",
-    rand = 1e3,
-    use_parallel = TRUE,
+    dissimilarity_coefficient = "chisq",
+    rand = 100,
     seed = 900723,
-    dissimilarity_coefficient = "chisq"
+    silent = TRUE
   )
 
-sequence_01_peak <-
+# Peaks 2 standard deviations above a non-linear (GAM) trend. The result
+#    is the input with an added logical column `Peak`.
+res_peaks <-
   detect_peak_points(
-    sequence_01,
+    data_source = data_roc,
     sel_method = "trend_non_linear",
     sd_threshold = 2
   )
 
+res_peaks
+
 plot_roc(
-  sequence_01_peak,
-  age_threshold = 8e3,
-  roc_threshold = 2,
+  data_source = res_peaks,
   peaks = TRUE,
   trend = "trend_non_linear"
+)
+
+# A less strict criterion: 1.5 standard deviations above a linear trend
+res_peaks_linear <-
+  detect_peak_points(
+    data_source = data_roc,
+    sel_method = "trend_linear",
+    sd_threshold = 1.5
+  )
+
+# All methods, and the number of peak points each of them finds
+list_peaks <-
+  c("threshold", "trend_linear", "trend_non_linear", "GAM_deriv", "SNI") \%>\%
+  purrr::set_names() \%>\%
+  purrr::map(
+    .f = ~ detect_peak_points(
+      data_source = data_roc,
+      sel_method = .x
+    )
+  )
+
+purrr::map_int(
+  .x = list_peaks,
+  .f = ~ sum(dplyr::pull(.x, Peak), na.rm = TRUE)
 )
 }
 }

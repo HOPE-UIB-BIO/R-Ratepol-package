@@ -48,25 +48,79 @@
 #' @seealso [estimate_roc()], [detect_peak_points()]
 #' @export
 #' @examples
-#' \dontrun{
+#' \donttest{
 #' data("example_data", package = "RRatepol")
 #'
-#' sequence_01 <-
+#' # RoC of the first sequence with 100 runs of age uncertainty
+#' data_roc <-
 #'   estimate_roc(
-#'     data_source_community = example_data$pollen_data[[1]],
-#'     data_source_age = example_data$sample_age[[1]],
+#'     data_source_community = purrr::chuck(example_data, "pollen_data", 1),
+#'     data_source_age = purrr::chuck(example_data, "sample_age", 1),
+#'     age_uncertainty = purrr::chuck(example_data, "age_uncertainty", 1),
 #'     smooth_method = "shep",
-#'     working_units = "MW",
-#'     rand = 1e3,
-#'     use_parallel = TRUE,
+#'     dissimilarity_coefficient = "chisq",
+#'     rand = 100,
 #'     seed = 900723,
-#'     dissimilarity_coefficient = "chisq"
+#'     silent = TRUE
+#'   )
+#'
+#' # RoC with its 95 % interval across runs
+#' plot_roc(data_source = data_roc)
+#'
+#' # Only levels younger than 6000 cal yr BP, RoC clipped at 5
+#' plot_roc(
+#'   data_source = data_roc,
+#'   age_threshold = 6000,
+#'   roc_threshold = 5
+#' )
+#'
+#' # Peak points with the trend used to detect them. `trend` takes
+#' #    "threshold" (median RoC), "trend_linear", or "trend_non_linear".
+#' data_peaks <-
+#'   detect_peak_points(
+#'     data_source = data_roc,
+#'     sel_method = "trend_non_linear"
 #'   )
 #'
 #' plot_roc(
-#'   sequence_01,
-#'   age_threshold = 8e3,
-#'   roc_threshold = 1
+#'   data_source = data_peaks,
+#'   peaks = TRUE,
+#'   trend = "trend_non_linear"
+#' )
+#'
+#' # The same figure for each trend, with peaks detected by that method
+#' list_plots <-
+#'   c("threshold", "trend_linear", "trend_non_linear") %>%
+#'   purrr::set_names() %>%
+#'   purrr::map(
+#'     .f = ~ data_roc %>%
+#'       detect_peak_points(sel_method = .x) %>%
+#'       plot_roc(
+#'         peaks = TRUE,
+#'         trend = .x
+#'       )
+#'   )
+#'
+#' purrr::chuck(list_plots, "trend_linear")
+#'
+#' # The result is a ggplot2 object that can be modified further
+#' plot_roc(
+#'   data_source = data_peaks,
+#'   peaks = TRUE
+#' ) +
+#'   ggplot2::labs(
+#'     title = "Rate of change",
+#'     y = "RoC score (chi-squared per 500 years)"
+#'   ) +
+#'   ggplot2::theme(
+#'     plot.title = ggplot2::element_text(face = "bold")
+#'   )
+#'
+#' # Without the RRatepol styling: the ggplot2 theme of the session
+#' plot_roc(
+#'   data_source = data_peaks,
+#'   peaks = TRUE,
+#'   theme_default = TRUE
 #' )
 #' }
 plot_roc <- function(

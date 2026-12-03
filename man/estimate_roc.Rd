@@ -233,23 +233,182 @@ and the call advances the generator of the session when it draws random
 numbers.
 }
 \examples{
-\dontrun{
+\donttest{
 data("example_data", package = "RRatepol")
 
-# `rand = NULL` uses a single run. For robust results,
-# increase to e.g. `rand = 1e3` with `use_parallel = TRUE`.
-sequence_01 <-
+# Pollen counts, level ages, and age uncertainties of the first sequence
+data_pollen <-
+  purrr::chuck(example_data, "pollen_data", 1)
+
+data_age <-
+  purrr::chuck(example_data, "sample_age", 1)
+
+mat_age_uncertainty <-
+  purrr::chuck(example_data, "age_uncertainty", 1)
+
+# Basic use -----
+# Each level is a Working Unit (WU), no smoothing, and a single run.
+#    The result has one row per pair of neighbouring WUs.
+res_levels <-
   estimate_roc(
-    data_source_community = example_data$pollen_data[[1]],
-    data_source_age = example_data$sample_age[[1]],
-    dissimilarity_coefficient = "chisq",
-    rand = NULL # increase to e.g. `rand = 1e3` with `use_parallel = TRUE` for robust results
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    dissimilarity_coefficient = "chisq"
   )
 
+res_levels
+
+plot_roc(data_source = res_levels)
+
+# Detailed progress messages (`verbose`) or none at all (`silent`)
+res_verbose <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    verbose = TRUE
+  )
+
+res_silent <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    silent = TRUE
+  )
+
+# Smoothing -----
+# Shepard's 5-term filter
+res_smooth_shep <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    smooth_method = "shep",
+    silent = TRUE
+  )
+
+# Moving average of 3 levels
+res_smooth_m_avg <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    smooth_method = "m.avg",
+    smooth_n_points = 3,
+    silent = TRUE
+  )
+
+# Age-weighted average of 5 levels within 500 years
+res_smooth_age_w <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    smooth_method = "age.w",
+    smooth_n_points = 5,
+    smooth_age_range = 500,
+    silent = TRUE
+  )
+
+# Grimm's smoothing: windows of 3 to 9 levels spanning up to 500 years
+res_smooth_grim <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    smooth_method = "grim",
+    smooth_n_points = 3,
+    smooth_n_max = 9,
+    smooth_age_range = 500,
+    silent = TRUE
+  )
+
+# Dissimilarity coefficients -----
+# All coefficients, each on proportions (the default)
+list_roc_coefficients <-
+  c("euc", "euc.sd", "chord", "chisq", "gower", "bray") \%>\%
+  purrr::set_names() \%>\%
+  purrr::map(
+    .f = ~ estimate_roc(
+      data_source_community = data_pollen,
+      data_source_age = data_age,
+      dissimilarity_coefficient = .x,
+      silent = TRUE
+    )
+  )
+
+# Euclidean distance on the raw counts
+res_counts <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    dissimilarity_coefficient = "euc",
+    tranform_to_proportions = FALSE,
+    silent = TRUE
+  )
+
+# Binning -----
+# One level per 500-year bin, the level closest to the start of the bin
+res_bins <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    working_units = "bins",
+    bin_size = 500,
+    bin_selection = "first",
+    silent = TRUE
+  )
+
+# Moving-window binning: 500-year bins shifted 5 times by 100 years.
+#    Selecting the first level in each bin keeps a single run
+#    deterministic.
+res_moving_window <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    working_units = "MW",
+    bin_size = 500,
+    number_of_shifts = 5,
+    bin_selection = "first",
+    silent = TRUE
+  )
+
+# Output settings -----
+# RoC per 1000 years, and only WUs younger than 8000 cal yr BP
+res_output <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    interest_threshold = 8000,
+    time_standardisation = 1000,
+    silent = TRUE
+  )
+
+# Randomisation -----
+# Age uncertainty, smoothing, one level selected at random in each
+#    500-year bin, and rarefaction to 150 pollen grains. Each of the 100
+#    runs draws a new age sequence, selection of levels, and rarefied
+#    sample, here on 2 cores.
+#    `seed` makes the results reproducible in any R session; calling
+#    `set.seed(900723)` right before a call without `seed` works too.
+#    100 runs are only a pilot: `check_rand()` recommends the number
+#    of runs for a real analysis.
+res_randomised <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    age_uncertainty = mat_age_uncertainty,
+    smooth_method = "shep",
+    working_units = "bins",
+    bin_size = 500,
+    bin_selection = "random",
+    standardise = TRUE,
+    n_individuals = 150,
+    dissimilarity_coefficient = "chisq",
+    rand = 100,
+    use_parallel = 2,
+    seed = 900723
+  )
+
+# `ROC_up` and `ROC_dw` give the 95 \% interval across runs
 plot_roc(
-  data_source = sequence_01,
-  age_threshold = 8e3,
-  roc_threshold = 1
+  data_source = res_randomised,
+  age_threshold = 8000
 )
 }
 }

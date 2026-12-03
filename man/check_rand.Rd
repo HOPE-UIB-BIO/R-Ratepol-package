@@ -70,20 +70,67 @@ statistic rather than to the reported value. Estimates from fewer than
 \donttest{
 data("example_data", package = "RRatepol")
 
-roc_pilot <-
+data_pollen <-
+  purrr::chuck(example_data, "pollen_data", 1)
+
+data_age <-
+  purrr::chuck(example_data, "sample_age", 1)
+
+mat_age_uncertainty <-
+  purrr::chuck(example_data, "age_uncertainty", 1)
+
+# 1. Pilot run with a moderate number of runs
+data_roc_pilot <-
   estimate_roc(
-    data_source_community = example_data$pollen_data[[1]],
-    data_source_age = example_data$sample_age[[1]],
-    standardise = TRUE,
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    age_uncertainty = mat_age_uncertainty,
+    smooth_method = "shep",
+    dissimilarity_coefficient = "chisq",
     rand = 100,
     seed = 900723,
     silent = TRUE
   )
 
+# 2. Recommended number of runs for a Monte Carlo error of at most 10 \%
+#    of the width of the 95 \% interval (the default `tolerance`)
 list_rand <-
-  check_rand(roc_pilot)
+  check_rand(data_source = data_roc_pilot)
 
-purrr::chuck(list_rand, "rand_recommended")
+rand_recommended <-
+  purrr::chuck(list_rand, "rand_recommended")
+
+rand_recommended
+
+# The Monte Carlo error and the runs needed for each WU pair
+purrr::chuck(list_rand, "data_mc_error")
+
+# A stricter tolerance of 5 \% needs about four times as many runs
+list_rand_strict <-
+  check_rand(
+    data_source = data_roc_pilot,
+    tolerance = 0.05
+  )
+
+# The output of detect_peak_points() can be checked too
+list_rand_peaks <-
+  data_roc_pilot \%>\%
+  detect_peak_points(sel_method = "trend_non_linear") \%>\%
+  check_rand()
+
+# 3. Final run with the recommended number of runs. Not run here: it
+#    takes about a minute for this sequence on one core.
+# data_roc_final <-
+#   estimate_roc(
+#     data_source_community = data_pollen,
+#     data_source_age = data_age,
+#     age_uncertainty = mat_age_uncertainty,
+#     smooth_method = "shep",
+#     dissimilarity_coefficient = "chisq",
+#     rand = rand_recommended,
+#     use_parallel = TRUE,
+#     seed = 900723
+#   )
 }
 }
 \references{
