@@ -56,8 +56,11 @@ computed.
 \item \code{"m.avg"} - moving average
 \item \code{"age.w"} - age-weighted average
 \item \code{"grim"} - Grimm's smoothing (Grimm & Jacobson, 1992). The
-window of each sample starts with about \code{smooth_n_points} samples
-around it and widens by one sample on each side at a time, in at most
+window of each sample starts with the \code{smooth_n_points} samples
+centred on it, except that the windows of the first
+\code{(smooth_n_max - 1) / 2} samples start at the first sample (with the
+defaults, the window of sample 4 starts with samples 1 to 6). It
+widens by one sample on each side at a time, in at most
 \code{smooth_n_max - smooth_n_points} steps, while it spans less than
 \code{smooth_age_range} years and has at most \code{smooth_n_max} samples.
 Windows near the ends of the sequence can therefore stay smaller than
@@ -66,8 +69,15 @@ neighbouring samples can end up with the same window. Their smoothed
 values are then identical, and the RoC between them is zero.
 }}
 
-\item{smooth_n_points}{\code{numeric}. Number of points used for moving average, Grimm, and
-age-weighted smoothing. Must be an odd number.}
+\item{smooth_n_points}{\code{numeric}. Number of samples in the window of moving average, Grimm,
+and age-weighted smoothing: the sample and \code{(smooth_n_points - 1) / 2}
+samples on each side. Near the ends of the sequence, the window is cut
+at the first or last sample and holds fewer samples. Must be an odd
+number. Shepard's filter always uses the sample and two samples on each
+side; for it, \code{smooth_n_points} (greater than 2) only sets how many
+samples at each end of the sequence are left unsmoothed:
+\code{smooth_n_points / 2}, rounded to the nearest whole number with halves
+rounded to the even number (2 for 3 to 5, 4 for 7 to 9).}
 
 \item{smooth_age_range}{\code{numeric}. Maximum age range (in years) for Grimm and age-weighted
 smoothing windows.}

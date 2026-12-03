@@ -309,6 +309,22 @@ smooth_community_data <- function(
   # pre-allocate some space
   focus_par <- matrix(data = NA, nrow = nrow(dat_age), ncol = 2)
 
+  # Number of samples on each side of a sample in its starting window, so
+  #    that the window holds smooth_n_points samples (both are odd). For
+  #    "grim", the windows of the first n_half_window_max samples start at
+  #    the first sample
+  n_half_window <-
+    (smooth_n_points - 1) / 2
+
+  n_half_window_max <-
+    (smooth_n_max - 1) / 2
+
+  # Shepard's filter always uses two samples on each side; smooth_n_points
+  #    only sets how many samples at each end are left unsmoothed. round()
+  #    rounds halves to the even number, so 3 and 5 give 2, 7 and 9 give 4
+  n_shep_unsmoothed <-
+    round(0.5 * smooth_n_points)
+
   # for every species
   for (j in 1:ncol(dat_community)) {
     # select the species
@@ -325,21 +341,21 @@ smooth_community_data <- function(
       # ----------------------------------------------
       if (smooth_method == "m.avg") {
         # Samples near beginning (moving window truncated)
-        if (i < round(0.5 * (smooth_n_points)) + 1) {
-          focus_par[i, ] <- c(1, (i + round(0.5 * (smooth_n_points))))
+        if (i < n_half_window + 1) {
+          focus_par[i, ] <- c(1, (i + n_half_window))
         } else {
           # Samples near end
-          if (i > nrow(dat_age) - round(0.5 * (smooth_n_points))) {
+          if (i > nrow(dat_age) - n_half_window) {
             focus_par[i, ] <-
               c(
-                (i - round(0.5 * (smooth_n_points))),
+                (i - n_half_window),
                 nrow(dat_age)
               )
           } else {
             focus_par[i, ] <-
               c(
-                (i - round(0.5 * (smooth_n_points))),
-                (i + round(0.5 * (smooth_n_points)))
+                (i - n_half_window),
+                (i + n_half_window)
               )
           }
         }
@@ -352,11 +368,11 @@ smooth_community_data <- function(
       # ----------------------------------------------
       if (smooth_method == "grim") {
         # Samples near beginning (moving window truncated)
-        if (i < round(0.5 * (smooth_n_max)) + 1) {
+        if (i < n_half_window_max + 1) {
           focus_par[i, 1] <- 1
 
           focus_par[i, 2] <-
-            (i + round(0.5 * (smooth_n_points)))
+            (i + n_half_window)
 
           focus_par[i, ] <-
             util_search_parameter(
@@ -370,9 +386,9 @@ smooth_community_data <- function(
             )
         } else {
           # Samples near end
-          if (i > nrow(dat_age) - round(0.5 * (smooth_n_points))) {
+          if (i > nrow(dat_age) - n_half_window) {
             focus_par[i, 1] <-
-              (i - round(0.5 * (smooth_n_points)))
+              (i - n_half_window)
 
             focus_par[i, 2] <-
               nrow(dat_age)
@@ -389,10 +405,10 @@ smooth_community_data <- function(
               )
           } else {
             focus_par[i, 1] <-
-              (i - round(0.5 * (smooth_n_points)))
+              (i - n_half_window)
 
             focus_par[i, 2] <-
-              (i + round(0.5 * (smooth_n_points)))
+              (i + n_half_window)
 
             focus_par[i, ] <-
               util_search_parameter(
@@ -415,25 +431,25 @@ smooth_community_data <- function(
       # ----------------------------------------------
       if (smooth_method == "age.w") {
         # Samples near beginning (moving window truncated)
-        if (i < round(0.5 * (smooth_n_points)) + 1) {
+        if (i < n_half_window + 1) {
           focus_par[i, ] <-
             c(
               1,
-              (i + round(0.5 * (smooth_n_points)))
+              (i + n_half_window)
             )
         } else {
           # Samples near end
-          if (i > nrow(dat_age) - round(0.5 * (smooth_n_points))) {
+          if (i > nrow(dat_age) - n_half_window) {
             focus_par[i, ] <-
               c(
-                (i - round(0.5 * (smooth_n_points))),
+                (i - n_half_window),
                 nrow(dat_age)
               )
           } else {
             focus_par[i, ] <-
               c(
-                (i - round(0.5 * (smooth_n_points))),
-                (i + round(0.5 * (smooth_n_points)))
+                (i - n_half_window),
+                (i + n_half_window)
               )
           }
         }
@@ -466,10 +482,10 @@ smooth_community_data <- function(
       # Shepard's 5-term filter -----
       # ----------------------------------------------
       if (smooth_method == "shep") {
-        if (i < round(0.5 * (smooth_n_points)) + 1) {
+        if (i < n_shep_unsmoothed + 1) {
           col_res[i] <- col_work[i]
         } else {
-          if (i > nrow(dat_age) - round(0.5 * (smooth_n_points))) {
+          if (i > nrow(dat_age) - n_shep_unsmoothed) {
             col_res[i] <- col_work[i]
           } else {
             w.value <-

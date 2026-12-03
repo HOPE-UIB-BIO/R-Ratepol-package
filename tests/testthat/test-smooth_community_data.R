@@ -446,6 +446,177 @@ testthat::test_that(
   }
 )
 
+# 11 samples, one taxon with 10 in sample 6 only. A window of n samples
+#    centred on sample i holds the samples i - (n - 1) / 2 to
+#    i + (n - 1) / 2, cut at samples 1 and 11, and its mean is 10 divided
+#    by its number of samples if it includes sample 6, and 0 otherwise.
+#    With n = 7, the windows of samples 3 (1-6) and 9 (6-11) are cut and
+#    hold 6 samples. The large smooth_age_range gives all samples the
+#    weight 1 in "age.w", which then equals "m.avg"
+list_expected_centred_windows <-
+  base::list(
+    "3" = base::c(base::rep(0, 4), base::rep(10 / 3, 3), base::rep(0, 4)),
+    "5" = base::c(base::rep(0, 3), base::rep(2, 5), base::rep(0, 3)),
+    "7" = base::c(
+      0, 0, 10 / 6, base::rep(10 / 7, 5), 10 / 6, 0, 0
+    )
+  )
+
+testthat::test_that(
+  "smooth_community_data() m.avg and age.w windows hold n samples",
+  {
+    data_source_smooth <-
+      build_smooth_fixture(
+        vec_values = base::c(base::rep(0, 5), 10, base::rep(0, 5))
+      )
+
+    purrr::iwalk(
+      .x = list_expected_centred_windows,
+      .f = ~ {
+        sel_expected <- .x
+        sel_n_points <- base::as.numeric(.y)
+
+        purrr::walk(
+          .x = base::c("m.avg", "age.w"),
+          .f = ~ testthat::expect_equal(
+            smooth_community_data(
+              data_source_smooth = data_source_smooth,
+              smooth_method = .x,
+              smooth_n_points = sel_n_points,
+              smooth_age_range = 10000,
+              silent = TRUE
+            ) %>%
+              purrr::chuck("community", "taxon_a"),
+            sel_expected,
+            tolerance = 1e-8
+          )
+        )
+      }
+    )
+  }
+)
+
+# The same example for "grim". smooth_age_range = 1 stops any widening,
+#    so the values show the starting windows. With
+#    smooth_n_max = smooth_n_points + 2, the windows that start at the
+#    first sample end where the centred windows end
+testthat::test_that(
+  "smooth_community_data() grim starting windows hold n samples",
+  {
+    data_source_smooth <-
+      build_smooth_fixture(
+        vec_values = base::c(base::rep(0, 5), 10, base::rep(0, 5))
+      )
+
+    purrr::iwalk(
+      .x = list_expected_centred_windows,
+      .f = ~ {
+        sel_n_points <- base::as.numeric(.y)
+
+        testthat::expect_equal(
+          smooth_community_data(
+            data_source_smooth = data_source_smooth,
+            smooth_method = "grim",
+            smooth_n_points = sel_n_points,
+            smooth_n_max = sel_n_points + 2,
+            smooth_age_range = 1,
+            silent = TRUE
+          ) %>%
+            purrr::chuck("community", "taxon_a"),
+          .x,
+          tolerance = 1e-8
+        )
+      }
+    )
+  }
+)
+
+# 11 samples, one taxon with 10 in sample 1 only; no widening as above.
+#    The windows of samples 1 to (smooth_n_max - 1) / 2 start at sample 1
+#    and end (smooth_n_points - 1) / 2 samples after the sample.
+#    smooth_n_points = 3, smooth_n_max = 7: windows 1-2, 1-3, 1-4, then
+#    3-5. smooth_n_points = 5, smooth_n_max = 9 (defaults): windows 1-3,
+#    1-4, 1-5, 1-6, then 3-7
+testthat::test_that(
+  "smooth_community_data() grim windows of the first samples start at 1",
+  {
+    data_source_smooth <-
+      build_smooth_fixture(
+        vec_values = base::c(10, base::rep(0, 10))
+      )
+
+    res_3_7 <-
+      smooth_community_data(
+        data_source_smooth = data_source_smooth,
+        smooth_method = "grim",
+        smooth_n_points = 3,
+        smooth_n_max = 7,
+        smooth_age_range = 1,
+        silent = TRUE
+      )
+
+    res_5_9 <-
+      smooth_community_data(
+        data_source_smooth = data_source_smooth,
+        smooth_method = "grim",
+        smooth_n_points = 5,
+        smooth_n_max = 9,
+        smooth_age_range = 1,
+        silent = TRUE
+      )
+
+    testthat::expect_equal(
+      purrr::chuck(res_3_7, "community", "taxon_a"),
+      base::c(10 / 2, 10 / 3, 10 / 4, base::rep(0, 8)),
+      tolerance = 1e-8
+    )
+
+    testthat::expect_equal(
+      purrr::chuck(res_5_9, "community", "taxon_a"),
+      base::c(10 / 3, 10 / 4, 10 / 5, 10 / 6, base::rep(0, 7)),
+      tolerance = 1e-8
+    )
+  }
+)
+
+# 11 samples, one taxon with 10 in sample 3 only. The 5-term filter gives
+#    (17 * x[i] + 12 * (x[i - 1] + x[i + 1]) - 3 * (x[i - 2] + x[i + 2]))
+#    / 35, with negative values set to 0. smooth_n_points of 3 and 5 leave
+#    samples 1-2 and 10-11 unsmoothed (34 / 7 in sample 3, 24 / 7 in
+#    sample 4); 7 leaves samples 1-4 and 8-11 unsmoothed (sample 3 keeps
+#    10, sample 5 gives a negative value, set to 0)
+testthat::test_that(
+  "smooth_community_data() shep leaves the documented end samples",
+  {
+    data_source_smooth <-
+      build_smooth_fixture(
+        vec_values = base::c(0, 0, 10, base::rep(0, 8))
+      )
+
+    list_expected <-
+      base::list(
+        "3" = base::c(0, 0, 34 / 7, 24 / 7, base::rep(0, 7)),
+        "5" = base::c(0, 0, 34 / 7, 24 / 7, base::rep(0, 7)),
+        "7" = base::c(0, 0, 10, base::rep(0, 8))
+      )
+
+    purrr::iwalk(
+      .x = list_expected,
+      .f = ~ testthat::expect_equal(
+        smooth_community_data(
+          data_source_smooth = data_source_smooth,
+          smooth_method = "shep",
+          smooth_n_points = base::as.numeric(.y),
+          silent = TRUE
+        ) %>%
+          purrr::chuck("community", "taxon_a"),
+        .x,
+        tolerance = 1e-8
+      )
+    )
+  }
+)
+
 # ================================================================ #
 # 3. Messages                                                      #
 # ================================================================ #

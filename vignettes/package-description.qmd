@@ -33,9 +33,12 @@ Before RoC is computed, each taxon can optionally be smoothed along the temporal
 | `"age.w"` | Age-weighted average |
 | `"grim"` | Grimm's smoothing (Grimm & Jacobson, 1992) |
 
-For `"m.avg"`, `"grim"`, and `"age.w"`, the window is controlled by `smooth_n_points` (number of samples; must be odd) and `smooth_age_range` (maximum age span of the window). For `"shep"`, `smooth_n_points` sets the number of points used in the polynomial fit.
+For `"m.avg"`, `"grim"`, and `"age.w"`, the window is controlled by `smooth_n_points` (number of samples; must be odd) and `smooth_age_range` (maximum age span of the window).
+The window of each sample holds the sample and `(smooth_n_points - 1) / 2` samples on each side; near the ends of the sequence, it is cut at the first or last sample and holds fewer samples.
+For `"shep"`, the filter always uses the sample and two samples on each side; `smooth_n_points` only sets how many samples at each end of the sequence are left unsmoothed (`smooth_n_points / 2`, rounded to the nearest whole number with halves rounded to the even number: 2 for 3 to 5, 4 for 7 to 9).
 
-For `"grim"`, the window of each sample starts with about `smooth_n_points` samples around it and widens by one sample on each side at a time, in at most `smooth_n_max - smooth_n_points` steps, while it spans less than `smooth_age_range` years and has at most `smooth_n_max` samples.
+For `"grim"`, the window of each sample starts with the `smooth_n_points` samples centred on it, except that the windows of the first `(smooth_n_max - 1) / 2` samples start at the first sample (with the defaults, the window of sample 4 starts with samples 1 to 6).
+The window then widens by one sample on each side at a time, in at most `smooth_n_max - smooth_n_points` steps, while it spans less than `smooth_age_range` years and has at most `smooth_n_max` samples.
 Windows near the ends of the sequence can therefore stay smaller than `smooth_n_max`.
 The window is not always centred on its sample, and neighbouring samples can end up with the same window.
 Their smoothed values are then identical, and the RoC between them is zero.
