@@ -1,24 +1,8 @@
 # Windows are computed by hand. Ages are evenly spaced, so the age range
 #    binds only where a test says so. Each test starts from the window of
 #    smooth_n_points = 5 samples around a focal sample (A = i - 2,
-#    B = i + 2), as smooth_community_data() does.
-build_search_fixture <- function(n_samples, age_step) {
-  res <-
-    list(
-      dat_age = base::data.frame(
-        age = base::seq(
-          from = 0,
-          by = age_step,
-          length.out = n_samples
-        )
-      ),
-      dat_community = base::data.frame(
-        taxon_a = base::seq_len(n_samples)
-      )
-    )
-
-  return(res)
-}
+#    B = i + 2), as smooth_community_data() does. The fixtures come from
+#    build_search_fixture().
 
 # ================================================================ #
 # 1. Window growth                                                 #
@@ -30,7 +14,10 @@ testthat::test_that(
   "util_search_parameter() widens the window on both sides",
   {
     data_fixture <-
-      build_search_fixture(n_samples = 20, age_step = 10)
+      build_search_fixture(
+        n_samples = 20,
+        age_step = 10
+      )
 
     res <-
       util_search_parameter(
@@ -54,7 +41,10 @@ testthat::test_that(
   "util_search_parameter() keeps the window within smooth_age_range",
   {
     data_fixture <-
-      build_search_fixture(n_samples = 20, age_step = 100)
+      build_search_fixture(
+        n_samples = 20,
+        age_step = 100
+      )
 
     res <-
       util_search_parameter(
@@ -83,7 +73,10 @@ testthat::test_that(
   "util_search_parameter() can widen the window to the last sample",
   {
     data_fixture <-
-      build_search_fixture(n_samples = 10, age_step = 10)
+      build_search_fixture(
+        n_samples = 10,
+        age_step = 10
+      )
 
     res <-
       util_search_parameter(
@@ -106,12 +99,16 @@ testthat::test_that(
 
 # 20 samples, focal sample 10, smooth_n_max = 10: the first two steps
 #    give 7-13 and 6-14 (9 samples); the third adds sample 5 (10 samples)
-#    and must then stop. Expected window 5-14.
+#    and must then stop. Expected window 5-14. smooth_community_data()
+#    allows only an odd smooth_n_max, so this checks the helper on its own.
 testthat::test_that(
   "util_search_parameter() keeps the window within an even smooth_n_max",
   {
     data_fixture <-
-      build_search_fixture(n_samples = 20, age_step = 10)
+      build_search_fixture(
+        n_samples = 20,
+        age_step = 10
+      )
 
     res <-
       util_search_parameter(
@@ -132,11 +129,16 @@ testthat::test_that(
   "util_search_parameter() never exceeds smooth_n_max samples",
   {
     data_fixture <-
-      build_search_fixture(n_samples = 30, age_step = 10)
+      build_search_fixture(
+        n_samples = 30,
+        age_step = 10
+      )
 
     purrr::walk(
       .x = 5:12,
-      .f = function(n_max) {
+      .f = ~ {
+        n_max <- .x
+
         res <-
           util_search_parameter(
             A = 13,

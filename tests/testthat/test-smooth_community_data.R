@@ -403,6 +403,49 @@ testthat::test_that(
   }
 )
 
+# 10 samples, 10 years apart, one taxon with 10 in the last sample only.
+#    With the defaults (smooth_n_points = 5, smooth_n_max = 9,
+#    smooth_age_range = 500), the windows computed by hand are 2-10 for
+#    samples 6 to 8, 3-10 for sample 9, and 4-10 for sample 10; the
+#    windows of samples 1 to 5 end at sample 9 at most
+testthat::test_that(
+  "smooth_community_data() grim windows can reach the last sample",
+  {
+    vec_sample_id <-
+      base::paste0("s", 1:10)
+
+    data_source_smooth <-
+      base::list(
+        community = base::data.frame(
+          taxon_a = base::c(base::rep(0, 9), 10),
+          row.names = vec_sample_id
+        ),
+        age = base::data.frame(
+          sample_id = vec_sample_id,
+          age = base::seq(
+            from = 0,
+            to = 90,
+            by = 10
+          ),
+          row.names = vec_sample_id
+        )
+      )
+
+    result <-
+      smooth_community_data(
+        data_source_smooth = data_source_smooth,
+        smooth_method = "grim",
+        silent = TRUE
+      )
+
+    testthat::expect_equal(
+      purrr::chuck(result, "community", "taxon_a"),
+      base::c(base::rep(0, 5), 10 / 9, 10 / 9, 10 / 9, 10 / 8, 10 / 7),
+      tolerance = 1e-8
+    )
+  }
+)
+
 # ================================================================ #
 # 3. Messages                                                      #
 # ================================================================ #
