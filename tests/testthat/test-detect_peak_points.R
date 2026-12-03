@@ -797,3 +797,35 @@ testthat::test_that(
     )
   }
 )
+
+# ================================================================ #
+# 8. Threshold criterion                                           #
+# ================================================================ #
+
+# The median of ROC is 3. In rows 2 and 3, ROC_dw lies below the median
+#    and ROC_up above it, so only a criterion on ROC_dw leaves them out.
+#    In row 5, ROC_dw equals the median.
+testthat::test_that(
+  "detect_peak_points() threshold compares ROC_dw with the median",
+  {
+    data_source <-
+      tibble::tibble(
+        Working_Unit = base::paste0("WU_", 1:5),
+        Age = base::c(100, 200, 300, 400, 500),
+        ROC = base::c(1, 2, 3, 4, 5),
+        ROC_up = base::c(1.5, 4, 5, 4.5, 6),
+        ROC_dw = base::c(0.5, 1, 2, 3.5, 3)
+      )
+
+    result <-
+      detect_peak_points(
+        data_source = data_source,
+        sel_method = "threshold"
+      )
+
+    testthat::expect_identical(
+      dplyr::pull(result, "Peak"),
+      base::c(FALSE, FALSE, FALSE, TRUE, FALSE)
+    )
+  }
+)
