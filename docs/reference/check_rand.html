@@ -136,24 +136,91 @@ of the sample median. Journal of the American Statistical Association
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"example_data"</span>, package <span class="op">=</span> <span class="st">"RRatepol"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">roc_pilot</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span><span class="va">data_pollen</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span>  <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">example_data</span>, <span class="st">"pollen_data"</span>, <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">data_age</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span>  <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">example_data</span>, <span class="st">"sample_age"</span>, <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">mat_age_uncertainty</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span>  <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">example_data</span>, <span class="st">"age_uncertainty"</span>, <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 1. Pilot run with a moderate number of runs</span></span></span>
+<span class="r-in"><span><span class="va">data_roc_pilot</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="estimate_roc.html">estimate_roc</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    data_source_community <span class="op">=</span> <span class="va">example_data</span><span class="op">$</span><span class="va">pollen_data</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>    data_source_age <span class="op">=</span> <span class="va">example_data</span><span class="op">$</span><span class="va">sample_age</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>    standardise <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>    data_source_community <span class="op">=</span> <span class="va">data_pollen</span>,</span></span>
+<span class="r-in"><span>    data_source_age <span class="op">=</span> <span class="va">data_age</span>,</span></span>
+<span class="r-in"><span>    age_uncertainty <span class="op">=</span> <span class="va">mat_age_uncertainty</span>,</span></span>
+<span class="r-in"><span>    smooth_method <span class="op">=</span> <span class="st">"shep"</span>,</span></span>
+<span class="r-in"><span>    dissimilarity_coefficient <span class="op">=</span> <span class="st">"chisq"</span>,</span></span>
 <span class="r-in"><span>    rand <span class="op">=</span> <span class="fl">100</span>,</span></span>
 <span class="r-in"><span>    seed <span class="op">=</span> <span class="fl">900723</span>,</span></span>
 <span class="r-in"><span>    silent <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 2. Recommended number of runs for a Monte Carlo error of at most 10 %</span></span></span>
+<span class="r-in"><span><span class="co">#    of the width of the 95 % interval (the default `tolerance`)</span></span></span>
 <span class="r-in"><span><span class="va">list_rand</span> <span class="op">&lt;-</span></span></span>
-<span class="r-in"><span>  <span class="fu">check_rand</span><span class="op">(</span><span class="va">roc_pilot</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">check_rand</span><span class="op">(</span>data_source <span class="op">=</span> <span class="va">data_roc_pilot</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Monte Carlo error assessed in <span style="color: #0000BB;">62</span> of <span style="color: #0000BB;">62</span> Working Units. With <span style="color: #0000BB;">100</span> runs, it</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> exceeds <span style="color: #0000BB;">10</span> % of the 95 % interval width in <span style="color: #0000BB;">29</span> of them. Recommended number of</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> randomisation runs (`rand`): <span style="font-weight: bold;">300</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> exceeds <span style="color: #0000BB;">10</span> % of the 95 % interval width in <span style="color: #0000BB;">59</span> of them. Recommended number of</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> randomisation runs (`rand`): <span style="font-weight: bold;">3900</span>.</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">list_rand</span>, <span class="st">"rand_recommended"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 300</span>
+<span class="r-in"><span><span class="va">rand_recommended</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span>  <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">list_rand</span>, <span class="st">"rand_recommended"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">rand_recommended</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3900</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The Monte Carlo error and the runs needed for each WU pair</span></span></span>
+<span class="r-in"><span><span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">list_rand</span>, <span class="st">"data_mc_error"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 62 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Working_Unit  n_runs mc_error_relative runs_needed is_assessed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 392671-392672    100            0.182        333.  TRUE       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 392672-392673    100            0.083<span style="text-decoration: underline;">6</span>        70.0 TRUE       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 392673-392674    100            0.157        247.  TRUE       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 392674-392675    100            0.579       <span style="text-decoration: underline;">3</span>357.  TRUE       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 392675-392676    100            0.308        947.  TRUE       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 392676-392677    100            0.429       <span style="text-decoration: underline;">1</span>840.  TRUE       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 392677-392678    100            0.385       <span style="text-decoration: underline;">1</span>481.  TRUE       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 392678-392679    100            0.392       <span style="text-decoration: underline;">1</span>536.  TRUE       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 392679-392680    100            0.561       <span style="text-decoration: underline;">3</span>147.  TRUE       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 392680-392681    100            0.257        660.  TRUE       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 52 more rows</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A stricter tolerance of 5 % needs about four times as many runs</span></span></span>
+<span class="r-in"><span><span class="va">list_rand_strict</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span>  <span class="fu">check_rand</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    data_source <span class="op">=</span> <span class="va">data_roc_pilot</span>,</span></span>
+<span class="r-in"><span>    tolerance <span class="op">=</span> <span class="fl">0.05</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Monte Carlo error assessed in <span style="color: #0000BB;">62</span> of <span style="color: #0000BB;">62</span> Working Units. With <span style="color: #0000BB;">100</span> runs, it</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> exceeds <span style="color: #0000BB;">5</span> % of the 95 % interval width in <span style="color: #0000BB;">62</span> of them. Recommended number of</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> randomisation runs (`rand`): <span style="font-weight: bold;">15600</span>.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The output of detect_peak_points() can be checked too</span></span></span>
+<span class="r-in"><span><span class="va">list_rand_peaks</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span>  <span class="va">data_roc_pilot</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="detect_peak_points.html">detect_peak_points</a></span><span class="op">(</span>sel_method <span class="op">=</span> <span class="st">"trend_non_linear"</span><span class="op">)</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
+<span class="r-in"><span>  <span class="fu">check_rand</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Monte Carlo error assessed in <span style="color: #0000BB;">62</span> of <span style="color: #0000BB;">62</span> Working Units. With <span style="color: #0000BB;">100</span> runs, it</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> exceeds <span style="color: #0000BB;">10</span> % of the 95 % interval width in <span style="color: #0000BB;">59</span> of them. Recommended number of</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> randomisation runs (`rand`): <span style="font-weight: bold;">3900</span>.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 3. Final run with the recommended number of runs. Not run here: it</span></span></span>
+<span class="r-in"><span><span class="co">#    takes about a minute for this sequence on one core.</span></span></span>
+<span class="r-in"><span><span class="co"># data_roc_final &lt;-</span></span></span>
+<span class="r-in"><span><span class="co">#   estimate_roc(</span></span></span>
+<span class="r-in"><span><span class="co">#     data_source_community = data_pollen,</span></span></span>
+<span class="r-in"><span><span class="co">#     data_source_age = data_age,</span></span></span>
+<span class="r-in"><span><span class="co">#     age_uncertainty = mat_age_uncertainty,</span></span></span>
+<span class="r-in"><span><span class="co">#     smooth_method = "shep",</span></span></span>
+<span class="r-in"><span><span class="co">#     dissimilarity_coefficient = "chisq",</span></span></span>
+<span class="r-in"><span><span class="co">#     rand = rand_recommended,</span></span></span>
+<span class="r-in"><span><span class="co">#     use_parallel = TRUE,</span></span></span>
+<span class="r-in"><span><span class="co">#     seed = 900723</span></span></span>
+<span class="r-in"><span><span class="co">#   )</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

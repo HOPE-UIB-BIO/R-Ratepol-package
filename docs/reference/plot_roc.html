@@ -131,27 +131,87 @@ colour.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"example_data"</span>, package <span class="op">=</span> <span class="st">"RRatepol"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">sequence_01</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span><span class="co"># RoC of the first sequence with 100 runs of age uncertainty</span></span></span>
+<span class="r-in"><span><span class="va">data_roc</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="estimate_roc.html">estimate_roc</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    data_source_community <span class="op">=</span> <span class="va">example_data</span><span class="op">$</span><span class="va">pollen_data</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>    data_source_age <span class="op">=</span> <span class="va">example_data</span><span class="op">$</span><span class="va">sample_age</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>    data_source_community <span class="op">=</span> <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">example_data</span>, <span class="st">"pollen_data"</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    data_source_age <span class="op">=</span> <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">example_data</span>, <span class="st">"sample_age"</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    age_uncertainty <span class="op">=</span> <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">example_data</span>, <span class="st">"age_uncertainty"</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    smooth_method <span class="op">=</span> <span class="st">"shep"</span>,</span></span>
-<span class="r-in"><span>    working_units <span class="op">=</span> <span class="st">"MW"</span>,</span></span>
-<span class="r-in"><span>    rand <span class="op">=</span> <span class="fl">1e3</span>,</span></span>
-<span class="r-in"><span>    use_parallel <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>    dissimilarity_coefficient <span class="op">=</span> <span class="st">"chisq"</span>,</span></span>
+<span class="r-in"><span>    rand <span class="op">=</span> <span class="fl">100</span>,</span></span>
 <span class="r-in"><span>    seed <span class="op">=</span> <span class="fl">900723</span>,</span></span>
-<span class="r-in"><span>    dissimilarity_coefficient <span class="op">=</span> <span class="st">"chisq"</span></span></span>
+<span class="r-in"><span>    silent <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># RoC with its 95 % interval across runs</span></span></span>
+<span class="r-in"><span><span class="fu">plot_roc</span><span class="op">(</span>data_source <span class="op">=</span> <span class="va">data_roc</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_roc-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Only levels younger than 6000 cal yr BP, RoC clipped at 5</span></span></span>
+<span class="r-in"><span><span class="fu">plot_roc</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  data_source <span class="op">=</span> <span class="va">data_roc</span>,</span></span>
+<span class="r-in"><span>  age_threshold <span class="op">=</span> <span class="fl">6000</span>,</span></span>
+<span class="r-in"><span>  roc_threshold <span class="op">=</span> <span class="fl">5</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_roc-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Peak points with the trend used to detect them. `trend` takes</span></span></span>
+<span class="r-in"><span><span class="co">#    "threshold" (median RoC), "trend_linear", or "trend_non_linear".</span></span></span>
+<span class="r-in"><span><span class="va">data_peaks</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="detect_peak_points.html">detect_peak_points</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    data_source <span class="op">=</span> <span class="va">data_roc</span>,</span></span>
+<span class="r-in"><span>    sel_method <span class="op">=</span> <span class="st">"trend_non_linear"</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">plot_roc</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">sequence_01</span>,</span></span>
-<span class="r-in"><span>  age_threshold <span class="op">=</span> <span class="fl">8e3</span>,</span></span>
-<span class="r-in"><span>  roc_threshold <span class="op">=</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span>  data_source <span class="op">=</span> <span class="va">data_peaks</span>,</span></span>
+<span class="r-in"><span>  peaks <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  trend <span class="op">=</span> <span class="st">"trend_non_linear"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-plt img"><img src="plot_roc-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The same figure for each trend, with peaks detected by that method</span></span></span>
+<span class="r-in"><span><span class="va">list_plots</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"threshold"</span>, <span class="st">"trend_linear"</span>, <span class="st">"trend_non_linear"</span><span class="op">)</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
+<span class="r-in"><span>  <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/set_names.html" class="external-link">set_names</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
+<span class="r-in"><span>  <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/map.html" class="external-link">map</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    .f <span class="op">=</span> <span class="op">~</span> <span class="va">data_roc</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
+<span class="r-in"><span>      <span class="fu"><a href="detect_peak_points.html">detect_peak_points</a></span><span class="op">(</span>sel_method <span class="op">=</span> <span class="va">.x</span><span class="op">)</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
+<span class="r-in"><span>      <span class="fu">plot_roc</span><span class="op">(</span></span></span>
+<span class="r-in"><span>        peaks <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>        trend <span class="op">=</span> <span class="va">.x</span></span></span>
+<span class="r-in"><span>      <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">list_plots</span>, <span class="st">"trend_linear"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_roc-4.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The result is a ggplot2 object that can be modified further</span></span></span>
+<span class="r-in"><span><span class="fu">plot_roc</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  data_source <span class="op">=</span> <span class="va">data_peaks</span>,</span></span>
+<span class="r-in"><span>  peaks <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    title <span class="op">=</span> <span class="st">"Rate of change"</span>,</span></span>
+<span class="r-in"><span>    y <span class="op">=</span> <span class="st">"RoC score (chi-squared per 500 years)"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    plot.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_roc-5.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Without the RRatepol styling: the ggplot2 theme of the session</span></span></span>
+<span class="r-in"><span><span class="fu">plot_roc</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  data_source <span class="op">=</span> <span class="va">data_peaks</span>,</span></span>
+<span class="r-in"><span>  peaks <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  theme_default <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_roc-6.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
