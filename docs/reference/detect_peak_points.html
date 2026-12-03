@@ -67,8 +67,10 @@ output of <code><a href="estimate_roc.html">estimate_roc()</a></code>.</p>
 
 <dt id="arg-sel-method">sel_method<a class="anchor" aria-label="anchor" href="#arg-sel-method"></a></dt>
 <dd><p><code>character</code>. Method to use for peak-point detection.</p><ul><li><p><code>"threshold"</code> - Each point is compared to the median of all RoC
-scores. A point is significant if its 95th-quantile RoC exceeds the
-median threshold.</p></li>
+values (<code>ROC</code>). A point is significant if its <code>ROC_dw</code>, the 2.5 %
+quantile of RoC across randomisation runs (the lower bound of its 95 %
+interval), lies above that median, that is, if its whole 95 % interval
+lies above the median.</p></li>
 <li><p><code>"trend_linear"</code> - A linear model is fitted between RoC values
 and their ages. A peak is significant if it is <code>sd_threshold</code> SD
 above the fitted value.</p></li>
@@ -138,36 +140,87 @@ models. J. R. Stat. Soc. Ser. B Stat. Methodol. 73, 3-36.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"example_data"</span>, package <span class="op">=</span> <span class="st">"RRatepol"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">sequence_01</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span><span class="co"># RoC of the first sequence with age uncertainty. 100 runs are only a</span></span></span>
+<span class="r-in"><span><span class="co">#    pilot; see `check_rand()` for the number of runs of a real analysis.</span></span></span>
+<span class="r-in"><span><span class="va">data_roc</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="estimate_roc.html">estimate_roc</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    data_source_community <span class="op">=</span> <span class="va">example_data</span><span class="op">$</span><span class="va">pollen_data</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>    data_source_age <span class="op">=</span> <span class="va">example_data</span><span class="op">$</span><span class="va">sample_age</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>    data_source_community <span class="op">=</span> <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">example_data</span>, <span class="st">"pollen_data"</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    data_source_age <span class="op">=</span> <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">example_data</span>, <span class="st">"sample_age"</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    age_uncertainty <span class="op">=</span> <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">example_data</span>, <span class="st">"age_uncertainty"</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    smooth_method <span class="op">=</span> <span class="st">"shep"</span>,</span></span>
-<span class="r-in"><span>    working_units <span class="op">=</span> <span class="st">"MW"</span>,</span></span>
-<span class="r-in"><span>    rand <span class="op">=</span> <span class="fl">1e3</span>,</span></span>
-<span class="r-in"><span>    use_parallel <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>    dissimilarity_coefficient <span class="op">=</span> <span class="st">"chisq"</span>,</span></span>
+<span class="r-in"><span>    rand <span class="op">=</span> <span class="fl">100</span>,</span></span>
 <span class="r-in"><span>    seed <span class="op">=</span> <span class="fl">900723</span>,</span></span>
-<span class="r-in"><span>    dissimilarity_coefficient <span class="op">=</span> <span class="st">"chisq"</span></span></span>
+<span class="r-in"><span>    silent <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">sequence_01_peak</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span><span class="co"># Peaks 2 standard deviations above a non-linear (GAM) trend. The result</span></span></span>
+<span class="r-in"><span><span class="co">#    is the input with an added logical column `Peak`.</span></span></span>
+<span class="r-in"><span><span class="va">data_peaks</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span>  <span class="fu">detect_peak_points</span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="va">sequence_01</span>,</span></span>
+<span class="r-in"><span>    data_source <span class="op">=</span> <span class="va">data_roc</span>,</span></span>
 <span class="r-in"><span>    sel_method <span class="op">=</span> <span class="st">"trend_non_linear"</span>,</span></span>
 <span class="r-in"><span>    sd_threshold <span class="op">=</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">data_peaks</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 62 × 10</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Working_Unit    Age   ROC ROC_up ROC_dw n_runs ROC_mc_error ROC_up_mc_error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 392671-392672  -<span style="color: #BB0000;">20</span>  1.35    6.96  0.288    100       0.097<span style="text-decoration: underline;">8</span>           1.22 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 392672-392673  121  0.720   3.65  0.256    100       0.112            0.284</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 392673-392674  244. 0.557   3.21  0.165    100       0.071<span style="text-decoration: underline;">0</span>           0.478</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 392674-392675  374  0.656   3.31  0.200    100       0.054<span style="text-decoration: underline;">9</span>           1.80 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 392675-392676  526  0.747   6.23  0.222    100       0.055<span style="text-decoration: underline;">2</span>           1.85 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 392676-392677  628. 0.955   5.58  0.304    100       0.095<span style="text-decoration: underline;">8</span>           2.26 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 392677-392678  760. 1.18    6.14  0.244    100       0.159            2.27 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 392678-392679  870  0.896   4.87  0.277    100       0.093<span style="text-decoration: underline;">2</span>           1.80 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 392679-392680  971  0.678   4.12  0.211    100       0.061<span style="text-decoration: underline;">6</span>           2.19 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 392680-392681 <span style="text-decoration: underline;">1</span>121  1.03    4.64  0.270    100       0.124            1.12 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 52 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: ROC_dw_mc_error &lt;dbl&gt;, Peak &lt;lgl&gt;</span></span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="plot_roc.html">plot_roc</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">sequence_01_peak</span>,</span></span>
-<span class="r-in"><span>  age_threshold <span class="op">=</span> <span class="fl">8e3</span>,</span></span>
-<span class="r-in"><span>  roc_threshold <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  data_source <span class="op">=</span> <span class="va">data_peaks</span>,</span></span>
 <span class="r-in"><span>  peaks <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  trend <span class="op">=</span> <span class="st">"trend_non_linear"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-plt img"><img src="detect_peak_points-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A less strict criterion: 1.5 standard deviations above a linear trend</span></span></span>
+<span class="r-in"><span><span class="va">data_peaks_linear</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span>  <span class="fu">detect_peak_points</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    data_source <span class="op">=</span> <span class="va">data_roc</span>,</span></span>
+<span class="r-in"><span>    sel_method <span class="op">=</span> <span class="st">"trend_linear"</span>,</span></span>
+<span class="r-in"><span>    sd_threshold <span class="op">=</span> <span class="fl">1.5</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># All methods, and the number of peak points each of them finds</span></span></span>
+<span class="r-in"><span><span class="va">list_peaks</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"threshold"</span>, <span class="st">"trend_linear"</span>, <span class="st">"trend_non_linear"</span>, <span class="st">"GAM_deriv"</span>, <span class="st">"SNI"</span><span class="op">)</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
+<span class="r-in"><span>  <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/set_names.html" class="external-link">set_names</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
+<span class="r-in"><span>  <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/map.html" class="external-link">map</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    .f <span class="op">=</span> <span class="op">~</span> <span class="fu">detect_peak_points</span><span class="op">(</span></span></span>
+<span class="r-in"><span>      data_source <span class="op">=</span> <span class="va">data_roc</span>,</span></span>
+<span class="r-in"><span>      sel_method <span class="op">=</span> <span class="va">.x</span></span></span>
+<span class="r-in"><span>    <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/map.html" class="external-link">map_int</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  .x <span class="op">=</span> <span class="va">list_peaks</span>,</span></span>
+<span class="r-in"><span>  .f <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/pull.html" class="external-link">pull</a></span><span class="op">(</span>.data <span class="op">=</span> <span class="va">.x</span>, var <span class="op">=</span> <span class="st">"Peak"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    na.rm <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        threshold     trend_linear trend_non_linear        GAM_deriv </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                3                3                3               16 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              SNI </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                2 </span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

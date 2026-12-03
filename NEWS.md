@@ -44,6 +44,10 @@
 - `plot_roc()` has a new last argument, `theme_default = FALSE`. With `theme_default = TRUE`, the figure has no package styling: it uses the ggplot2 theme of the session (the ggplot2 default, or the theme set with `ggplot2::theme_set()`) and the default ggplot2 colours of all layers, with a see-through uncertainty envelope, and it has no age grid lines, so it can be styled freely.
 - The package website uses the colours and fonts of the logo: a black navigation bar, red accents, and the JetBrains Mono and IBM Plex Sans typefaces.
 
+## Help pages
+
+- The examples of `estimate_roc()`, `detect_peak_points()`, `plot_roc()`, `check_rand()`, and `example_data` now cover all main options (#135): age uncertainty, smoothing, binning and moving windows, rarefaction, all dissimilarity coefficients, randomisation with `seed` and `use_parallel`, all peak-detection methods, modifying the figure, the pilot run with `check_rand()`, and an analysis of all four sequences of `example_data`. Most examples were never run by `R CMD check` before (`\dontrun{}`); all are now in `\donttest{}`, which `R CMD check --as-cran` and `--run-donttest` run, so they are checked. The documentation of `example_data` now describes it as a tibble with one row per sequence.
+
 # RRatepol 1.3.0
 
 ## Complete unit test suite
