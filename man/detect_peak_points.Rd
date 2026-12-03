@@ -17,8 +17,10 @@ detect_peak_points(
 \item{sel_method}{\code{character}. Method to use for peak-point detection.
 \itemize{
 \item \code{"threshold"} - Each point is compared to the median of all RoC
-scores. A point is significant if its 95th-quantile RoC exceeds the
-median threshold.
+values (\code{ROC}). A point is significant if its \code{ROC_dw}, the 2.5 \%
+quantile of RoC across randomisation runs (the lower bound of its 95 \%
+interval), lies above that median, that is, if its whole 95 \% interval
+lies above the median.
 \item \code{"trend_linear"} - A linear model is fitted between RoC values
 and their ages. A peak is significant if it is \code{sd_threshold} SD
 above the fitted value.

@@ -8,8 +8,10 @@
 #' `character`. Method to use for peak-point detection.
 #' \itemize{
 #' \item `"threshold"` - Each point is compared to the median of all RoC
-#' scores. A point is significant if its 95th-quantile RoC exceeds the
-#' median threshold.
+#' values (`ROC`). A point is significant if its `ROC_dw`, the 2.5 %
+#' quantile of RoC across randomisation runs (the lower bound of its 95 %
+#' interval), lies above that median, that is, if its whole 95 % interval
+#' lies above the median.
 #' \item `"trend_linear"` - A linear model is fitted between RoC values
 #' and their ages. A peak is significant if it is `sd_threshold` SD
 #' above the fitted value.
@@ -159,7 +161,8 @@ detect_peak_points <-
       r_threshold <-
         stats::median(data_roc_complete$ROC)
 
-      # mark peaks which have 95% quantile above the threshold as Peak
+      # mark as Peak the points whose ROC_dw (2.5 % quantile across runs,
+      #   the lower bound of the 95 % interval) lies above the threshold
       data_roc_complete$Peak <-
         data_roc_complete$ROC_dw > r_threshold
     }

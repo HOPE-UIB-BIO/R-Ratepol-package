@@ -96,7 +96,7 @@ When `standardise = TRUE`, assemblage counts in each WU are rarefied to `n_indiv
 
 After RoC has been estimated, `detect_peak_points()` identifies statistically significant increases in RoC values — intervals where the rate of compositional change was unusually rapid. A rapid change in composition or relative abundances can serve as a marker for comparing records and interpreting the potential drivers of assemblage change. Five detection methods are available via the `sel_method` argument:
 
-- **Threshold** (`sel_method = "threshold"`): Each point is compared to the median of the whole RoC sequence. A point is significant if its 95th-quantile RoC value (across randomisations) exceeds that global median.
+- **Threshold** (`sel_method = "threshold"`): Each point is compared to the median of the whole RoC sequence. A point is significant if its `ROC_dw`, the 2.5 % quantile of RoC across randomisations (the lower bound of its 95 % interval), lies above that global median, that is, if its whole 95 % interval lies above the median.
 
 - **Linear trend** (`sel_method = "trend_linear"`): A linear model is fitted to RoC vs. age. A point is significant if its residual exceeds the mean by more than `sd_threshold` standard deviations (default `sd_threshold = 2`).
 
