@@ -358,6 +358,51 @@ testthat::test_that(
   }
 )
 
+# Peaks of GAM_deriv come from the derivative of the GAM alone, so they
+#    must equal those of the same data with the zeros replaced by hand
+testthat::test_that(
+  "detect_peak_points() fits the GAM_deriv model to the replaced RoC",
+  {
+    data_source <-
+      build_roc_with_zeros_fixture()
+
+    vec_roc <-
+      dplyr::pull(data_source, "ROC")
+
+    value_replacement <-
+      base::min(vec_roc[vec_roc > 0]) / 2
+
+    data_replaced <-
+      dplyr::mutate(
+        data_source,
+        ROC = base::replace(
+          x = vec_roc,
+          list = vec_roc == 0,
+          values = value_replacement
+        )
+      )
+
+    result <-
+      base::suppressWarnings(
+        detect_peak_points(
+          data_source = data_source,
+          sel_method = "GAM_deriv"
+        )
+      )
+
+    result_replaced <-
+      detect_peak_points(
+        data_source = data_replaced,
+        sel_method = "GAM_deriv"
+      )
+
+    testthat::expect_identical(
+      purrr::chuck(result, "Peak"),
+      purrr::chuck(result_replaced, "Peak")
+    )
+  }
+)
+
 # ================================================================ #
 # 6. silent                                                        #
 # ================================================================ #
