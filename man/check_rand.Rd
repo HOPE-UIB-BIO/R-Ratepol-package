@@ -97,10 +97,10 @@ data_roc_pilot <-
 list_rand <-
   check_rand(data_source = data_roc_pilot)
 
-rand_recommended <-
+n_rand_recommended <-
   purrr::chuck(list_rand, "rand_recommended")
 
-rand_recommended
+n_rand_recommended
 
 # The Monte Carlo error and the runs needed for each WU pair
 purrr::chuck(list_rand, "data_mc_error")
@@ -118,8 +118,9 @@ list_rand_peaks <-
   detect_peak_points(sel_method = "trend_non_linear") \%>\%
   check_rand()
 
-# 3. Final run with the recommended number of runs. Not run here: it
-#    takes about a minute for this sequence on one core.
+# 3. Final run with the recommended number of runs, on all available
+#    cores. Not run here: on one core, it takes about a minute for this
+#    sequence.
 # data_roc_final <-
 #   estimate_roc(
 #     data_source_community = data_pollen,
@@ -127,7 +128,7 @@ list_rand_peaks <-
 #     age_uncertainty = mat_age_uncertainty,
 #     smooth_method = "shep",
 #     dissimilarity_coefficient = "chisq",
-#     rand = rand_recommended,
+#     rand = n_rand_recommended,
 #     use_parallel = TRUE,
 #     seed = 900723
 #   )

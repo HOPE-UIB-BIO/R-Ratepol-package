@@ -235,26 +235,26 @@
 #' # Basic use -----
 #' # Each level is a Working Unit (WU), no smoothing, and a single run.
 #' #    The result has one row per pair of neighbouring WUs.
-#' res_levels <-
+#' data_roc_levels <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
 #'     dissimilarity_coefficient = "chisq"
 #'   )
 #'
-#' res_levels
+#' data_roc_levels
 #'
-#' plot_roc(data_source = res_levels)
+#' plot_roc(data_source = data_roc_levels)
 #'
 #' # Detailed progress messages (`verbose`) or none at all (`silent`)
-#' res_verbose <-
+#' data_roc_verbose <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
 #'     verbose = TRUE
 #'   )
 #'
-#' res_silent <-
+#' data_roc_silent <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
@@ -263,7 +263,7 @@
 #'
 #' # Smoothing -----
 #' # Shepard's 5-term filter
-#' res_smooth_shep <-
+#' data_roc_smooth_shep <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
@@ -272,7 +272,7 @@
 #'   )
 #'
 #' # Moving average of 3 levels
-#' res_smooth_m_avg <-
+#' data_roc_smooth_m_avg <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
@@ -282,7 +282,7 @@
 #'   )
 #'
 #' # Age-weighted average of 5 levels within 500 years
-#' res_smooth_age_w <-
+#' data_roc_smooth_age_w <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
@@ -293,7 +293,7 @@
 #'   )
 #'
 #' # Grimm's smoothing: windows of 3 to 9 levels spanning up to 500 years
-#' res_smooth_grim <-
+#' data_roc_smooth_grim <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
@@ -319,7 +319,7 @@
 #'   )
 #'
 #' # Euclidean distance on the raw counts
-#' res_counts <-
+#' data_roc_counts <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
@@ -330,7 +330,7 @@
 #'
 #' # Binning -----
 #' # One level per 500-year bin, the level closest to the start of the bin
-#' res_bins <-
+#' data_roc_bins <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
@@ -343,7 +343,7 @@
 #' # Moving-window binning: 500-year bins shifted 5 times by 100 years.
 #' #    Selecting the first level in each bin keeps a single run
 #' #    deterministic.
-#' res_moving_window <-
+#' data_roc_moving_window <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
@@ -356,7 +356,7 @@
 #'
 #' # Output settings -----
 #' # RoC per 1000 years, and only WUs younger than 8000 cal yr BP
-#' res_output <-
+#' data_roc_output <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
@@ -372,9 +372,9 @@
 #' #    sample, here on 2 cores.
 #' #    `seed` makes the results reproducible in any R session; calling
 #' #    `set.seed(900723)` right before a call without `seed` works too.
-#' #    100 runs are only a pilot: `check_rand()` recommends the number
-#' #    of runs for a real analysis.
-#' res_randomised <-
+#' #    100 runs are only a pilot, so a warning recommends more runs;
+#' #    `check_rand()` gives the number of runs for a real analysis.
+#' data_roc_randomised <-
 #'   estimate_roc(
 #'     data_source_community = data_pollen,
 #'     data_source_age = data_age,
@@ -393,7 +393,7 @@
 #'
 #' # `ROC_up` and `ROC_dw` give the 95 % interval across runs
 #' plot_roc(
-#'   data_source = res_randomised,
+#'   data_source = data_roc_randomised,
 #'   age_threshold = 8000
 #' )
 #' }

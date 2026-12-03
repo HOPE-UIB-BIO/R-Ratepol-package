@@ -87,23 +87,23 @@
 #'
 #' # Peaks 2 standard deviations above a non-linear (GAM) trend. The result
 #' #    is the input with an added logical column `Peak`.
-#' res_peaks <-
+#' data_peaks <-
 #'   detect_peak_points(
 #'     data_source = data_roc,
 #'     sel_method = "trend_non_linear",
 #'     sd_threshold = 2
 #'   )
 #'
-#' res_peaks
+#' data_peaks
 #'
 #' plot_roc(
-#'   data_source = res_peaks,
+#'   data_source = data_peaks,
 #'   peaks = TRUE,
 #'   trend = "trend_non_linear"
 #' )
 #'
 #' # A less strict criterion: 1.5 standard deviations above a linear trend
-#' res_peaks_linear <-
+#' data_peaks_linear <-
 #'   detect_peak_points(
 #'     data_source = data_roc,
 #'     sel_method = "trend_linear",
@@ -123,7 +123,10 @@
 #'
 #' purrr::map_int(
 #'   .x = list_peaks,
-#'   .f = ~ sum(dplyr::pull(.x, Peak), na.rm = TRUE)
+#'   .f = ~ sum(
+#'     dplyr::pull(.data = .x, var = "Peak"),
+#'     na.rm = TRUE
+#'   )
 #' )
 #' }
 detect_peak_points <-
