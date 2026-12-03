@@ -166,10 +166,10 @@ of the sample median. Journal of the American Statistical Association
 <span class="r-msg co"><span class="r-pr">#&gt;</span> exceeds <span style="color: #0000BB;">10</span> % of the 95 % interval width in <span style="color: #0000BB;">59</span> of them. Recommended number of</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> randomisation runs (`rand`): <span style="font-weight: bold;">3900</span>.</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">rand_recommended</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span><span class="va">n_rand_recommended</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span>  <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/chuck.html" class="external-link">chuck</a></span><span class="op">(</span><span class="va">list_rand</span>, <span class="st">"rand_recommended"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">rand_recommended</span></span></span>
+<span class="r-in"><span><span class="va">n_rand_recommended</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3900</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The Monte Carlo error and the runs needed for each WU pair</span></span></span>
@@ -208,8 +208,9 @@ of the sample median. Journal of the American Statistical Association
 <span class="r-msg co"><span class="r-pr">#&gt;</span> exceeds <span style="color: #0000BB;">10</span> % of the 95 % interval width in <span style="color: #0000BB;">59</span> of them. Recommended number of</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> randomisation runs (`rand`): <span style="font-weight: bold;">3900</span>.</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># 3. Final run with the recommended number of runs. Not run here: it</span></span></span>
-<span class="r-in"><span><span class="co">#    takes about a minute for this sequence on one core.</span></span></span>
+<span class="r-in"><span><span class="co"># 3. Final run with the recommended number of runs, on all available</span></span></span>
+<span class="r-in"><span><span class="co">#    cores. Not run here: on one core, it takes about a minute for this</span></span></span>
+<span class="r-in"><span><span class="co">#    sequence.</span></span></span>
 <span class="r-in"><span><span class="co"># data_roc_final &lt;-</span></span></span>
 <span class="r-in"><span><span class="co">#   estimate_roc(</span></span></span>
 <span class="r-in"><span><span class="co">#     data_source_community = data_pollen,</span></span></span>
@@ -217,7 +218,7 @@ of the sample median. Journal of the American Statistical Association
 <span class="r-in"><span><span class="co">#     age_uncertainty = mat_age_uncertainty,</span></span></span>
 <span class="r-in"><span><span class="co">#     smooth_method = "shep",</span></span></span>
 <span class="r-in"><span><span class="co">#     dissimilarity_coefficient = "chisq",</span></span></span>
-<span class="r-in"><span><span class="co">#     rand = rand_recommended,</span></span></span>
+<span class="r-in"><span><span class="co">#     rand = n_rand_recommended,</span></span></span>
 <span class="r-in"><span><span class="co">#     use_parallel = TRUE,</span></span></span>
 <span class="r-in"><span><span class="co">#     seed = 900723</span></span></span>
 <span class="r-in"><span><span class="co">#   )</span></span></span>

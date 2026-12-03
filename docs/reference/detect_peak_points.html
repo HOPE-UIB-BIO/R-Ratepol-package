@@ -159,14 +159,14 @@ models. J. R. Stat. Soc. Ser. B Stat. Methodol. 73, 3-36.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Peaks 2 standard deviations above a non-linear (GAM) trend. The result</span></span></span>
 <span class="r-in"><span><span class="co">#    is the input with an added logical column `Peak`.</span></span></span>
-<span class="r-in"><span><span class="va">res_peaks</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span><span class="va">data_peaks</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span>  <span class="fu">detect_peak_points</span><span class="op">(</span></span></span>
 <span class="r-in"><span>    data_source <span class="op">=</span> <span class="va">data_roc</span>,</span></span>
 <span class="r-in"><span>    sel_method <span class="op">=</span> <span class="st">"trend_non_linear"</span>,</span></span>
 <span class="r-in"><span>    sd_threshold <span class="op">=</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">res_peaks</span></span></span>
+<span class="r-in"><span><span class="va">data_peaks</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 62 × 10</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Working_Unit    Age   ROC ROC_up ROC_dw n_runs ROC_mc_error ROC_up_mc_error</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
@@ -184,14 +184,14 @@ models. J. R. Stat. Soc. Ser. B Stat. Methodol. 73, 3-36.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: ROC_dw_mc_error &lt;dbl&gt;, Peak &lt;lgl&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="plot_roc.html">plot_roc</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  data_source <span class="op">=</span> <span class="va">res_peaks</span>,</span></span>
+<span class="r-in"><span>  data_source <span class="op">=</span> <span class="va">data_peaks</span>,</span></span>
 <span class="r-in"><span>  peaks <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  trend <span class="op">=</span> <span class="st">"trend_non_linear"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="detect_peak_points-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A less strict criterion: 1.5 standard deviations above a linear trend</span></span></span>
-<span class="r-in"><span><span class="va">res_peaks_linear</span> <span class="op">&lt;-</span></span></span>
+<span class="r-in"><span><span class="va">data_peaks_linear</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span>  <span class="fu">detect_peak_points</span><span class="op">(</span></span></span>
 <span class="r-in"><span>    data_source <span class="op">=</span> <span class="va">data_roc</span>,</span></span>
 <span class="r-in"><span>    sel_method <span class="op">=</span> <span class="st">"trend_linear"</span>,</span></span>
@@ -211,7 +211,10 @@ models. J. R. Stat. Soc. Ser. B Stat. Methodol. 73, 3-36.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/map.html" class="external-link">map_int</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  .x <span class="op">=</span> <span class="va">list_peaks</span>,</span></span>
-<span class="r-in"><span>  .f <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/pull.html" class="external-link">pull</a></span><span class="op">(</span><span class="va">.x</span>, <span class="va">Peak</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  .f <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/pull.html" class="external-link">pull</a></span><span class="op">(</span>.data <span class="op">=</span> <span class="va">.x</span>, var <span class="op">=</span> <span class="st">"Peak"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    na.rm <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        threshold     trend_linear trend_non_linear        GAM_deriv </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                3                3                3               16 </span>
