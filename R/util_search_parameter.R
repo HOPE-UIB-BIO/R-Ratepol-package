@@ -17,6 +17,10 @@
 #' @param smooth_n_points
 #' `numeric`. Number of samples of the starting window; the window is
 #' widened in `smooth_n_max - smooth_n_points` steps.
+#' @details
+#' The arguments are not checked here: the only caller,
+#' [smooth_community_data()], checks them before it calls this helper for
+#' each sample.
 #' @param dat_age
 #' `data.frame` with a column `age`, one row per sample.
 #' @param dat_community
@@ -38,6 +42,9 @@ util_search_parameter <- function(
   n_samples <-
     nrow(dat_community)
 
+  vec_age <-
+    dplyr::pull(dat_age, "age")
+
   for (k in 1:(smooth_n_max - smooth_n_points)) {
     # Widen the lower end by one sample
     A_test <- A - 1
@@ -45,7 +52,7 @@ util_search_parameter <- function(
       A_test > 0 && B - A_test + 1 <= smooth_n_max
     ) {
       if (
-        abs(dat_age$age[A_test] - dat_age$age[B]) < smooth_age_range
+        abs(vec_age[A_test] - vec_age[B]) < smooth_age_range
       ) {
         A <- A_test
       }
@@ -58,7 +65,7 @@ util_search_parameter <- function(
       B_test <= n_samples && B_test - A + 1 <= smooth_n_max
     ) {
       if (
-        abs(dat_age$age[A] - dat_age$age[B_test]) < smooth_age_range
+        abs(vec_age[A] - vec_age[B_test]) < smooth_age_range
       ) {
         B <- B_test
       }

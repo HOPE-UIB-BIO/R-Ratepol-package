@@ -42,6 +42,11 @@ one sample at the lower end and then by one sample at the upper end,
 each only while the window stays within the sequence, spans less than
 \code{smooth_age_range} years, and has at most \code{smooth_n_max} samples.
 }
+\details{
+The arguments are not checked here: the only caller,
+\code{\link[=smooth_community_data]{smooth_community_data()}}, checks them before it calls this helper for
+each sample.
+}
 \seealso{
 \code{\link[=smooth_community_data]{smooth_community_data()}}
 }
