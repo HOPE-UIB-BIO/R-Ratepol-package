@@ -55,7 +55,15 @@ computed.
 \item \code{"shep"} - Shepard's 5-term filter (Davis, 1986; Wilkinson, 2005)
 \item \code{"m.avg"} - moving average
 \item \code{"age.w"} - age-weighted average
-\item \code{"grim"} - Grimm's smoothing (Grimm & Jacobson, 1992)
+\item \code{"grim"} - Grimm's smoothing (Grimm & Jacobson, 1992). The
+window of each sample starts with about \code{smooth_n_points} samples
+around it and widens by one sample on each side at a time, in at most
+\code{smooth_n_max - smooth_n_points} steps, while it spans less than
+\code{smooth_age_range} years and has at most \code{smooth_n_max} samples.
+Windows near the ends of the sequence can therefore stay smaller than
+\code{smooth_n_max}. The window is not always centred on its sample, and
+neighbouring samples can end up with the same window. Their smoothed
+values are then identical, and the RoC between them is zero.
 }}
 
 \item{smooth_n_points}{\code{numeric}. Number of points used for moving average, Grimm, and
