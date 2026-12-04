@@ -87,11 +87,15 @@ To estimate RoC for many records, see [**FOSSILPOL**](https://hope-uib-bio.githu
 
 ### Built-in example data
 
-Pollen data from four European sequences were obtained from the *Neotoma database* (Goring et al., 2015). Taxa were standardised to the taxonomically highest pollen morphotype (Level = MHVar2) using the pollen harmonisation table in Giesecke et al. (2019).
+Pollen data from four European sequences were obtained from the *Neotoma database* (Goring et al., 2015).
+Taxa were standardised to the taxonomically highest pollen morphotype (Level = MHVar2) using the pollen harmonisation table in Giesecke et al. (2019).
 
-Age-depth models were developed using the pre-selected radiometric control points provided in Giesecke et al. (2014) and calibrated the radiocarbon dates using the IntCal13 Northern Hemisphere calibration curve (Reimer et al., 2013). For each sequence, an age-depth model was constructed using the *Bchron R package* (Haslett & Parnell, 2008) to generate 1000 possible age predictions (i.e. age uncertainties) for all levels. We calculated the median of all the uncertainties for each level to give the most probable age (default age) in calibrated years before present (cal yr BP, where 0 = 1950 CE).
+Age-depth models were developed using the pre-selected radiometric control points provided in Giesecke et al. (2014) and calibrated the radiocarbon dates using the IntCal13 Northern Hemisphere calibration curve (Reimer et al., 2013).
+For each sequence, an age-depth model was constructed using the *Bchron R package* (Haslett & Parnell, 2008) to generate 1000 possible age predictions (i.e. age uncertainties) for all levels.
+We calculated the median of all the uncertainties for each level to give the most probable age (default age) in calibrated years before present (cal yr BP, where 0 = 1950 CE).
 
-In each sequence, we excluded all levels that contained less than 150 pollen grain counts of the terrestrial taxa, and all levels beyond a 3000-years extrapolation of the oldest chronological control point. In addition, we excluded all levels with an age older than 8500 cal yr BP to focus on the period of most substantial human impact.
+In each sequence, we excluded all levels that contained less than 150 pollen grain counts of the terrestrial taxa, and all levels beyond a 3000-years extrapolation of the oldest chronological control point.
+In addition, we excluded all levels with an age older than 8500 cal yr BP to focus on the period of most substantial human impact.
 
 ```{r package, results = FALSE, error=FALSE, message=FALSE, warning=FALSE}
 library(RRatepol)
@@ -162,8 +166,13 @@ RRatepol::plot_roc(
 
 ### Example 2: age uncertainty and standardised counts
 
+```{r n_rand}
+# number of randomisation runs in Examples 2 and 3
+n_rand <- 1000
+```
+
 Now standardise the pollen counts in each sample to 150 pollen grains and use the age uncertainties from the *age-depth model*.
-The process is repeated 1000 times on multiple cores using parallel computation (see [Parallel computation and HPC](https://hope-uib-bio.github.io/R-Ratepol-package/articles/parallel-computation.html) for when and how to use `use_parallel`), and the `seed` makes the results reproducible.
+The process is repeated `r n_rand` times on multiple cores using parallel computation (see [Parallel computation and HPC](https://hope-uib-bio.github.io/R-Ratepol-package/articles/parallel-computation.html) for when and how to use `use_parallel`), and the `seed` makes the results reproducible.
 The figure then shows an uncertainty envelope between the 2.5 % and 97.5 % quantiles of RoC across runs (`ROC_dw` and `ROC_up`), the 95 % interval.
 
 ```{r sequence 2, results=FALSE, warning=FALSE}
@@ -177,7 +186,7 @@ sequence_02 <-
     working_units = "levels",
     standardise = TRUE,
     n_individuals = 150,
-    rand = 1000,
+    rand = n_rand,
     use_parallel = TRUE,
     seed = 900723
   )
@@ -206,7 +215,7 @@ sequence_03 <-
     number_of_shifts = 5,
     standardise = TRUE,
     n_individuals = 150,
-    rand = 1000,
+    rand = n_rand,
     use_parallel = TRUE,
     seed = 900723
   )
@@ -236,7 +245,7 @@ RRatepol::plot_roc(
 )
 ```
 
-### Example 5: are 1000 runs enough?
+### Example 5: are `r n_rand` runs enough?
 
 `check_rand()` uses the Monte Carlo errors returned by `estimate_roc()` to recommend the number of randomisation runs: the number at which the Monte Carlo errors of the median RoC and of its 95 % interval are below 10 % of the interval width in 90 % of the Working Units.
 
@@ -254,4 +263,5 @@ When this is more than the runs used, run `estimate_roc()` again with `rand` set
 
 ## Acknowledgements
 
-The original sketch for the logo was drawn by [Vanesa Surtkova](https://www.instagram.com/vavatattoo/). Check her out!
+The original sketch for the logo was drawn by [Vanesa Surtkova](https://www.instagram.com/vavatattoo/).
+Check her out!
