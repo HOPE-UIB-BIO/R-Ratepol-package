@@ -222,6 +222,30 @@ testthat::test_that(
     )
 
     purrr::walk(
+      .x = base::c("m.avg", "age.w", "grim", "shep"),
+      .f = ~ testthat::expect_error(
+        smooth_community_data(
+          data_source_smooth = data_source_smooth,
+          smooth_method = .x,
+          smooth_n_points = 4.5
+        ),
+        "^`smooth_n_points` must be a whole number, not 4.5[.]$"
+      )
+    )
+
+    purrr::walk(
+      .x = base::c("m.avg", "age.w", "grim"),
+      .f = ~ testthat::expect_error(
+        smooth_community_data(
+          data_source_smooth = data_source_smooth,
+          smooth_method = .x,
+          smooth_n_points = -1
+        ),
+        "^`smooth_n_points` must be positive, not -1[.]$"
+      )
+    )
+
+    purrr::walk(
       .x = base::c("m.avg", "age.w", "grim"),
       .f = ~ testthat::expect_error(
         smooth_community_data(
@@ -337,6 +361,16 @@ testthat::test_that(
         data_source_smooth = data_source_smooth,
         smooth_method = "grim",
         smooth_n_points = 3,
+        smooth_n_max = 9.5
+      ),
+      "^`smooth_n_max` must be a whole number, not 9.5[.]$"
+    )
+
+    testthat::expect_error(
+      smooth_community_data(
+        data_source_smooth = data_source_smooth,
+        smooth_method = "grim",
+        smooth_n_points = 3,
         smooth_n_max = 65
       ),
       base::paste0(
@@ -399,6 +433,29 @@ testthat::test_that(
     testthat::expect_type(result, "list")
     testthat::expect_true(
       base::nrow(purrr::chuck(result, "community")) > 0
+    )
+  }
+)
+
+testthat::test_that(
+  "smooth_community_data() ignores smooth_n_max for other methods than grim",
+  {
+    data_source_smooth <-
+      build_smooth_fixture(
+        vec_values = base::c(base::rep(0, 5), 10, base::rep(0, 5))
+      )
+
+    purrr::walk(
+      .x = base::c("m.avg", "age.w", "shep"),
+      .f = ~ testthat::expect_no_error(
+        smooth_community_data(
+          data_source_smooth = data_source_smooth,
+          smooth_method = .x,
+          smooth_n_points = 3,
+          smooth_n_max = "a",
+          silent = TRUE
+        )
+      )
     )
   }
 )
@@ -474,7 +531,9 @@ testthat::test_that(
       .x = list_expected_centred_windows,
       .f = ~ {
         sel_expected <- .x
-        sel_n_points <- base::as.numeric(.y)
+
+        sel_n_points <-
+          base::as.numeric(.y)
 
         purrr::walk(
           .x = base::c("m.avg", "age.w"),
@@ -511,7 +570,8 @@ testthat::test_that(
     purrr::iwalk(
       .x = list_expected_centred_windows,
       .f = ~ {
-        sel_n_points <- base::as.numeric(.y)
+        sel_n_points <-
+          base::as.numeric(.y)
 
         testthat::expect_equal(
           smooth_community_data(

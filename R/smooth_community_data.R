@@ -145,6 +145,10 @@ smooth_community_data <- function(
     )
   )
 
+  # The window half-widths are computed from smooth_n_points without
+  #    rounding, so it must be a whole number
+  util_check_if_integer(smooth_n_points)
+
   util_check_condition(
     condition = smooth_n_points <= n_samples,
     msg = c(
@@ -177,6 +181,14 @@ smooth_community_data <- function(
   }
 
   if (smooth_method %in% c("m.avg", "age.w", "grim")) {
+    util_check_condition(
+      condition = smooth_n_points > 0,
+      msg = paste(
+        "{.arg smooth_n_points} must be positive, not",
+        "{.val {smooth_n_points}}."
+      )
+    )
+
     # must be odd
     util_check_condition(
       condition = smooth_n_points %% 2 != 0,
@@ -219,6 +231,8 @@ smooth_community_data <- function(
             "{.val {length(smooth_n_max)}}."
           )
         )
+
+        util_check_if_integer(smooth_n_max)
 
         util_check_condition(
           condition = smooth_n_max %% 2 != 0,
@@ -312,12 +326,16 @@ smooth_community_data <- function(
   # Number of samples on each side of a sample in its starting window, so
   #    that the window holds smooth_n_points samples (both are odd). For
   #    "grim", the windows of the first n_half_window_max samples start at
-  #    the first sample
+  #    the first sample; the other methods ignore smooth_n_max
   n_half_window <-
     (smooth_n_points - 1) / 2
 
-  n_half_window_max <-
-    (smooth_n_max - 1) / 2
+  if (
+    smooth_method == "grim"
+  ) {
+    n_half_window_max <-
+      (smooth_n_max - 1) / 2
+  }
 
   # Shepard's filter always uses two samples on each side; smooth_n_points
   #    only sets how many samples at each end are left unsmoothed. round()
