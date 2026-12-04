@@ -30,8 +30,11 @@
 #' \item `"m.avg"` - moving average
 #' \item `"age.w"` - age-weighted average
 #' \item `"grim"` - Grimm's smoothing (Grimm & Jacobson, 1992). The
-#' window of each sample starts with about `smooth_n_points` samples
-#' around it and widens by one sample on each side at a time, in at most
+#' window of each sample starts with the `smooth_n_points` samples
+#' centred on it, except that the windows of the first
+#' `(smooth_n_max - 1) / 2` samples start at the first sample (with the
+#' defaults, the window of sample 4 starts with samples 1 to 6). It
+#' widens by one sample on each side at a time, in at most
 #' `smooth_n_max - smooth_n_points` steps, while it spans less than
 #' `smooth_age_range` years and has at most `smooth_n_max` samples.
 #' Windows near the ends of the sequence can therefore stay smaller than
@@ -40,14 +43,24 @@
 #' values are then identical, and the RoC between them is zero.
 #' }
 #' @param smooth_n_points
-#' `numeric`. Number of points used for moving average, Grimm, and
-#' age-weighted smoothing. Must be an odd number.
+#' `numeric`. Number of samples in the window of moving average and
+#' age-weighted smoothing, and in the starting window of Grimm smoothing:
+#' the sample and `(smooth_n_points - 1) / 2` samples on each side (for
+#' Grimm, see the exception at the start of the sequence under
+#' `smooth_method`). Near the ends of the sequence, the window is cut at
+#' the first or last sample and holds fewer samples. Must be a positive,
+#' odd whole number. Shepard's filter always uses the sample and two
+#' samples on each side; for it, `smooth_n_points` (a whole number greater
+#' than 2) only sets how many samples at each end of the sequence are left
+#' unsmoothed:
+#' `smooth_n_points / 2`, rounded to the nearest whole number with halves
+#' rounded to the even number (2 for 3 to 5, 4 for 7 to 9).
 #' @param smooth_age_range
 #' `numeric`. Maximum age range (in years) for Grimm and age-weighted
 #' smoothing windows.
 #' @param smooth_n_max
 #' `numeric`. Maximum number of samples included in a Grimm smoothing
-#' window.
+#' window. Must be an odd whole number larger than `smooth_n_points`.
 #' @param working_units
 #' `character`. Strategy used to define Working Units between which
 #' dissimilarity is calculated.
@@ -528,6 +541,16 @@ estimate_roc <- function(
       )
     )
 
+    util_check_if_integer(smooth_n_points)
+
+    util_check_condition(
+      condition = smooth_n_points > 0,
+      msg = paste(
+        "{.arg smooth_n_points} must be positive,",
+        "not {.val {smooth_n_points}}."
+      )
+    )
+
     util_check_condition(
       condition = smooth_n_points %% 2 != 0,
       msg = paste(
@@ -547,6 +570,8 @@ estimate_roc <- function(
             "x" = "It has length {.val {length(smooth_n_max)}}."
           )
         )
+
+        util_check_if_integer(smooth_n_max)
 
         util_check_condition(
           condition = smooth_n_max %% 2 != 0,

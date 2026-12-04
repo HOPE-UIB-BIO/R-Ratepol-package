@@ -587,6 +587,60 @@ testthat::test_that(
 )
 
 testthat::test_that(
+  "estimate_roc() errors when smooth_n_points is not a positive whole number",
+  {
+    purrr::walk(
+      .x = base::c("m.avg", "grim", "age.w"),
+      .f = function(sel_method) {
+        testthat::expect_error(
+          estimate_roc(
+            data_source_community =
+              purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+            data_source_age =
+              purrr::chuck(RRatepol::example_data, "sample_age", 1),
+            smooth_method = sel_method,
+            smooth_n_points = 4.5,
+            silent = TRUE
+          ),
+          "^`smooth_n_points` must be a whole number, not 4.5[.]$"
+        )
+
+        testthat::expect_error(
+          estimate_roc(
+            data_source_community =
+              purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+            data_source_age =
+              purrr::chuck(RRatepol::example_data, "sample_age", 1),
+            smooth_method = sel_method,
+            smooth_n_points = -1,
+            silent = TRUE
+          ),
+          "^`smooth_n_points` must be positive, not -1[.]$"
+        )
+      }
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() errors when smooth_n_max is not a whole number",
+  {
+    testthat::expect_error(
+      estimate_roc(
+        data_source_community =
+          purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+        data_source_age =
+          purrr::chuck(RRatepol::example_data, "sample_age", 1),
+        smooth_method = "grim",
+        smooth_n_max = 9.5,
+        silent = TRUE
+      ),
+      "^`smooth_n_max` must be a whole number, not 9.5[.]$"
+    )
+  }
+)
+
+testthat::test_that(
   "estimate_roc() errors when smooth_n_max is even",
   {
     testthat::expect_error(
