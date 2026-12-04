@@ -181,10 +181,15 @@ the output.}
 \item{time_standardisation}{\code{numeric}. Time unit for RoC values. RoC is reported as dissimilarity
 per \code{time_standardisation} years. Defaults to \code{bin_size} when \code{NULL}.}
 
-\item{verbose}{\code{logical}. If \code{TRUE}, print progress messages during computation.}
+\item{verbose}{\code{logical}. If \code{TRUE}, print detailed progress messages during
+computation. The progress bar of the runs does not depend on \code{verbose}
+(see \code{silent}).}
 
 \item{silent}{\code{logical}. If \code{TRUE}, suppress all console output (overrides
-\code{verbose}).}
+\code{verbose}), including the progress bar of the runs. If \code{FALSE}, the
+runs show the progress bar set by \code{pbapply::pboptions()}: by default a
+timer bar in interactive sessions and no bar otherwise (for example
+with \code{Rscript}, in \verb{R CMD check}, or when rendering documents).}
 }
 \value{
 A \code{tibble} with one row per Working Unit (WU) pair, sorted by age, with

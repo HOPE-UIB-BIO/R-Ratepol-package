@@ -155,10 +155,15 @@
 #' `numeric`. Time unit for RoC values. RoC is reported as dissimilarity
 #' per `time_standardisation` years. Defaults to `bin_size` when `NULL`.
 #' @param verbose
-#' `logical`. If `TRUE`, print progress messages during computation.
+#' `logical`. If `TRUE`, print detailed progress messages during
+#' computation. The progress bar of the runs does not depend on `verbose`
+#' (see `silent`).
 #' @param silent
 #' `logical`. If `TRUE`, suppress all console output (overrides
-#' `verbose`).
+#' `verbose`), including the progress bar of the runs. If `FALSE`, the
+#' runs show the progress bar set by `pbapply::pboptions()`: by default a
+#' timer bar in interactive sessions and no bar otherwise (for example
+#' with `Rscript`, in `R CMD check`, or when rendering documents).
 #' @return
 #' A `tibble` with one row per Working Unit (WU) pair, sorted by age, with
 #' columns:
@@ -1060,16 +1065,20 @@ estimate_roc <- function(
     cl <- NULL
   }
 
-  # Restore the user's progress-bar settings also when an iteration errors
-  pbapply_setting <-
-    pbapply::pboptions(
-      type = base::ifelse(isTRUE(silent), "none", "timer")
-    )
+  # Without silent, the progress bar follows the pbapply setting of the
+  #    session (a timer when interactive, none otherwise, or the user's
+  #    choice). Restore the setting also when an iteration errors
+  if (
+    isTRUE(silent)
+  ) {
+    pbapply_setting <-
+      pbapply::pboptions(type = "none")
 
-  on.exit(
-    pbapply::pboptions(pbapply_setting),
-    add = TRUE
-  )
+    on.exit(
+      pbapply::pboptions(pbapply_setting),
+      add = TRUE
+    )
+  }
 
   # run the estimation with progress bar
   result_list <-

@@ -26,7 +26,6 @@
       Warning:
       ! `standardise = TRUE` is used with only 10 runs.
       i Increase `rand` to at least 100.
-    Output
     Message
       v RRatepol finished <time> [<run time>]
 
@@ -68,7 +67,5 @@
       i Number of estimations (runs times window shifts): 1.
       i Converting the community data to proportions.
       i Dissimilarity coefficient: Euclidean distance.
-    Output
-    Message
       v RRatepol finished <time> [<run time>]
 
