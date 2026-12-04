@@ -1369,6 +1369,162 @@ testthat::test_that(
   }
 )
 
+# The runs record the progress-bar type they see and then stop, so that
+#    the type inside a run is checked without the rest of the computation.
+#    "timer" is the pbapply default in interactive sessions, "none" the
+#    default otherwise, and "txt" a type the user chose
+testthat::test_that(
+  "estimate_roc() keeps the session's progress-bar type if not silent",
+  {
+    vec_types_in_run <-
+      c("timer", "txt", "none") %>%
+      rlang::set_names() %>%
+      purrr::map_chr(
+        .f = ~ {
+          env_record <-
+            base::new.env()
+
+          testthat::local_mocked_bindings(
+            run_iteration = function(...) {
+              base::assign(
+                x = "type",
+                value = purrr::chuck(pbapply::pboptions(), "type"),
+                envir = env_record
+              )
+              base::stop("recorded progress-bar type")
+            }
+          )
+
+          list_pb_before <-
+            pbapply::pboptions(type = .x)
+
+          output_console <-
+            utils::capture.output(
+              res_error <-
+                base::tryCatch(
+                  base::suppressMessages(
+                    estimate_roc(
+                      data_source_community =
+                        purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+                      data_source_age =
+                        purrr::chuck(RRatepol::example_data, "sample_age", 1),
+                      smooth_method = "none",
+                      working_units = "levels",
+                      rand = NULL,
+                      use_parallel = FALSE,
+                      silent = FALSE
+                    )
+                  ),
+                  error = function(e) e
+                )
+            )
+
+          pbapply::pboptions(list_pb_before)
+
+          base::get(
+            x = "type",
+            envir = env_record
+          )
+        }
+      )
+
+    testthat::expect_identical(
+      vec_types_in_run,
+      c(timer = "timer", txt = "txt", none = "none")
+    )
+  }
+)
+
+testthat::test_that(
+  "estimate_roc() shows no progress bar with silent = TRUE",
+  {
+    vec_types_in_run <-
+      c("timer", "txt") %>%
+      rlang::set_names() %>%
+      purrr::map_chr(
+        .f = ~ {
+          env_record <-
+            base::new.env()
+
+          testthat::local_mocked_bindings(
+            run_iteration = function(...) {
+              base::assign(
+                x = "type",
+                value = purrr::chuck(pbapply::pboptions(), "type"),
+                envir = env_record
+              )
+              base::stop("recorded progress-bar type")
+            }
+          )
+
+          list_pb_before <-
+            pbapply::pboptions(type = .x)
+
+          res_error <-
+            base::tryCatch(
+              estimate_roc(
+                data_source_community =
+                  purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+                data_source_age =
+                  purrr::chuck(RRatepol::example_data, "sample_age", 1),
+                smooth_method = "none",
+                working_units = "levels",
+                rand = NULL,
+                use_parallel = FALSE,
+                silent = TRUE
+              ),
+              error = function(e) e
+            )
+
+          pbapply::pboptions(list_pb_before)
+
+          base::get(
+            x = "type",
+            envir = env_record
+          )
+        }
+      )
+
+    testthat::expect_identical(
+      vec_types_in_run,
+      c(timer = "none", txt = "none")
+    )
+  }
+)
+
+# Without a progress bar in the session (the pbapply default outside
+#    interactive sessions), a run prints nothing to standard output; the
+#    progress messages are R messages and go to standard error
+testthat::test_that(
+  "estimate_roc() prints no progress bar if the session has none",
+  {
+    list_pb_before <-
+      pbapply::pboptions(type = "none")
+
+    output_console <-
+      utils::capture.output(
+        res <-
+          base::suppressMessages(
+            estimate_roc(
+              data_source_community =
+                purrr::chuck(RRatepol::example_data, "pollen_data", 1),
+              data_source_age =
+                purrr::chuck(RRatepol::example_data, "sample_age", 1),
+              smooth_method = "none",
+              working_units = "levels",
+              rand = NULL,
+              use_parallel = FALSE,
+              silent = FALSE
+            )
+          )
+      )
+
+    pbapply::pboptions(list_pb_before)
+
+    testthat::expect_identical(output_console, base::character(0))
+  }
+)
+
 # ================================================================ #
 # 7. Single run with rand = NULL                                   #
 # ================================================================ #
@@ -2662,11 +2818,15 @@ testthat::test_that(
 # 10. Console output                                               #
 # ================================================================ #
 
-# Time stamps, run time, and the progress bar are scrubbed, because they
-#    change from run to run
+# Time stamps and the run time are scrubbed, because they change from run
+#    to run. The progress bar is switched off, because its default depends
+#    on whether the session is interactive
 testthat::test_that(
   "estimate_roc() reports its settings and warnings",
   {
+    list_pb_before <-
+      pbapply::pboptions(type = "none")
+
     testthat::expect_snapshot(
       base::invisible(
         estimate_roc(
@@ -2686,12 +2846,17 @@ testthat::test_that(
       ),
       transform = scrub_console_output
     )
+
+    pbapply::pboptions(list_pb_before)
   }
 )
 
 testthat::test_that(
   "estimate_roc() with verbose = TRUE reports each step",
   {
+    list_pb_before <-
+      pbapply::pboptions(type = "none")
+
     testthat::expect_snapshot(
       base::invisible(
         estimate_roc(
@@ -2708,6 +2873,8 @@ testthat::test_that(
       ),
       transform = scrub_console_output
     )
+
+    pbapply::pboptions(list_pb_before)
   }
 )
 

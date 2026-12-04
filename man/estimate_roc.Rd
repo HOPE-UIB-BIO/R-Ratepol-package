@@ -245,6 +245,17 @@ earlier call of \code{estimate_roc()} in a loop over records, changes them,
 and the call advances the generator of the session when it draws random
 numbers.
 }
+\section{Progress bar}{
+
+With \code{silent = FALSE}, the randomisation runs show the progress bar set
+by \code{pbapply::pboptions()}: by default a timer bar in interactive
+sessions and no bar otherwise (for example with \code{Rscript}, in
+\verb{R CMD check}, or when rendering documents). A type chosen with
+\code{pbapply::pboptions(type = ...)} is used as it is. \code{verbose} does not
+affect the bar. With \code{silent = TRUE}, no bar is shown, and the
+progress-bar setting of the session is restored after the call.
+}
+
 \examples{
 \donttest{
 data("example_data", package = "RRatepol")

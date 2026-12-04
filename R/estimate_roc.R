@@ -211,6 +211,14 @@
 #' earlier call of `estimate_roc()` in a loop over records, changes them,
 #' and the call advances the generator of the session when it draws random
 #' numbers.
+#' @section Progress bar:
+#' With `silent = FALSE`, the randomisation runs show the progress bar set
+#' by `pbapply::pboptions()`: by default a timer bar in interactive
+#' sessions and no bar otherwise (for example with `Rscript`, in
+#' `R CMD check`, or when rendering documents). A type chosen with
+#' `pbapply::pboptions(type = ...)` is used as it is. `verbose` does not
+#' affect the bar. With `silent = TRUE`, no bar is shown, and the
+#' progress-bar setting of the session is restored after the call.
 #' @seealso
 #' [check_rand()], [detect_peak_points()], [plot_roc()]
 #' @references
@@ -1060,16 +1068,20 @@ estimate_roc <- function(
     cl <- NULL
   }
 
-  # Restore the user's progress-bar settings also when an iteration errors
-  pbapply_setting <-
-    pbapply::pboptions(
-      type = base::ifelse(isTRUE(silent), "none", "timer")
-    )
+  # Without silent, the progress bar follows the pbapply setting of the
+  #    session (a timer when interactive, none otherwise, or the user's
+  #    choice). Restore the setting also when an iteration errors
+  if (
+    isTRUE(silent)
+  ) {
+    pbapply_setting <-
+      pbapply::pboptions(type = "none")
 
-  on.exit(
-    pbapply::pboptions(pbapply_setting),
-    add = TRUE
-  )
+    on.exit(
+      pbapply::pboptions(pbapply_setting),
+      add = TRUE
+    )
+  }
 
   # run the estimation with progress bar
   result_list <-
