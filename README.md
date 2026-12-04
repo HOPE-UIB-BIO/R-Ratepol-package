@@ -149,10 +149,10 @@ sequence_01 <-
     working_units = "levels"
   )
 #> 
-#> ── RRatepol started 2026-12-04 19:17:58 ────────────────────────────────────────
+#> ── RRatepol started 2026-12-04 20:32:02 ────────────────────────────────────────
 #> ℹ Working Units: individual levels.
 #> ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.
-#> ✔ RRatepol finished 2026-12-04 19:17:59 [0.57 secs]
+#> ✔ RRatepol finished 2026-12-04 20:32:02 [0.59 secs]
 ```
 
 ``` r
@@ -164,6 +164,11 @@ RRatepol::plot_roc(
 <img src="man/figures/README-plot_1-1.png" alt="Rate of change score through time for the first example sequence using Shepard&#39;s 5-term filter and chi-squared dissimilarity." />
 
 ### Example 2: age uncertainty and standardised counts
+
+``` r
+# number of randomisation runs in Examples 2 and 3
+n_rand <- 1000
+```
 
 Now standardise the pollen counts in each sample to 150 pollen grains and use the age uncertainties from the *age-depth model*. The process is repeated 1000 times on multiple cores using parallel computation (see [Parallel computation and HPC](https://hope-uib-bio.github.io/R-Ratepol-package/articles/parallel-computation.html) for when and how to use `use_parallel`), and the `seed` makes the results reproducible. The figure then shows an uncertainty envelope between the 2.5 % and 97.5 % quantiles of RoC across runs (`ROC_dw` and `ROC_up`), the 95 % interval.
 
@@ -178,18 +183,18 @@ sequence_02 <-
     working_units = "levels",
     standardise = TRUE,
     n_individuals = 150,
-    rand = 1000,
+    rand = n_rand,
     use_parallel = TRUE,
     seed = 900723
   )
 #> 
-#> ── RRatepol started 2026-12-04 19:17:59 ────────────────────────────────────────
+#> ── RRatepol started 2026-12-04 20:32:02 ────────────────────────────────────────
 #> ℹ Age uncertainty: each run uses one age sequence drawn from `age_uncertainty`.
 #> ℹ Working Units: individual levels.
 #> ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.
 #> ℹ Standardisation: each Working Unit is rarefied to 150 individuals, or to the
 #> smallest count in the data if that is lower.
-#> ✔ RRatepol finished 2026-12-04 19:18:07 [7.93 secs]
+#> ✔ RRatepol finished 2026-12-04 20:32:11 [8.08 secs]
 ```
 
 ``` r
@@ -217,12 +222,12 @@ sequence_03 <-
     number_of_shifts = 5,
     standardise = TRUE,
     n_individuals = 150,
-    rand = 1000,
+    rand = n_rand,
     use_parallel = TRUE,
     seed = 900723
   )
 #> 
-#> ── RRatepol started 2026-12-04 19:18:07 ────────────────────────────────────────
+#> ── RRatepol started 2026-12-04 20:32:11 ────────────────────────────────────────
 #> ℹ Age uncertainty: each run uses one age sequence drawn from `age_uncertainty`.
 #> ℹ Working Units: moving-window binning with 500-year bins and 5 shifts of the
 #> window.
@@ -230,7 +235,7 @@ sequence_03 <-
 #> ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.
 #> ℹ Standardisation: each Working Unit is rarefied to 150 individuals, or to the
 #> smallest count in the data if that is lower.
-#> ✔ RRatepol finished 2026-12-04 19:18:25 [17.58 secs]
+#> ✔ RRatepol finished 2026-12-04 20:32:31 [19.93 secs]
 ```
 
 ``` r
