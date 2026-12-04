@@ -109,8 +109,11 @@ computed.</p><ul><li><p><code>"none"</code> - no smoothing (default)</p></li>
 <li><p><code>"m.avg"</code> - moving average</p></li>
 <li><p><code>"age.w"</code> - age-weighted average</p></li>
 <li><p><code>"grim"</code> - Grimm's smoothing (Grimm &amp; Jacobson, 1992). The
-window of each sample starts with about <code>smooth_n_points</code> samples
-around it and widens by one sample on each side at a time, in at most
+window of each sample starts with the <code>smooth_n_points</code> samples
+centred on it, except that the windows of the first
+<code>(smooth_n_max - 1) / 2</code> samples start at the first sample (with the
+defaults, the window of sample 4 starts with samples 1 to 6). It
+widens by one sample on each side at a time, in at most
 <code>smooth_n_max - smooth_n_points</code> steps, while it spans less than
 <code>smooth_age_range</code> years and has at most <code>smooth_n_max</code> samples.
 Windows near the ends of the sequence can therefore stay smaller than
@@ -121,8 +124,18 @@ values are then identical, and the RoC between them is zero.</p></li>
 
 
 <dt id="arg-smooth-n-points">smooth_n_points<a class="anchor" aria-label="anchor" href="#arg-smooth-n-points"></a></dt>
-<dd><p><code>numeric</code>. Number of points used for moving average, Grimm, and
-age-weighted smoothing. Must be an odd number.</p></dd>
+<dd><p><code>numeric</code>. Number of samples in the window of moving average and
+age-weighted smoothing, and in the starting window of Grimm smoothing:
+the sample and <code>(smooth_n_points - 1) / 2</code> samples on each side (for
+Grimm, see the exception at the start of the sequence under
+<code>smooth_method</code>). Near the ends of the sequence, the window is cut at
+the first or last sample and holds fewer samples. Must be a positive,
+odd whole number. Shepard's filter always uses the sample and two
+samples on each side; for it, <code>smooth_n_points</code> (a whole number greater
+than 2) only sets how many samples at each end of the sequence are left
+unsmoothed:
+<code>smooth_n_points / 2</code>, rounded to the nearest whole number with halves
+rounded to the even number (2 for 3 to 5, 4 for 7 to 9).</p></dd>
 
 
 <dt id="arg-smooth-age-range">smooth_age_range<a class="anchor" aria-label="anchor" href="#arg-smooth-age-range"></a></dt>
@@ -132,7 +145,7 @@ smoothing windows.</p></dd>
 
 <dt id="arg-smooth-n-max">smooth_n_max<a class="anchor" aria-label="anchor" href="#arg-smooth-n-max"></a></dt>
 <dd><p><code>numeric</code>. Maximum number of samples included in a Grimm smoothing
-window.</p></dd>
+window. Must be an odd whole number larger than <code>smooth_n_points</code>.</p></dd>
 
 
 <dt id="arg-working-units">working_units<a class="anchor" aria-label="anchor" href="#arg-working-units"></a></dt>
@@ -243,12 +256,17 @@ per <code>time_standardisation</code> years. Defaults to <code>bin_size</code> w
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
-<dd><p><code>logical</code>. If <code>TRUE</code>, print progress messages during computation.</p></dd>
+<dd><p><code>logical</code>. If <code>TRUE</code>, print detailed progress messages during
+computation. The progress bar of the runs does not depend on <code>verbose</code>
+(see <code>silent</code>).</p></dd>
 
 
 <dt id="arg-silent">silent<a class="anchor" aria-label="anchor" href="#arg-silent"></a></dt>
 <dd><p><code>logical</code>. If <code>TRUE</code>, suppress all console output (overrides
-<code>verbose</code>).</p></dd>
+<code>verbose</code>), including the progress bar of the runs. If <code>FALSE</code>, the
+runs show the progress bar set by <code><a href="https://peter.solymos.org/pbapply/reference/pboptions.html" class="external-link">pbapply::pboptions()</a></code>: by default a
+timer bar in interactive sessions and no bar otherwise (for example
+with <code>Rscript</code>, in <code>R CMD check</code>, or when rendering documents).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -347,11 +365,10 @@ New York.</p>
 <span class="r-in"><span>    dissimilarity_coefficient <span class="op">=</span> <span class="st">"chisq"</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-03 13:43:50</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-04 13:13:40</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Working Units:</span> individual levels.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Time standardisation:</span> RoC is reported as dissimilarity per <span style="color: #0000BB;">500</span> years.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   |                                                  | 0 % ~calculating    |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-03 13:43:50 <span style="color: #B2B2B2;">[0.19 secs]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-04 13:13:40 <span style="color: #B2B2B2;">[0.21 secs]</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">data_roc_levels</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 62 × 9</span></span>
@@ -381,7 +398,7 @@ New York.</p>
 <span class="r-in"><span>    verbose <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-03 13:43:50</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-04 13:13:41</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Working Units:</span> individual levels.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Time standardisation:</span> RoC is reported as dissimilarity per <span style="color: #0000BB;">500</span> years.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
@@ -408,8 +425,7 @@ New York.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Number of estimations (runs times window shifts):</span> <span style="color: #0000BB;">1</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the community data to proportions.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Dissimilarity coefficient:</span> Euclidean distance.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   |                                                  | 0 % ~calculating    |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=00s  </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-03 13:43:51 <span style="color: #B2B2B2;">[0.31 secs]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-04 13:13:42 <span style="color: #B2B2B2;">[0.35 secs]</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">data_roc_silent</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span>  <span class="fu">estimate_roc</span><span class="op">(</span></span></span>
@@ -548,18 +564,17 @@ New York.</p>
 <span class="r-in"><span>    seed <span class="op">=</span> <span class="fl">900723</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-03 13:43:54</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-04 13:13:44</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Age uncertainty:</span> each run uses one age sequence drawn from `age_uncertainty`.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Working Units:</span> selective binning with <span style="color: #0000BB;">500</span>-year bins.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Bin selection:</span> one sample at random in each bin.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Time standardisation:</span> RoC is reported as dissimilarity per <span style="color: #0000BB;">500</span> years.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Standardisation:</span> each Working Unit is rarefied to <span style="color: #0000BB;">150</span> individuals, or to the</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> smallest count in the data if that is lower.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   |                                                  | 0 % ~calculating    |+                                                 | 2 % ~28s            |++                                                | 4 % ~14s            |+++                                               | 6 % ~10s            |++++                                              | 8 % ~08s            |+++++                                             | 10% ~06s            |++++++                                            | 12% ~05s            |+++++++                                           | 14% ~05s            |++++++++                                          | 16% ~04s            |+++++++++                                         | 18% ~04s            |++++++++++                                        | 20% ~03s            |+++++++++++                                       | 22% ~03s            |++++++++++++                                      | 24% ~03s            |+++++++++++++                                     | 26% ~03s            |++++++++++++++                                    | 28% ~02s            |+++++++++++++++                                   | 30% ~02s            |++++++++++++++++                                  | 32% ~02s            |+++++++++++++++++                                 | 34% ~02s            |++++++++++++++++++                                | 36% ~02s            |+++++++++++++++++++                               | 38% ~02s            |++++++++++++++++++++                              | 40% ~02s            |+++++++++++++++++++++                             | 42% ~02s            |++++++++++++++++++++++                            | 44% ~02s            |+++++++++++++++++++++++                           | 46% ~01s            |++++++++++++++++++++++++                          | 48% ~01s            |+++++++++++++++++++++++++                         | 50% ~01s            |++++++++++++++++++++++++++                        | 52% ~01s            |+++++++++++++++++++++++++++                       | 54% ~01s            |++++++++++++++++++++++++++++                      | 56% ~01s            |+++++++++++++++++++++++++++++                     | 58% ~01s            |++++++++++++++++++++++++++++++                    | 60% ~01s            |+++++++++++++++++++++++++++++++                   | 62% ~01s            |++++++++++++++++++++++++++++++++                  | 64% ~01s            |+++++++++++++++++++++++++++++++++                 | 66% ~01s            |++++++++++++++++++++++++++++++++++                | 68% ~01s            |+++++++++++++++++++++++++++++++++++               | 70% ~01s            |++++++++++++++++++++++++++++++++++++              | 72% ~01s            |+++++++++++++++++++++++++++++++++++++             | 74% ~01s            |++++++++++++++++++++++++++++++++++++++            | 76% ~01s            |+++++++++++++++++++++++++++++++++++++++           | 78% ~00s            |++++++++++++++++++++++++++++++++++++++++          | 80% ~00s            |+++++++++++++++++++++++++++++++++++++++++         | 82% ~00s            |++++++++++++++++++++++++++++++++++++++++++        | 84% ~00s            |+++++++++++++++++++++++++++++++++++++++++++       | 86% ~00s            |++++++++++++++++++++++++++++++++++++++++++++      | 88% ~00s            |+++++++++++++++++++++++++++++++++++++++++++++     | 90% ~00s            |++++++++++++++++++++++++++++++++++++++++++++++    | 92% ~00s            |+++++++++++++++++++++++++++++++++++++++++++++++   | 94% ~00s            |++++++++++++++++++++++++++++++++++++++++++++++++  | 96% ~00s            |+++++++++++++++++++++++++++++++++++++++++++++++++ | 98% ~00s            |++++++++++++++++++++++++++++++++++++++++++++++++++| 100% elapsed=02s  </span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> The Monte Carlo error of the RoC estimates exceeds 10 % of the 95 % interval</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   width in at least 10 % of the assessed Working Units.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> About <span style="font-weight: bold;">200</span> randomisation runs (`rand`) are recommended; see `check_rand()`.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-03 13:43:57 <span style="color: #B2B2B2;">[2.56 secs]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-04 13:13:47 <span style="color: #B2B2B2;">[2.23 secs]</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># `ROC_up` and `ROC_dw` give the 95 % interval across runs</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="plot_roc.html">plot_roc</a></span><span class="op">(</span></span></span>
