@@ -66,8 +66,10 @@ This function was deprecated, please use detect_peak_points()."><meta property="
 
 <dt id="arg-sel-method">sel_method<a class="anchor" aria-label="anchor" href="#arg-sel-method"></a></dt>
 <dd><p><code>character</code>. Method to use for peak-point detection.</p><ul><li><p><code>"threshold"</code> - Each point is compared to the median of all RoC
-scores. A point is significant if its 95th-quantile RoC exceeds the
-median threshold.</p></li>
+values (<code>ROC</code>). A point is significant if its <code>ROC_dw</code>, the 2.5 %
+quantile of RoC across randomisation runs (the lower bound of its 95 %
+interval), lies above that median, that is, if its whole 95 % interval
+lies above the median.</p></li>
 <li><p><code>"trend_linear"</code> - A linear model is fitted between RoC values
 and their ages. A peak is significant if it is <code>sd_threshold</code> SD
 above the fitted value.</p></li>

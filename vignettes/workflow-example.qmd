@@ -180,8 +180,12 @@ pander::pandoc.table(head(gl_chron_control_table))
 ```
 
 As this is just a toy example, we will use only the iteration multiplier (`i_multiplier`) of `0.1` to reduce the computation time. However, we strongly recommend increasing it to 5 for any normal age-depth model construction.
+Bchron fits the age-depth model by random sampling (Markov chain Monte Carlo), so we set a seed to get the same model, and the same results below, every time the code is run.
 
 ```{r bchron, results='hide', warning=FALSE, message=FALSE}
+# set the seed for a reproducible age-depth model
+set.seed(900723)
+
 i_multiplier <- 0.1 # increase to 5
 
 # Those are default values suggested by the Bchron package
