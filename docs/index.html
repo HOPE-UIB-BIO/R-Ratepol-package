@@ -75,71 +75,92 @@
 </div>
 <!-- badges: start -->
 
-<!-- badges: end -->
-<p>What is new in the package? See <a href="https://hope-uib-bio.github.io/R-Ratepol-package/news/index.html">NEWS</a></p>
-<div class="section level3">
-<h3 id="package-logo">Package logo<a class="anchor" aria-label="anchor" href="#package-logo"></a>
-</h3>
-<p>The original sketch for logo was done by <a href="https://www.instagram.com/vavatattoo/" class="external-link">Vanesa Surtkova</a>. Check her out!</p>
+<p>How fast did a community change through time, and when did it change fastest? RRatepol estimates the rate of change (RoC) from community data in time series, such as fossil pollen records, together with its uncertainty, and detects the periods of significantly fast change (peak points).</p>
+<div class="float">
+<img src="reference/figures/README-plot_4-1.png" alt="Rate of change of the Dallican Water pollen record over the last 8500 years, with its 95 % uncertainty envelope, a non-linear trend, and the detected peak points in red."><div class="figcaption">Rate of change of the Dallican Water pollen record over the last 8500 years, with its 95 % uncertainty envelope, a non-linear trend, and the detected peak points in red.</div>
 </div>
 <div class="section level2">
-<h2 id="description">Description<a class="anchor" aria-label="anchor" href="#description"></a>
+<h2 id="key-features">Key features<a class="anchor" aria-label="anchor" href="#key-features"></a>
 </h2>
-<p>RRatepol is an R package for estimating rate of change (RoC) from community data in time series.</p>
-<p>RRatepol is written as an R package and includes a range of possible settings including a novel method to evaluate RoC in a single stratigraphical sequence using assemblage data and age uncertainties for each level. There are multiple built-in dissimilarity coefficients (dissimilarity_coefficient) for different types of assemblage data, and various levels of data smoothing that can be applied depending on the type and variance of the data. In addition, RRatepol can use randomisation, accompanied by use of age uncertainties of each level and taxon standardisation to detect RoC patterns in datasets with high data noise or variability (i.e. numerous rapid changes in composition or sedimentation rates).</p>
+<ul>
+<li>
+<strong>Flexible estimation:</strong> four smoothing methods, six dissimilarity coefficients, and three kinds of Working Units: individual levels, time bins, or a moving window of bins.</li>
+<li>
+<strong>Uncertainty built in:</strong> randomisation runs that draw ages from an age-depth model and rarefy counts to a common total, summarised as the median RoC with its 95 % interval.</li>
+<li>
+<strong>Peak detection:</strong> five methods to find periods of significantly fast change, from a simple threshold to non-linear trends and the signal-to-noise index.</li>
+<li>
+<strong>Reproducible results:</strong> a <code>seed</code> gives the same results in any session and on any number of cores, and <code><a href="reference/check_rand.html">check_rand()</a></code> tells you how many randomisation runs are enough.</li>
+<li>
+<strong>Scales up:</strong> parallel computation on a laptop or an HPC cluster, using only the cores a job is allowed to use.</li>
+</ul>
 </div>
 <div class="section level2">
-<h2 id="installing-package">Installing package<a class="anchor" aria-label="anchor" href="#installing-package"></a>
+<h2 id="new-in-140">New in 1.4.0<a class="anchor" aria-label="anchor" href="#new-in-140"></a>
 </h2>
+<ul>
+<li>
+<strong>User experience:</strong> clear messages, warnings, and errors, figures and a website in the colours of the logo, and runnable examples on every help page.</li>
+<li>
+<strong>Reproducibility:</strong> randomisation runs that give the same results on any number of cores, a new <code>seed</code> argument, and Monte Carlo errors with <code><a href="reference/check_rand.html">check_rand()</a></code> to choose the number of runs.</li>
+<li>
+<strong>Stability:</strong> parallel computation that respects the cores of an HPC job, and settings and inputs that made functions fail are now handled.</li>
+</ul>
+<p>Some results change compared with RRatepol 1.3.0; see <a href="https://hope-uib-bio.github.io/R-Ratepol-package/news/index.html">NEWS</a> for the details before you update.</p>
+</div>
+<div class="section level2">
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
+<p>Install the latest release from GitHub:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/install-deprecated.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"HOPE-UIB-BIO/R-Ratepol-package"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="cite-as">Cite as<a class="anchor" aria-label="anchor" href="#cite-as"></a>
-</h2>
+<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"HOPE-UIB-BIO/R-Ratepol-package"</span><span class="op">)</span></span></code></pre></div>
+<p>To install a specific version, for example to reproduce an earlier analysis, add its tag:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"HOPE-UIB-BIO/R-Ratepol-package@v1.3.0"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
+</h2>
+<p>If you use RRatepol, please cite:</p>
+<p>Mottl, O., Grytnes, J.-A., Seddon, A. W. R., Steinbauer, M. J., Bhatta, K. P., Felde, V. A., Flantua, S. G. A., &amp; Birks, H. J. B. (2021). Rate-of-change analysis in palaeoecology revisited: a new approach. <em>Review of Palaeobotany and Palynology</em>, 293, 104483. <a href="https://doi.org/10.1016/j.revpalbo.2021.104483" class="external-link uri">https://doi.org/10.1016/j.revpalbo.2021.104483</a></p>
+<p>The citation is also available in R:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span>package <span class="op">=</span> <span class="st">"RRatepol"</span><span class="op">)</span></span></code></pre></div>
-<p>Ondřej Mottl, John-Arvid Grytnes, Alistair W.R. Seddon, Manuel J. Steinbauer, Kuber P. Bhatta, Vivian A. Felde, Suzette G.A. Flantua, H. John B. Birks. Rate-of-change analysis in palaeoecology revisited: a new approach Review of Palaeobotany and Palynology 293, doi: <a href="https://doi.org/10.1016/j.revpalbo.2021.104483" class="external-link"><img src="https://img.shields.io/badge/doi-10.1016/j.revpalbo.2021.104483-yellow.svg" alt="DOI badge"></a></p>
 </div>
 <div class="section level2">
-<h2 id="package-website">Package website<a class="anchor" aria-label="anchor" href="#package-website"></a>
+<h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>
 </h2>
-<p>More detailed information can be found on <a href="https://hope-uib-bio.github.io/R-Ratepol-package/">RRatepol package website</a></p>
-<p>This include description of the individual steps for RoC estimation <a href="https://hope-uib-bio.github.io/R-Ratepol-package/articles/package-description.html">Package Description</a></p>
-</div>
-<div class="section level2">
-<h2 id="fossilpol">FOSSILPOL<a class="anchor" aria-label="anchor" href="#fossilpol"></a>
-</h2>
-<p>If you are interested in estimating rate of change for several records, please see <a href="https://hope-uib-bio.github.io/FOSSILPOL-website/" class="external-link"><strong>FOSSILPOL</strong></a>, an R-based modular workflow to process multiple fossil pollen records to create a comprehensive, standardized dataset compilation, ready for multi-record and multi-proxy analyses at various spatial and temporal scales.</p>
+<p>The <a href="https://hope-uib-bio.github.io/R-Ratepol-package/">package website</a> has the help pages of all functions and three articles:</p>
+<ul>
+<li>
+<a href="https://hope-uib-bio.github.io/R-Ratepol-package/articles/package-description.html">Package description</a>: the individual steps of the RoC estimation and of peak detection.</li>
+<li>
+<a href="https://hope-uib-bio.github.io/R-Ratepol-package/articles/workflow-example.html">Workflow example</a>: a full analysis, from downloading a record from Neotoma and building an age-depth model to estimating RoC with age uncertainty.</li>
+<li>
+<a href="https://hope-uib-bio.github.io/R-Ratepol-package/articles/parallel-computation.html">Parallel computation and HPC</a>: when parallel computation pays off, how to choose the number of runs, and how to run RRatepol on an HPC cluster.</li>
+</ul>
+<p>Workshop materials show further settings and data types:</p>
+<ul>
+<li>
+<a href="https://ondrejmottl.github.io/APD_R-Ratepol_workshop/" class="external-link">R-Ratepol workshop with an African focus</a>, for users of the African Pollen Database.</li>
+<li>
+<a href="https://ondrejmottl.github.io/OCCR_R-Ratepol_workshop/" class="external-link">Oeschger Centre for Climate Change Research workshop</a>, with workflows for geochemistry and XRF data.</li>
+</ul>
+<p>To estimate RoC for many records, see <a href="https://hope-uib-bio.github.io/FOSSILPOL-website/" class="external-link"><strong>FOSSILPOL</strong></a>, an R-based modular workflow that processes multiple fossil pollen records into a standardised dataset compilation, ready for multi-record and multi-proxy analyses at various spatial and temporal scales.</p>
 </div>
 <div class="section level2">
 <h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
 </h2>
 <div class="section level3">
-<h3 id="workflow">Workflow<a class="anchor" aria-label="anchor" href="#workflow"></a>
+<h3 id="built-in-example-data">Built-in example data<a class="anchor" aria-label="anchor" href="#built-in-example-data"></a>
 </h3>
-<p>Example of workflow showing full strength of RRatepol package, with as step by step guidance starting from downloading dataset from Neotoma, building age-depth models, to estimating rate-of-change using age uncertainty. <a href="https://hope-uib-bio.github.io/R-Ratepol-package/articles/workflow-example.html">Example of full workflow</a></p>
-</div>
-<div class="section level3">
-<h3 id="apd-r-ratepol-workshop">APD R-Ratepol workshop<a class="anchor" aria-label="anchor" href="#apd-r-ratepol-workshop"></a>
-</h3>
-<p>For additional examples of RRatepol setting, see <a href="https://ondrejmottl.github.io/APD_R-Ratepol_workshop/" class="external-link">Materials for R-Ratepol workshop with an African focus (APD data users)</a></p>
-</div>
-<div class="section level3">
-<h3 id="occr-r-ratepol-workshop">OCCR R-Ratepol workshop<a class="anchor" aria-label="anchor" href="#occr-r-ratepol-workshop"></a>
-</h3>
-<p>For examples using other data types than fosssil pollen, see <a href="https://ondrejmottl.github.io/OCCR_R-Ratepol_workshop/" class="external-link">Oeschger Centre for Climate Change Research Workshop</a> for workflows using geochemistry and XRF data.</p>
-</div>
-<div class="section level3">
-<h3 id="build-in-example">Build-in example<a class="anchor" aria-label="anchor" href="#build-in-example"></a>
-</h3>
-<p>Pollen data from four European sequences the <em>Neotoma database</em> (Goring et al., 2015) were obtained. Taxa were standardised to the taxonomically highest pollen morphotype (Level = MHVar2) using the pollen harmonisation table in Giesecke et al. (2019).</p>
+<p>Pollen data from four European sequences were obtained from the <em>Neotoma database</em> (Goring et al., 2015). Taxa were standardised to the taxonomically highest pollen morphotype (Level = MHVar2) using the pollen harmonisation table in Giesecke et al. (2019).</p>
 <p>Age-depth models were developed using the pre-selected radiometric control points provided in Giesecke et al. (2014) and calibrated the radiocarbon dates using the IntCal13 Northern Hemisphere calibration curve (Reimer et al., 2013). For each sequence, an age-depth model was constructed using the <em>Bchron R package</em> (Haslett &amp; Parnell, 2008) to generate 1000 possible age predictions (i.e. age uncertainties) for all levels. We calculated the median of all the uncertainties for each level to give the most probable age (default age) in calibrated years before present (cal yr BP, where 0 = 1950 CE).</p>
 <p>In each sequence, we excluded all levels that contained less than 150 pollen grain counts of the terrestrial taxa, and all levels beyond a 3000-years extrapolation of the oldest chronological control point. In addition, we excluded all levels with an age older than 8500 cal yr BP to focus on the period of most substantial human impact.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/HOPE-UIB-BIO/R-Ratepol-package" class="external-link">RRatepol</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org" class="external-link">tidyverse</a></span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/HOPE-UIB-BIO/R-Ratepol-package" class="external-link">RRatepol</a></span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_data</span> <span class="op">&lt;-</span></span>
 <span>  <span class="fu">RRatepol</span><span class="fu">::</span><span class="va"><a href="reference/example_data.html">example_data</a></span></span>
 <span></span>
@@ -153,7 +174,7 @@
 <span><span class="co">#&gt; $ pollen_data       &lt;list&gt; [&lt;tbl_df[63 x 51]&gt;], [&lt;tbl_df[273 x 104]&gt;], [&lt;tbl_df…</span></span>
 <span><span class="co">#&gt; $ sample_age        &lt;named list&gt; [&lt;data.frame[63 x 3]&gt;], [&lt;data.frame[273 x 3]&gt;], [&lt;d…</span></span>
 <span><span class="co">#&gt; $ age_uncertainty   &lt;named list&gt; &lt;&lt;matrix[1000 x 63]&gt;&gt;, &lt;&lt;matrix[1000 x 273]&gt;&gt;, &lt;&lt;mat…</span></span></code></pre></div>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_data</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span></span>
@@ -187,11 +208,12 @@
 <span><span class="co">#&gt; Warning: `borders()` was deprecated in ggplot2 4.0.0.</span></span>
 <span><span class="co">#&gt; ℹ Please use `annotation_borders()` instead.</span></span></code></pre></div>
 <p><img src="reference/figures/README-plot_data-1.png" alt="Map showing the four European example sequences included in RRatepol::example_data."></p>
-<div class="section level4">
-<h4 id="example-1">Example 1<a class="anchor" aria-label="anchor" href="#example-1"></a>
-</h4>
-<p>Estimate RoC values for <em>Dallican Water</em> site using <em>Age-weighed smoothing</em> of the data and <em>Chord dissimilarity</em> coefficient. Pollen data will not standardised to a certain pollen count and age uncertainties from <em>Bchron</em> will not be used.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+</div>
+<div class="section level3">
+<h3 id="example-1-a-single-estimate">Example 1: a single estimate<a class="anchor" aria-label="anchor" href="#example-1-a-single-estimate"></a>
+</h3>
+<p>Estimate RoC for the <em>Dallican Water</em> site, using <em>Shepard’s 5-term filter</em> to smooth the data and the <em>chi-squared</em> dissimilarity coefficient. Pollen counts are not standardised to a common total, and the age uncertainties from <em>Bchron</em> are not used, so a single run is enough.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sequence_01</span> <span class="op">&lt;-</span></span>
 <span>  <span class="fu">RRatepol</span><span class="fu">::</span><span class="fu"><a href="reference/estimate_roc.html">estimate_roc</a></span><span class="op">(</span></span>
 <span>    data_source_community <span class="op">=</span> <span class="va">example_data</span><span class="op">$</span><span class="va">pollen_data</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -201,21 +223,21 @@
 <span>    working_units <span class="op">=</span> <span class="st">"levels"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── RRatepol started 2026-12-02 15:18:09 ────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── RRatepol started 2026-12-04 19:17:58 ────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Working Units: individual levels.</span></span>
 <span><span class="co">#&gt; ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.</span></span>
-<span><span class="co">#&gt; ✔ RRatepol finished 2026-12-02 15:18:10 [0.66 secs]</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt; ✔ RRatepol finished 2026-12-04 19:17:59 [0.57 secs]</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">RRatepol</span><span class="fu">::</span><span class="fu"><a href="reference/plot_roc.html">plot_roc</a></span><span class="op">(</span></span>
 <span>  data_source <span class="op">=</span> <span class="va">sequence_01</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-plot_1-1.png" alt="Rate of change score through time for the first example sequence using age-weighted smoothing and chi-squared dissimilarity."></p>
+<p><img src="reference/figures/README-plot_1-1.png" alt="Rate of change score through time for the first example sequence using Shepard's 5-term filter and chi-squared dissimilarity."></p>
 </div>
-<div class="section level4">
-<h4 id="example-2">Example 2<a class="anchor" aria-label="anchor" href="#example-2"></a>
-</h4>
-<p>Now try to standardise pollen data in each sample to a maximum of 150 pollen grains and use age uncertainties from <em>age-depth model</em>. Process will be repeated 1000 times on multiple cores using parallel computation (see <a href="https://hope-uib-bio.github.io/R-Ratepol-package/articles/parallel-computation.html">Parallel computation and HPC</a> for when and how to use <code>use_parallel</code>). This will produce error <em>wrapper</em> showing 95th percent quantile.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="section level3">
+<h3 id="example-2-age-uncertainty-and-standardised-counts">Example 2: age uncertainty and standardised counts<a class="anchor" aria-label="anchor" href="#example-2-age-uncertainty-and-standardised-counts"></a>
+</h3>
+<p>Now standardise the pollen counts in each sample to 150 pollen grains and use the age uncertainties from the <em>age-depth model</em>. The process is repeated 1000 times on multiple cores using parallel computation (see <a href="https://hope-uib-bio.github.io/R-Ratepol-package/articles/parallel-computation.html">Parallel computation and HPC</a> for when and how to use <code>use_parallel</code>), and the <code>seed</code> makes the results reproducible. The figure then shows an uncertainty envelope between the 2.5 % and 97.5 % quantiles of RoC across runs (<code>ROC_dw</code> and <code>ROC_up</code>), the 95 % interval.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sequence_02</span> <span class="op">&lt;-</span></span>
 <span>  <span class="fu">RRatepol</span><span class="fu">::</span><span class="fu"><a href="reference/estimate_roc.html">estimate_roc</a></span><span class="op">(</span></span>
 <span>    data_source_community <span class="op">=</span> <span class="va">example_data</span><span class="op">$</span><span class="va">pollen_data</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -231,24 +253,24 @@
 <span>    seed <span class="op">=</span> <span class="fl">900723</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── RRatepol started 2026-12-02 15:18:10 ────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── RRatepol started 2026-12-04 19:17:59 ────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Age uncertainty: each run uses one age sequence drawn from `age_uncertainty`.</span></span>
 <span><span class="co">#&gt; ℹ Working Units: individual levels.</span></span>
 <span><span class="co">#&gt; ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.</span></span>
 <span><span class="co">#&gt; ℹ Standardisation: each Working Unit is rarefied to 150 individuals, or to the</span></span>
 <span><span class="co">#&gt; smallest count in the data if that is lower.</span></span>
-<span><span class="co">#&gt; ✔ RRatepol finished 2026-12-02 15:18:19 [8.91 secs]</span></span></code></pre></div>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt; ✔ RRatepol finished 2026-12-04 19:18:07 [7.93 secs]</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">RRatepol</span><span class="fu">::</span><span class="fu"><a href="reference/plot_roc.html">plot_roc</a></span><span class="op">(</span></span>
 <span>  data_source <span class="op">=</span> <span class="va">sequence_02</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-plot_2-1.png" alt="Rate of change score through time for the first example sequence with standardisation and age uncertainty, including uncertainty envelopes."></p>
 </div>
-<div class="section level4">
-<h4 id="example-3">Example 3<a class="anchor" aria-label="anchor" href="#example-3"></a>
-</h4>
-<p>Use <em>Binning with the mowing window</em> approach with <code>bin_size</code> = 500 and <code>number_of_shifts</code> = 5.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="section level3">
+<h3 id="example-3-binning-with-a-moving-window">Example 3: binning with a moving window<a class="anchor" aria-label="anchor" href="#example-3-binning-with-a-moving-window"></a>
+</h3>
+<p>Use <em>binning with a moving window</em> with <code>bin_size = 500</code> and <code>number_of_shifts = 5</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sequence_03</span> <span class="op">&lt;-</span></span>
 <span>  <span class="fu">RRatepol</span><span class="fu">::</span><span class="fu"><a href="reference/estimate_roc.html">estimate_roc</a></span><span class="op">(</span></span>
 <span>    data_source_community <span class="op">=</span> <span class="va">example_data</span><span class="op">$</span><span class="va">pollen_data</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -266,7 +288,7 @@
 <span>    seed <span class="op">=</span> <span class="fl">900723</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── RRatepol started 2026-12-02 15:18:19 ────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── RRatepol started 2026-12-04 19:18:07 ────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Age uncertainty: each run uses one age sequence drawn from `age_uncertainty`.</span></span>
 <span><span class="co">#&gt; ℹ Working Units: moving-window binning with 500-year bins and 5 shifts of the</span></span>
 <span><span class="co">#&gt; window.</span></span>
@@ -274,18 +296,18 @@
 <span><span class="co">#&gt; ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.</span></span>
 <span><span class="co">#&gt; ℹ Standardisation: each Working Unit is rarefied to 150 individuals, or to the</span></span>
 <span><span class="co">#&gt; smallest count in the data if that is lower.</span></span>
-<span><span class="co">#&gt; ✔ RRatepol finished 2026-12-02 15:18:40 [20.54 secs]</span></span></code></pre></div>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt; ✔ RRatepol finished 2026-12-04 19:18:25 [17.58 secs]</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">RRatepol</span><span class="fu">::</span><span class="fu"><a href="reference/plot_roc.html">plot_roc</a></span><span class="op">(</span></span>
 <span>  data_source <span class="op">=</span> <span class="va">sequence_03</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-plot_3-1.png" alt="Rate of change score through time for the first example sequence using binning with a moving window."></p>
 </div>
-<div class="section level4">
-<h4 id="example-4">Example 4<a class="anchor" aria-label="anchor" href="#example-4"></a>
-</h4>
-<p>Detect the <em>peak points</em> using <em>trend_non_linear</em> method.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="section level3">
+<h3 id="example-4-peak-points">Example 4: peak points<a class="anchor" aria-label="anchor" href="#example-4-peak-points"></a>
+</h3>
+<p>Detect the <em>peak points</em> with the <em>trend_non_linear</em> method.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sequence_03_with_peaks</span> <span class="op">&lt;-</span></span>
 <span>  <span class="fu">RRatepol</span><span class="fu">::</span><span class="fu"><a href="reference/detect_peak_points.html">detect_peak_points</a></span><span class="op">(</span></span>
 <span>    data_source <span class="op">=</span> <span class="va">sequence_03</span>,</span>
@@ -299,7 +321,28 @@
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-plot_4-1.png" alt="Rate of change score through time with detected peak points and a non-linear trend fitted to the first example sequence."></p>
 </div>
+<div class="section level3">
+<h3 id="example-5-are-1000-runs-enough">Example 5: are 1000 runs enough?<a class="anchor" aria-label="anchor" href="#example-5-are-1000-runs-enough"></a>
+</h3>
+<p><code><a href="reference/check_rand.html">check_rand()</a></code> uses the Monte Carlo errors returned by <code><a href="reference/estimate_roc.html">estimate_roc()</a></code> to recommend the number of randomisation runs: the number at which the Monte Carlo errors of the median RoC and of its 95 % interval are below 10 % of the interval width in 90 % of the Working Units.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rand_check</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu">RRatepol</span><span class="fu">::</span><span class="fu"><a href="reference/check_rand.html">check_rand</a></span><span class="op">(</span></span>
+<span>    data_source <span class="op">=</span> <span class="va">sequence_02</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ Monte Carlo error assessed in 62 of 62 Working Units. With 1000 runs, it</span></span>
+<span><span class="co">#&gt; exceeds 10 % of the 95 % interval width in 14 of them. Recommended number of</span></span>
+<span><span class="co">#&gt; randomisation runs (`rand`): 1300.</span></span>
+<span></span>
+<span><span class="va">rand_check</span><span class="op">$</span><span class="va">rand_recommended</span></span>
+<span><span class="co">#&gt; [1] 1300</span></span></code></pre></div>
+<p>Here, <code><a href="reference/check_rand.html">check_rand()</a></code> recommends 1300 runs. When this is more than the runs used, run <code><a href="reference/estimate_roc.html">estimate_roc()</a></code> again with <code>rand</code> set to the recommended number.</p>
 </div>
+</div>
+<div class="section level2">
+<h2 id="acknowledgements">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements"></a>
+</h2>
+<p>The original sketch for the logo was drawn by <a href="https://www.instagram.com/vavatattoo/" class="external-link">Vanesa Surtkova</a>. Check her out!</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -336,9 +379,8 @@
 <div class="dev-status">
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
-<li><a href="https://CRAN.R-project.org/package=RRatepol" class="external-link"><img src="https://www.r-pkg.org/badges/version/RRatepol.png" alt="CRAN status"></a></li>
-<li><a href="https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions" class="external-link"><img src="https://github.com/HOPE-UIB-BIO/R-Ratepol-package/workflows/R-CMD-check/badge.svg" alt="R-CMD-check"></a></li>
-<li><a href="https://app.codecov.io/gh//HOPE-UIB-BIO/R-Ratepol-package?branch=main" class="external-link"><img src="https://codecov.io/gh//HOPE-UIB-BIO/R-Ratepol-package/branch/main/graph/badge.svg" alt="Codecov-test-coverage"></a></li>
+<li><a href="https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://app.codecov.io/gh/HOPE-UIB-BIO/R-Ratepol-package?branch=master" class="external-link"><img src="https://codecov.io/gh/HOPE-UIB-BIO/R-Ratepol-package/branch/master/graph/badge.svg" alt="Codecov test coverage"></a></li>
 </ul>
 </div>
 
