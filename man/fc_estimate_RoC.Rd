@@ -189,9 +189,7 @@ the output.}
 \item{time_standardisation}{\code{numeric}. Time unit for RoC values. RoC is reported as dissimilarity
 per \code{time_standardisation} years. Defaults to \code{bin_size} when \code{NULL}.}
 
-\item{verbose}{\code{logical}. If \code{TRUE}, print detailed progress messages during
-computation. The progress bar of the runs does not depend on \code{verbose}
-(see \code{silent}).}
+\item{verbose}{\code{logical}. If \code{TRUE}, print progress messages during computation.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}

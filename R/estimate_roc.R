@@ -155,15 +155,10 @@
 #' `numeric`. Time unit for RoC values. RoC is reported as dissimilarity
 #' per `time_standardisation` years. Defaults to `bin_size` when `NULL`.
 #' @param verbose
-#' `logical`. If `TRUE`, print detailed progress messages during
-#' computation. The progress bar of the runs does not depend on `verbose`
-#' (see `silent`).
+#' `logical`. If `TRUE`, print progress messages during computation.
 #' @param silent
 #' `logical`. If `TRUE`, suppress all console output (overrides
-#' `verbose`), including the progress bar of the runs. If `FALSE`, the
-#' runs show the progress bar set by `pbapply::pboptions()`: by default a
-#' timer bar in interactive sessions and no bar otherwise (for example
-#' with `Rscript`, in `R CMD check`, or when rendering documents).
+#' `verbose`).
 #' @return
 #' A `tibble` with one row per Working Unit (WU) pair, sorted by age, with
 #' columns:
@@ -216,6 +211,14 @@
 #' earlier call of `estimate_roc()` in a loop over records, changes them,
 #' and the call advances the generator of the session when it draws random
 #' numbers.
+#' @section Progress bar:
+#' With `silent = FALSE`, the randomisation runs show the progress bar set
+#' by `pbapply::pboptions()`: by default a timer bar in interactive
+#' sessions and no bar otherwise (for example with `Rscript`, in
+#' `R CMD check`, or when rendering documents). A type chosen with
+#' `pbapply::pboptions(type = ...)` is used as it is. `verbose` does not
+#' affect the bar. With `silent = TRUE`, no bar is shown, and the
+#' progress-bar setting of the session is restored after the call.
 #' @seealso
 #' [check_rand()], [detect_peak_points()], [plot_roc()]
 #' @references

@@ -181,15 +181,10 @@ the output.}
 \item{time_standardisation}{\code{numeric}. Time unit for RoC values. RoC is reported as dissimilarity
 per \code{time_standardisation} years. Defaults to \code{bin_size} when \code{NULL}.}
 
-\item{verbose}{\code{logical}. If \code{TRUE}, print detailed progress messages during
-computation. The progress bar of the runs does not depend on \code{verbose}
-(see \code{silent}).}
+\item{verbose}{\code{logical}. If \code{TRUE}, print progress messages during computation.}
 
 \item{silent}{\code{logical}. If \code{TRUE}, suppress all console output (overrides
-\code{verbose}), including the progress bar of the runs. If \code{FALSE}, the
-runs show the progress bar set by \code{pbapply::pboptions()}: by default a
-timer bar in interactive sessions and no bar otherwise (for example
-with \code{Rscript}, in \verb{R CMD check}, or when rendering documents).}
+\code{verbose}).}
 }
 \value{
 A \code{tibble} with one row per Working Unit (WU) pair, sorted by age, with
@@ -250,6 +245,17 @@ earlier call of \code{estimate_roc()} in a loop over records, changes them,
 and the call advances the generator of the session when it draws random
 numbers.
 }
+\section{Progress bar}{
+
+With \code{silent = FALSE}, the randomisation runs show the progress bar set
+by \code{pbapply::pboptions()}: by default a timer bar in interactive
+sessions and no bar otherwise (for example with \code{Rscript}, in
+\verb{R CMD check}, or when rendering documents). A type chosen with
+\code{pbapply::pboptions(type = ...)} is used as it is. \code{verbose} does not
+affect the bar. With \code{silent = TRUE}, no bar is shown, and the
+progress-bar setting of the session is restored after the call.
+}
+
 \examples{
 \donttest{
 data("example_data", package = "RRatepol")

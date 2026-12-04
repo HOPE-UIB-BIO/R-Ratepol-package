@@ -60,15 +60,10 @@ smoothing windows.}
 
 \item{round_results}{Logical. Should smoothed values be rounded to integers?}
 
-\item{verbose}{\code{logical}. If \code{TRUE}, print detailed progress messages during
-computation. The progress bar of the runs does not depend on \code{verbose}
-(see \code{silent}).}
+\item{verbose}{\code{logical}. If \code{TRUE}, print progress messages during computation.}
 
 \item{silent}{\code{logical}. If \code{TRUE}, suppress all console output (overrides
-\code{verbose}), including the progress bar of the runs. If \code{FALSE}, the
-runs show the progress bar set by \code{pbapply::pboptions()}: by default a
-timer bar in interactive sessions and no bar otherwise (for example
-with \code{Rscript}, in \verb{R CMD check}, or when rendering documents).}
+\code{verbose}).}
 }
 \value{
 The input \code{list} with the \code{community} element replaced by the smoothed
