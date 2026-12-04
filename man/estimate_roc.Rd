@@ -22,6 +22,7 @@ estimate_roc(
   tranform_to_proportions = TRUE,
   rand = NULL,
   use_parallel = FALSE,
+  seed = NULL,
   interest_threshold = NULL,
   time_standardisation = NULL,
   verbose = FALSE,
@@ -42,7 +43,8 @@ The first column must be named \code{sample_id} (\code{character}).}
 \itemize{
 \item A \code{matrix} with one column per sample and one row per age sequence
 drawn from a posterior age-depth model. One row is randomly selected at
-the start of each randomisation run.
+the start of each randomisation run. Used only when \code{rand} is set; with
+\code{rand = NULL}, the single run uses the point ages.
 \item \code{NULL} (default) - age uncertainties are not used.
 }}
 
@@ -53,17 +55,38 @@ computed.
 \item \code{"shep"} - Shepard's 5-term filter (Davis, 1986; Wilkinson, 2005)
 \item \code{"m.avg"} - moving average
 \item \code{"age.w"} - age-weighted average
-\item \code{"grim"} - Grimm's smoothing (Grimm & Jacobson, 1992)
+\item \code{"grim"} - Grimm's smoothing (Grimm & Jacobson, 1992). The
+window of each sample starts with the \code{smooth_n_points} samples
+centred on it, except that the windows of the first
+\code{(smooth_n_max - 1) / 2} samples start at the first sample (with the
+defaults, the window of sample 4 starts with samples 1 to 6). It
+widens by one sample on each side at a time, in at most
+\code{smooth_n_max - smooth_n_points} steps, while it spans less than
+\code{smooth_age_range} years and has at most \code{smooth_n_max} samples.
+Windows near the ends of the sequence can therefore stay smaller than
+\code{smooth_n_max}. The window is not always centred on its sample, and
+neighbouring samples can end up with the same window. Their smoothed
+values are then identical, and the RoC between them is zero.
 }}
 
-\item{smooth_n_points}{\code{numeric}. Number of points used for moving average, Grimm, and
-age-weighted smoothing. Must be an odd number.}
+\item{smooth_n_points}{\code{numeric}. Number of samples in the window of moving average and
+age-weighted smoothing, and in the starting window of Grimm smoothing:
+the sample and \code{(smooth_n_points - 1) / 2} samples on each side (for
+Grimm, see the exception at the start of the sequence under
+\code{smooth_method}). Near the ends of the sequence, the window is cut at
+the first or last sample and holds fewer samples. Must be a positive,
+odd whole number. Shepard's filter always uses the sample and two
+samples on each side; for it, \code{smooth_n_points} (a whole number greater
+than 2) only sets how many samples at each end of the sequence are left
+unsmoothed:
+\code{smooth_n_points / 2}, rounded to the nearest whole number with halves
+rounded to the even number (2 for 3 to 5, 4 for 7 to 9).}
 
 \item{smooth_age_range}{\code{numeric}. Maximum age range (in years) for Grimm and age-weighted
 smoothing windows.}
 
 \item{smooth_n_max}{\code{numeric}. Maximum number of samples included in a Grimm smoothing
-window.}
+window. Must be an odd whole number larger than \code{smooth_n_points}.}
 
 \item{working_units}{\code{character}. Strategy used to define Working Units between which
 dissimilarity is calculated.
@@ -111,15 +134,46 @@ See \code{vegan::vegdist()} for details.
 \item{tranform_to_proportions}{\code{logical}. If \code{TRUE} (default), community data are converted to
 proportions before dissimilarity is computed.}
 
-\item{rand}{\code{numeric}. Number of randomisation runs. Set to \code{NULL} (default) to
-skip randomisation and use a single deterministic run.}
+\item{rand}{\code{numeric}. Number of randomisation runs. Set to \code{NULL} (default) for a
+single run. The single run uses the point ages (\code{age_uncertainty} is
+not used), and it is deterministic unless samples are selected at
+random (\code{bin_selection = "random"} with \code{working_units = "bins"} or
+\code{"MW"}) or counts are rarefied (\code{standardise = TRUE}). With these
+settings or with \code{age_uncertainty}, fewer than 100 runs (including
+\code{NULL}) give a warning unless \code{silent = TRUE}. With 100 runs or more,
+a warning gives the recommended number of runs when the Monte Carlo
+error is too large (see Details and \code{\link[=check_rand]{check_rand()}}).}
 
 \item{use_parallel}{Controls parallel computation of randomisation runs.
 \itemize{
 \item \code{FALSE} (default) - single core only.
-\item \code{TRUE} - number of cores detected automatically.
-\item A positive \code{numeric} - use that many cores.
-}}
+\item \code{TRUE} - all cores available to the R session, as reported by
+\code{\link[parallelly:availableCores]{parallelly::availableCores()}}. This respects the cores allocated to a
+job by an HPC scheduler (for example SLURM), container limits, and the
+option \code{mc.cores}. If only one core is available, runs on a single
+core.
+\item A positive \code{numeric} - use that many cores. \code{1} is the same as
+\code{FALSE}.
+}
+When the runs draw random numbers (random bin selection or
+\code{standardise = TRUE}), each run has its own random-number stream,
+created before the runs start. Seeded results (see Details of
+\code{\link[=estimate_roc]{estimate_roc()}}) are therefore identical for any value of
+\code{use_parallel} and \code{silent}.}
+
+\item{seed}{Seed of the random draws of the call: the age sequences drawn from
+\code{age_uncertainty}, random bin selection, and rarefaction.
+\itemize{
+\item \code{NULL} (default) - the random-number generator of the R session is
+used, so the results depend on its state. Call \code{\link[=set.seed]{set.seed()}} right before
+\code{estimate_roc()} for reproducible results.
+\item A single whole \code{numeric} between \code{-.Machine$integer.max} and
+\code{.Machine$integer.max} - all random draws of the call come from a
+generator seeded with \code{seed}, and the generator of the R session is left
+unchanged. The same \code{seed} and settings give identical results in any R
+session, whatever random draws came before the call.
+}
+See Details.}
 
 \item{interest_threshold}{\code{numeric}. Optional. Samples older than this age are excluded from
 the output.}
@@ -133,11 +187,23 @@ per \code{time_standardisation} years. Defaults to \code{bin_size} when \code{NU
 \code{verbose}).}
 }
 \value{
-A \code{tibble} with one row per Working Unit pair, containing columns:
+A \code{tibble} with one row per Working Unit (WU) pair, sorted by age, with
+columns:
 \itemize{
-\item \code{Age} - mean age of the WU pair
-\item \code{ROC} - median RoC score across all randomisation runs
-\item \code{ROC_up} - 95th-quantile RoC score (upper uncertainty bound)
+\item \code{Working_Unit} - label of the WU pair
+\item \code{Age} - median age of the WU pair across randomisation runs
+\item \code{ROC} - median RoC score across randomisation runs
+\item \code{ROC_up} - 97.5 \% quantile of RoC across randomisation runs,
+the upper bound of the 95 \% interval
+\item \code{ROC_dw} - 2.5 \% quantile of RoC across randomisation runs, the
+lower bound of the 95 \% interval
+\item \code{n_runs} - number of randomisation runs with a RoC value for the
+WU pair
+\item \code{ROC_mc_error}, \code{ROC_up_mc_error}, \code{ROC_dw_mc_error} - Monte
+Carlo standard errors of \code{ROC}, \code{ROC_up}, and \code{ROC_dw}: how much these
+values vary between calls with different seeds. \code{NA} when there are
+too few runs to estimate them, for example with \code{rand = NULL}.
+Estimates from fewer than 100 runs are unreliable (see \code{\link[=check_rand]{check_rand()}}).
 }
 }
 \description{
@@ -153,26 +219,220 @@ repeated \code{rand} times; in each run, one age sequence is drawn at
 random from \code{age_uncertainty} (if supplied) and, when
 \code{standardise = TRUE}, assemblage counts are independently rarefied.
 The final RoC value for each WU pair is the median across all runs;
-the 95th quantile is returned as an upper uncertainty bound.
+the 2.5 \% and 97.5 \% quantiles are returned as the bounds of a 95 \%
+interval.
+
+With a finite number of runs, these summaries have Monte Carlo error,
+which falls with the square root of the number of runs. It is
+estimated for each WU pair as the exact bootstrap standard error of the
+order statistic nearest to each summary (Maritz and Jarrett, 1978),
+which is computed without resampling and draws no random numbers. With
+100 runs or more and \code{silent = FALSE}, a warning gives the recommended
+number of runs when the error exceeds 10 \% of the width of the 95 \%
+interval in at least 10 \% of the assessed WU pairs. Use \code{\link[=check_rand]{check_rand()}}
+for details and other tolerances.
+
+Results are reproducible in two ways. With \code{seed}, a call gives the same
+results whatever random draws came before it in the R session, and it
+leaves the generator of the session unchanged. It draws with R's default
+generator (\code{"Mersenne-Twister"} with the \code{"Inversion"} normal kind and
+the \code{"Rejection"} sample kind), whatever kind the session uses, so
+\code{seed = x} gives the same results as \code{set.seed(x)} followed by a call
+with \code{seed = NULL} in a session with the default generator. With
+\code{seed = NULL}, \code{\link[=set.seed]{set.seed()}} right before the call also gives
+reproducible results, but any random draw in between, for example an
+earlier call of \code{estimate_roc()} in a loop over records, changes them,
+and the call advances the generator of the session when it draws random
+numbers.
 }
+\section{Progress bar}{
+
+With \code{silent = FALSE}, the randomisation runs show the progress bar set
+by \code{pbapply::pboptions()}: by default a timer bar in interactive
+sessions and no bar otherwise (for example with \code{Rscript}, in
+\verb{R CMD check}, or when rendering documents). A type chosen with
+\code{pbapply::pboptions(type = ...)} is used as it is. \code{verbose} does not
+affect the bar. With \code{silent = TRUE}, no bar is shown, and the
+progress-bar setting of the session is restored after the call.
+}
+
 \examples{
-\dontrun{
+\donttest{
 data("example_data", package = "RRatepol")
 
-# `rand = NULL` uses a single deterministic run. For robust results,
-# increase to e.g. `rand = 1e3` with `use_parallel = TRUE`.
-sequence_01 <-
+# Pollen counts, level ages, and age uncertainties of the first sequence
+data_pollen <-
+  purrr::chuck(example_data, "pollen_data", 1)
+
+data_age <-
+  purrr::chuck(example_data, "sample_age", 1)
+
+mat_age_uncertainty <-
+  purrr::chuck(example_data, "age_uncertainty", 1)
+
+# Basic use -----
+# Each level is a Working Unit (WU), no smoothing, and a single run.
+#    The result has one row per pair of neighbouring WUs.
+data_roc_levels <-
   estimate_roc(
-    data_source_community = example_data$pollen_data[[1]],
-    data_source_age = example_data$sample_age[[1]],
-    dissimilarity_coefficient = "chisq",
-    rand = NULL # increase to e.g. `rand = 1e3` with `use_parallel = TRUE` for robust results
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    dissimilarity_coefficient = "chisq"
   )
 
+data_roc_levels
+
+plot_roc(data_source = data_roc_levels)
+
+# Detailed progress messages (`verbose`) or none at all (`silent`)
+data_roc_verbose <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    verbose = TRUE
+  )
+
+data_roc_silent <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    silent = TRUE
+  )
+
+# Smoothing -----
+# Shepard's 5-term filter
+data_roc_smooth_shep <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    smooth_method = "shep",
+    silent = TRUE
+  )
+
+# Moving average of 3 levels
+data_roc_smooth_m_avg <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    smooth_method = "m.avg",
+    smooth_n_points = 3,
+    silent = TRUE
+  )
+
+# Age-weighted average of 5 levels within 500 years
+data_roc_smooth_age_w <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    smooth_method = "age.w",
+    smooth_n_points = 5,
+    smooth_age_range = 500,
+    silent = TRUE
+  )
+
+# Grimm's smoothing: windows of 3 to 9 levels spanning up to 500 years
+data_roc_smooth_grim <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    smooth_method = "grim",
+    smooth_n_points = 3,
+    smooth_n_max = 9,
+    smooth_age_range = 500,
+    silent = TRUE
+  )
+
+# Dissimilarity coefficients -----
+# All coefficients, each on proportions (the default)
+list_roc_coefficients <-
+  c("euc", "euc.sd", "chord", "chisq", "gower", "bray") \%>\%
+  purrr::set_names() \%>\%
+  purrr::map(
+    .f = ~ estimate_roc(
+      data_source_community = data_pollen,
+      data_source_age = data_age,
+      dissimilarity_coefficient = .x,
+      silent = TRUE
+    )
+  )
+
+# Euclidean distance on the raw counts
+data_roc_counts <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    dissimilarity_coefficient = "euc",
+    tranform_to_proportions = FALSE,
+    silent = TRUE
+  )
+
+# Binning -----
+# One level per 500-year bin, the level closest to the start of the bin
+data_roc_bins <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    working_units = "bins",
+    bin_size = 500,
+    bin_selection = "first",
+    silent = TRUE
+  )
+
+# Moving-window binning: 500-year bins shifted 5 times by 100 years.
+#    Selecting the first level in each bin keeps a single run
+#    deterministic.
+data_roc_moving_window <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    working_units = "MW",
+    bin_size = 500,
+    number_of_shifts = 5,
+    bin_selection = "first",
+    silent = TRUE
+  )
+
+# Output settings -----
+# RoC per 1000 years, and only WUs younger than 8000 cal yr BP
+data_roc_output <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    interest_threshold = 8000,
+    time_standardisation = 1000,
+    silent = TRUE
+  )
+
+# Randomisation -----
+# Age uncertainty, smoothing, one level selected at random in each
+#    500-year bin, and rarefaction to 150 pollen grains. Each of the 100
+#    runs draws a new age sequence, selection of levels, and rarefied
+#    sample, here on 2 cores.
+#    `seed` makes the results reproducible in any R session; calling
+#    `set.seed(900723)` right before a call without `seed` works too.
+#    100 runs are only a pilot, so a warning recommends more runs;
+#    `check_rand()` gives the number of runs for a real analysis.
+data_roc_randomised <-
+  estimate_roc(
+    data_source_community = data_pollen,
+    data_source_age = data_age,
+    age_uncertainty = mat_age_uncertainty,
+    smooth_method = "shep",
+    working_units = "bins",
+    bin_size = 500,
+    bin_selection = "random",
+    standardise = TRUE,
+    n_individuals = 150,
+    dissimilarity_coefficient = "chisq",
+    rand = 100,
+    use_parallel = 2,
+    seed = 900723
+  )
+
+# `ROC_up` and `ROC_dw` give the 95 \% interval across runs
 plot_roc(
-  data_source = sequence_01,
-  age_threshold = 8e3,
-  roc_threshold = 1
+  data_source = data_roc_randomised,
+  age_threshold = 8000
 )
 }
 }
@@ -187,9 +447,13 @@ Grimm, E.C., Jacobson, G.L., 1992. Fossil-pollen evidence for abrupt
 climate changes during the past 18000 years in eastern North America.
 Clim. Dyn. 6, 179-184.
 
+Maritz, J. S., Jarrett, R. G., 1978. A note on estimating the variance
+of the sample median. Journal of the American Statistical Association
+73, 194-196. \doi{10.1080/01621459.1978.10480027}
+
 Wilkinson, L., 2005. The Grammar of Graphics. Springer-Verlag,
 New York.
 }
 \seealso{
-\code{\link[=detect_peak_points]{detect_peak_points()}}, \code{\link[=plot_roc]{plot_roc()}}
+\code{\link[=check_rand]{check_rand()}}, \code{\link[=detect_peak_points]{detect_peak_points()}}, \code{\link[=plot_roc]{plot_roc()}}
 }

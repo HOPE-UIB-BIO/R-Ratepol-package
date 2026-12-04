@@ -7,7 +7,8 @@
 detect_peak_points(
   data_source,
   sel_method = c("trend_linear", "trend_non_linear", "threshold", "GAM_deriv", "SNI"),
-  sd_threshold = 2
+  sd_threshold = 2,
+  silent = FALSE
 )
 }
 \arguments{
@@ -16,8 +17,10 @@ detect_peak_points(
 \item{sel_method}{\code{character}. Method to use for peak-point detection.
 \itemize{
 \item \code{"threshold"} - Each point is compared to the median of all RoC
-scores. A point is significant if its 95th-quantile RoC exceeds the
-median threshold.
+values (\code{ROC}). A point is significant if its \code{ROC_dw}, the 2.5 \%
+quantile of RoC across randomisation runs (the lower bound of its 95 \%
+interval), lies above that median, that is, if its whole 95 \% interval
+lies above the median.
 \item \code{"trend_linear"} - A linear model is fitted between RoC values
 and their ages. A peak is significant if it is \code{sd_threshold} SD
 above the fitted value.
@@ -35,43 +38,98 @@ derivative excludes zero.
 \item{sd_threshold}{\code{numeric}. Number of standard deviations above the trend required for
 a point to be classified as a peak (default = 2). Used by
 \code{"trend_linear"} and \code{"trend_non_linear"}.}
+
+\item{silent}{\code{logical}. If \code{TRUE}, do not warn about RoC values of zero or \code{NA}
+(see Details). Errors still occur (default = \code{FALSE}).}
 }
 \value{
-The input \code{tibble} with an additional \code{logical} column \code{Peak} that
-is \code{TRUE} for samples identified as significant peak points.
+The input \code{tibble} with all its columns and an additional \code{logical}
+column \code{Peak} that is \code{TRUE} for samples identified as significant peak
+points and \code{NA} for samples whose RoC is \code{NA}. With \code{"SNI"}, \code{Peak} is
+also \code{NA} where the SNI cannot be computed and the RoC lies above the
+trend. The output can therefore be passed to \code{\link[=check_rand]{check_rand()}}.
 }
 \description{
 Detect points of sudden increase in Rate-of-Change values from the
 output of \code{\link[=estimate_roc]{estimate_roc()}}.
 }
+\details{
+The trends of \code{"trend_linear"}, \code{"trend_non_linear"}, and \code{"SNI"}, and
+the GAM of \code{"GAM_deriv"}, assume a Gamma distribution of RoC (Tweedie
+with power 2) with a log link, which is defined only for values above
+zero. RoC is zero between two Working Units with identical composition,
+which can happen after smoothing. For fitting the trend only, such
+values are replaced by half of the smallest RoC value above zero, with
+a warning unless \code{silent = TRUE}. The returned \code{ROC} column and the
+residuals of \code{"trend_linear"}, \code{"trend_non_linear"}, and \code{"SNI"} use
+the original values.
+
+Rows whose RoC is \code{NA} are skipped, with a warning unless
+\code{silent = TRUE}: all five methods detect peaks from the remaining rows
+only (the median of \code{"threshold"}, the fitted trends, and the window of
+\code{"SNI"}), and the skipped rows get \code{Peak = NA}. The function stops with
+an error when no RoC value other than \code{NA} is left.
+}
 \examples{
-\dontrun{
+\donttest{
 data("example_data", package = "RRatepol")
 
-sequence_01 <-
+# RoC of the first sequence with age uncertainty. 100 runs are only a
+#    pilot; see `check_rand()` for the number of runs of a real analysis.
+data_roc <-
   estimate_roc(
-    data_source_community = example_data$pollen_data[[1]],
-    data_source_age = example_data$sample_age[[1]],
+    data_source_community = purrr::chuck(example_data, "pollen_data", 1),
+    data_source_age = purrr::chuck(example_data, "sample_age", 1),
+    age_uncertainty = purrr::chuck(example_data, "age_uncertainty", 1),
     smooth_method = "shep",
-    working_units = "MW",
-    rand = 1e3,
-    use_parallel = TRUE,
-    dissimilarity_coefficient = "chisq"
+    dissimilarity_coefficient = "chisq",
+    rand = 100,
+    seed = 900723,
+    silent = TRUE
   )
 
-sequence_01_peak <-
+# Peaks 2 standard deviations above a non-linear (GAM) trend. The result
+#    is the input with an added logical column `Peak`.
+data_peaks <-
   detect_peak_points(
-    sequence_01,
+    data_source = data_roc,
     sel_method = "trend_non_linear",
     sd_threshold = 2
   )
 
+data_peaks
+
 plot_roc(
-  sequence_01_peak,
-  age_threshold = 8e3,
-  roc_threshold = 2,
+  data_source = data_peaks,
   peaks = TRUE,
   trend = "trend_non_linear"
+)
+
+# A less strict criterion: 1.5 standard deviations above a linear trend
+data_peaks_linear <-
+  detect_peak_points(
+    data_source = data_roc,
+    sel_method = "trend_linear",
+    sd_threshold = 1.5
+  )
+
+# All methods, and the number of peak points each of them finds
+list_peaks <-
+  c("threshold", "trend_linear", "trend_non_linear", "GAM_deriv", "SNI") \%>\%
+  purrr::set_names() \%>\%
+  purrr::map(
+    .f = ~ detect_peak_points(
+      data_source = data_roc,
+      sel_method = .x
+    )
+  )
+
+purrr::map_int(
+  .x = list_peaks,
+  .f = ~ sum(
+    dplyr::pull(.data = .x, var = "Peak"),
+    na.rm = TRUE
+  )
 )
 }
 }
@@ -88,5 +146,5 @@ marginal likelihood estimation of semiparametric generalized linear
 models. J. R. Stat. Soc. Ser. B Stat. Methodol. 73, 3-36.
 }
 \seealso{
-\code{\link[=estimate_roc]{estimate_roc()}}, \code{\link[=plot_roc]{plot_roc()}}
+\code{\link[=estimate_roc]{estimate_roc()}}, \code{\link[=check_rand]{check_rand()}}, \code{\link[=plot_roc]{plot_roc()}}
 }

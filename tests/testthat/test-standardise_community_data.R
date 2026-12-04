@@ -12,7 +12,10 @@ testthat::test_that(
           standardise_community_data(
             data_source_standard = bad_input
           ),
-          "'data_source_standard' must be one of the following: 'data.frame'"
+          base::paste0(
+            "^`data_source_standard` must be of class <data.frame>, not ",
+            "<[A-Za-z.]+>[.]$"
+          )
         )
       }
     )
@@ -98,7 +101,7 @@ testthat::test_that(
         data_source_standard = data_subset,
         n_individuals = 0
       ),
-      "'n_individuals' must be a positive number"
+      "^`n_individuals` must be a positive number, not 0[.]$"
     )
   }
 )
@@ -124,7 +127,7 @@ testthat::test_that(
         data_source_standard = data_subset,
         n_individuals = -10
       ),
-      "'n_individuals' must be a positive number"
+      "^`n_individuals` must be a positive number, not -10[.]$"
     )
   }
 )
@@ -150,7 +153,7 @@ testthat::test_that(
         data_source_standard = data_subset,
         n_individuals = NA_real_
       ),
-      "'n_individuals' must be a positive number"
+      "^`n_individuals` must be a positive number, not NA[.]$"
     )
   }
 )

@@ -15,7 +15,10 @@ testthat::test_that(
             bin_size = 500,
             rand = 1
           ),
-          "'data_source_prep' must be one of the following: 'list'"
+          base::paste0(
+            "^`data_source_prep` must be of class <list>, not ",
+            "<[A-Za-z.]+>[.]$"
+          )
         )
       }
     )
@@ -92,7 +95,42 @@ testthat::test_that(
         working_units = "levels",
         rand = 1
       ),
-      "'data_source_prep\\$community' must not be empty"
+      "^`data_source_prep[$]community` must have at least one row[.]$"
+    )
+  }
+)
+
+testthat::test_that(
+  "prepare_data() errors on empty or missing age in data_source_prep",
+  {
+    data_extracted <-
+      make_extracted_data()
+
+    data_empty_age <-
+      data_extracted
+
+    data_empty_age[["age"]] <-
+      purrr::chuck(data_empty_age, "age")[0, , drop = FALSE]
+
+    testthat::expect_error(
+      prepare_data(
+        data_source_prep = data_empty_age,
+        working_units = "levels",
+        rand = 1
+      ),
+      "^`data_source_prep[$]age` must have at least one row[.]$"
+    )
+
+    data_no_age <-
+      data_extracted[base::c("community", "age_un")]
+
+    testthat::expect_error(
+      prepare_data(
+        data_source_prep = data_no_age,
+        working_units = "levels",
+        rand = 1
+      ),
+      "^`data_source_prep[$]age` must have at least one row[.]$"
     )
   }
 )

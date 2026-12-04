@@ -4,63 +4,75 @@
 
 <!-- badges: start -->
 
-[![CRAN status](https://www.r-pkg.org/badges/version/RRatepol.png)](https://CRAN.R-project.org/package=RRatepol) [![R-CMD-check](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/workflows/R-CMD-check/badge.svg)](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions) [![test-coverage.yaml](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions/workflows/test-coverage.yaml)
+[![R-CMD-check](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/HOPE-UIB-BIO/R-Ratepol-package/actions/workflows/R-CMD-check.yaml) [![Codecov test coverage](https://codecov.io/gh/HOPE-UIB-BIO/R-Ratepol-package/branch/master/graph/badge.svg)](https://app.codecov.io/gh/HOPE-UIB-BIO/R-Ratepol-package?branch=master) <!-- badges: end -->
 
-<!-- badges: end -->
+How fast did a community change through time, and when did it change fastest? RRatepol estimates the rate of change (RoC) from community data in time series, such as fossil pollen records, together with its uncertainty, and detects the periods of significantly fast change (peak points).
 
-What is new in the package? See [NEWS](https://hope-uib-bio.github.io/R-Ratepol-package/news/index.html)
+![Rate of change of the Dallican Water pollen record over the last 8500 years, with its 95 % uncertainty envelope, a non-linear trend, and the detected peak points in red.](man/figures/README-plot_4-1.png)
 
-### Package logo
+## Key features
 
-The original sketch for logo was done by [Vanesa Surtkova](https://www.instagram.com/vavatattoo/). Check her out!
+- **Flexible estimation:** four smoothing methods, six dissimilarity coefficients, and three kinds of Working Units: individual levels, time bins, or a moving window of bins.
+- **Uncertainty built in:** randomisation runs that draw ages from an age-depth model and rarefy counts to a common total, summarised as the median RoC with its 95 % interval.
+- **Peak detection:** five methods to find periods of significantly fast change, from a simple threshold to non-linear trends and the signal-to-noise index.
+- **Reproducible results:** a `seed` gives the same results in any session and on any number of cores, and `check_rand()` tells you how many randomisation runs are enough.
+- **Scales up:** parallel computation on a laptop or an HPC cluster, using only the cores a job is allowed to use.
 
-## Description
+## New in 1.4.0
 
-RRatepol is an R package for estimating rate of change (RoC) from community data in time series.
+- **User experience:** clear messages, warnings, and errors, figures and a website in the colours of the logo, and runnable examples on every help page.
+- **Reproducibility:** randomisation runs that give the same results on any number of cores, a new `seed` argument, and Monte Carlo errors with `check_rand()` to choose the number of runs.
+- **Stability:** parallel computation that respects the cores of an HPC job, and settings and inputs that made functions fail are now handled.
 
-RRatepol is written as an R package and includes a range of possible settings including a novel method to evaluate RoC in a single stratigraphical sequence using assemblage data and age uncertainties for each level. There are multiple built-in dissimilarity coefficients (dissimilarity_coefficient) for different types of assemblage data, and various levels of data smoothing that can be applied depending on the type and variance of the data. In addition, RRatepol can use randomisation, accompanied by use of age uncertainties of each level and taxon standardisation to detect RoC patterns in datasets with high data noise or variability (i.e. numerous rapid changes in composition or sedimentation rates).
+Some results change compared with RRatepol 1.3.0; see [NEWS](https://hope-uib-bio.github.io/R-Ratepol-package/news/index.html) for the details before you update.
 
-## Installing package
+## Installation
+
+Install the latest release from GitHub:
 
 ``` r
-devtools::install_github("HOPE-UIB-BIO/R-Ratepol-package")
+# install.packages("remotes")
+remotes::install_github("HOPE-UIB-BIO/R-Ratepol-package")
 ```
 
-## Cite as
+To install a specific version, for example to reproduce an earlier analysis, add its tag:
+
+``` r
+remotes::install_github("HOPE-UIB-BIO/R-Ratepol-package@v1.3.0")
+```
+
+## Citation
+
+If you use RRatepol, please cite:
+
+Mottl, O., Grytnes, J.-A., Seddon, A. W. R., Steinbauer, M. J., Bhatta, K. P., Felde, V. A., Flantua, S. G. A., & Birks, H. J. B. (2021). Rate-of-change analysis in palaeoecology revisited: a new approach. *Review of Palaeobotany and Palynology*, 293, 104483. <https://doi.org/10.1016/j.revpalbo.2021.104483>
+
+The citation is also available in R:
 
 ``` r
 citation(package = "RRatepol")
 ```
 
-Ondřej Mottl, John-Arvid Grytnes, Alistair W.R. Seddon, Manuel J. Steinbauer, Kuber P. Bhatta, Vivian A. Felde, Suzette G.A. Flantua, H. John B. Birks. Rate-of-change analysis in palaeoecology revisited: a new approach Review of Palaeobotany and Palynology 293, doi: [![DOI badge](https://img.shields.io/badge/doi-10.1016/j.revpalbo.2021.104483-yellow.svg)](https://doi.org/10.1016/j.revpalbo.2021.104483)
+## Learn more
 
-## Package website
+The [package website](https://hope-uib-bio.github.io/R-Ratepol-package/) has the help pages of all functions and three articles:
 
-More detailed information can be found on [RRatepol package website](https://hope-uib-bio.github.io/R-Ratepol-package/)
+- [Package description](https://hope-uib-bio.github.io/R-Ratepol-package/articles/package-description.html): the individual steps of the RoC estimation and of peak detection.
+- [Workflow example](https://hope-uib-bio.github.io/R-Ratepol-package/articles/workflow-example.html): a full analysis, from downloading a record from Neotoma and building an age-depth model to estimating RoC with age uncertainty.
+- [Parallel computation and HPC](https://hope-uib-bio.github.io/R-Ratepol-package/articles/parallel-computation.html): when parallel computation pays off, how to choose the number of runs, and how to run RRatepol on an HPC cluster.
 
-This include description of the individual steps for RoC estimation [Package Description](https://hope-uib-bio.github.io/R-Ratepol-package/articles/package-description.html)
+Workshop materials show further settings and data types:
 
-## FOSSILPOL
+- [R-Ratepol workshop with an African focus](https://ondrejmottl.github.io/APD_R-Ratepol_workshop/), for users of the African Pollen Database.
+- [Oeschger Centre for Climate Change Research workshop](https://ondrejmottl.github.io/OCCR_R-Ratepol_workshop/), with workflows for geochemistry and XRF data.
 
-If you are interested in estimating rate of change for several records, please see [**FOSSILPOL**](https://hope-uib-bio.github.io/FOSSILPOL-website/), an R-based modular workflow to process multiple fossil pollen records to create a comprehensive, standardized dataset compilation, ready for multi-record and multi-proxy analyses at various spatial and temporal scales.
+To estimate RoC for many records, see [**FOSSILPOL**](https://hope-uib-bio.github.io/FOSSILPOL-website/), an R-based modular workflow that processes multiple fossil pollen records into a standardised dataset compilation, ready for multi-record and multi-proxy analyses at various spatial and temporal scales.
 
 ## Examples
 
-### Workflow
+### Built-in example data
 
-Example of workflow showing full strength of RRatepol package, with as step by step guidance starting from downloading dataset from Neotoma, building age-depth models, to estimating rate-of-change using age uncertainty. [Example of full workflow](https://hope-uib-bio.github.io/R-Ratepol-package/articles/workflow-example.html)
-
-### APD R-Ratepol workshop
-
-For additional examples of RRatepol setting, see [Materials for R-Ratepol workshop with an African focus (APD data users)](https://ondrejmottl.github.io/APD_R-Ratepol_workshop/)
-
-### OCCR R-Ratepol workshop
-
-For examples using other data types than fosssil pollen, see [Oeschger Centre for Climate Change Research Workshop](https://ondrejmottl.github.io/OCCR_R-Ratepol_workshop/) for workflows using geochemistry and XRF data.
-
-### Build-in example
-
-Pollen data from four European sequences the *Neotoma database* (Goring et al., 2015) were obtained. Taxa were standardised to the taxonomically highest pollen morphotype (Level = MHVar2) using the pollen harmonisation table in Giesecke et al. (2019).
+Pollen data from four European sequences were obtained from the *Neotoma database* (Goring et al., 2015). Taxa were standardised to the taxonomically highest pollen morphotype (Level = MHVar2) using the pollen harmonisation table in Giesecke et al. (2019).
 
 Age-depth models were developed using the pre-selected radiometric control points provided in Giesecke et al. (2014) and calibrated the radiocarbon dates using the IntCal13 Northern Hemisphere calibration curve (Reimer et al., 2013). For each sequence, an age-depth model was constructed using the *Bchron R package* (Haslett & Parnell, 2008) to generate 1000 possible age predictions (i.e. age uncertainties) for all levels. We calculated the median of all the uncertainties for each level to give the most probable age (default age) in calibrated years before present (cal yr BP, where 0 = 1950 CE).
 
@@ -68,7 +80,6 @@ In each sequence, we excluded all levels that contained less than 150 pollen gra
 
 ``` r
 library(RRatepol)
-library(tidyverse)
 ```
 
 ``` r
@@ -96,16 +107,18 @@ example_data %>%
     )
   ) +
   ggplot2::borders(
-    fill = "gray90",
+    fill = "#D7D6D7",
     colour = NA
   ) +
   ggplot2::geom_point(
     shape = 0,
-    size = 2
+    size = 2,
+    colour = "#030202"
   ) +
   ggplot2::geom_point(
     shape = 20,
-    size = 2
+    size = 2,
+    colour = "#CC203F"
   ) +
   ggplot2::coord_quickmap(
     xlim = c(-10, 25),
@@ -122,9 +135,9 @@ example_data %>%
 
 <img src="man/figures/README-plot_data-1.png" alt="Map showing the four European example sequences included in RRatepol::example_data." />
 
-#### Example 1
+### Example 1: a single estimate
 
-Estimate RoC values for *Dallican Water* site using *Age-weighed smoothing* of the data and *Chord dissimilarity* coefficient. Pollen data will not standardised to a certain pollen count and age uncertainties from *Bchron* will not be used.
+Estimate RoC for the *Dallican Water* site, using *Shepard’s 5-term filter* to smooth the data and the *chi-squared* dissimilarity coefficient. Pollen counts are not standardised to a common total, and the age uncertainties from *Bchron* are not used, so a single run is enough.
 
 ``` r
 sequence_01 <-
@@ -135,31 +148,29 @@ sequence_01 <-
     dissimilarity_coefficient = "chisq",
     working_units = "levels"
   )
-#> #----------------------------------------------------------#
-#> ℹ RRatepol started 2026-03-27 09:15:34.451306
-#> #----------------------------------------------------------#
-#> ℹ RoC will be estimated between individual subsequent levels
-#> ℹ 'time_standardisation' = 500 : RoC values will be reported as disimilarity per 500 years.
-#> #----------------------------------------------------------#
-#> ℹ RRatepol finished 2026-03-27 09:15:35.217412 taking 0.77 secs
-#> #----------------------------------------------------------#
+#> 
+#> ── RRatepol started 2026-12-04 20:32:02 ────────────────────────────────────────
+#> ℹ Working Units: individual levels.
+#> ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.
+#> ✔ RRatepol finished 2026-12-04 20:32:02 [0.59 secs]
 ```
 
 ``` r
 RRatepol::plot_roc(
   data_source = sequence_01
 )
-#> Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.
-#> ℹ Please use `linewidth` instead.
-#> ℹ The deprecated feature was likely used in the RRatepol package.
-#>   Please report the issue to the authors.
 ```
 
-<img src="man/figures/README-plot_1-1.png" alt="Rate of change score through time for the first example sequence using age-weighted smoothing and chi-squared dissimilarity." />
+<img src="man/figures/README-plot_1-1.png" alt="Rate of change score through time for the first example sequence using Shepard&#39;s 5-term filter and chi-squared dissimilarity." />
 
-#### Example 2
+### Example 2: age uncertainty and standardised counts
 
-Now try to standardise pollen data in each sample to a maximum of 150 pollen grains and use age uncertainties from *age-depth model*. Process will be repeated 1000 times on multiple cores using parallel computation. This will produce error *wrapper* showing 95th percent quantile.
+``` r
+# number of randomisation runs in Examples 2 and 3
+n_rand <- 1000
+```
+
+Now standardise the pollen counts in each sample to 150 pollen grains and use the age uncertainties from the *age-depth model*. The process is repeated 1000 times on multiple cores using parallel computation (see [Parallel computation and HPC](https://hope-uib-bio.github.io/R-Ratepol-package/articles/parallel-computation.html) for when and how to use `use_parallel`), and the `seed` makes the results reproducible. The figure then shows an uncertainty envelope between the 2.5 % and 97.5 % quantiles of RoC across runs (`ROC_dw` and `ROC_up`), the 95 % interval.
 
 ``` r
 sequence_02 <-
@@ -172,19 +183,18 @@ sequence_02 <-
     working_units = "levels",
     standardise = TRUE,
     n_individuals = 150,
-    rand = 1000,
-    use_parallel = TRUE
+    rand = n_rand,
+    use_parallel = TRUE,
+    seed = 900723
   )
-#> #----------------------------------------------------------#
-#> ℹ RRatepol started 2026-03-27 09:15:35.435993
-#> #----------------------------------------------------------#
-#> ℹ 'age_uncertainty' will be used for in the RoC estimation
-#> ℹ RoC will be estimated between individual subsequent levels
-#> ℹ 'time_standardisation' = 500 : RoC values will be reported as disimilarity per 500 years.
-#> ℹ Data will be standardise in each Working unit to 150 or the lowest number detected in dataset
-#> #----------------------------------------------------------#
-#> ℹ RRatepol finished 2026-03-27 09:15:46.922053 taking 11.49 secs
-#> #----------------------------------------------------------#
+#> 
+#> ── RRatepol started 2026-12-04 20:32:02 ────────────────────────────────────────
+#> ℹ Age uncertainty: each run uses one age sequence drawn from `age_uncertainty`.
+#> ℹ Working Units: individual levels.
+#> ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.
+#> ℹ Standardisation: each Working Unit is rarefied to 150 individuals, or to the
+#> smallest count in the data if that is lower.
+#> ✔ RRatepol finished 2026-12-04 20:32:11 [8.08 secs]
 ```
 
 ``` r
@@ -195,9 +205,9 @@ RRatepol::plot_roc(
 
 <img src="man/figures/README-plot_2-1.png" alt="Rate of change score through time for the first example sequence with standardisation and age uncertainty, including uncertainty envelopes." />
 
-#### Example 3
+### Example 3: binning with a moving window
 
-Use *Binning with the mowing window* approach with `bin_size` = 500 and `number_of_shifts` = 5.
+Use *binning with a moving window* with `bin_size = 500` and `number_of_shifts = 5`.
 
 ``` r
 sequence_03 <-
@@ -212,20 +222,20 @@ sequence_03 <-
     number_of_shifts = 5,
     standardise = TRUE,
     n_individuals = 150,
-    rand = 1000,
-    use_parallel = TRUE
+    rand = n_rand,
+    use_parallel = TRUE,
+    seed = 900723
   )
-#> #----------------------------------------------------------#
-#> ℹ RRatepol started 2026-03-27 09:15:47.139987
-#> #----------------------------------------------------------#
-#> ℹ 'age_uncertainty' will be used for in the RoC estimation
-#> ℹ RoC will be estimated using 'binning with the mowing window' of 500 yr time bin over 5 number of window shifts
-#> ℹ Sample will randomly selected for each bin
-#> ℹ 'time_standardisation' = 500 : RoC values will be reported as disimilarity per 500 years.
-#> ℹ Data will be standardise in each Working unit to 150 or the lowest number detected in dataset
-#> #----------------------------------------------------------#
-#> ℹ RRatepol finished 2026-03-27 09:16:06.350808 taking 19.21 secs
-#> #----------------------------------------------------------#
+#> 
+#> ── RRatepol started 2026-12-04 20:32:11 ────────────────────────────────────────
+#> ℹ Age uncertainty: each run uses one age sequence drawn from `age_uncertainty`.
+#> ℹ Working Units: moving-window binning with 500-year bins and 5 shifts of the
+#> window.
+#> ℹ Bin selection: one sample at random in each bin.
+#> ℹ Time standardisation: RoC is reported as dissimilarity per 500 years.
+#> ℹ Standardisation: each Working Unit is rarefied to 150 individuals, or to the
+#> smallest count in the data if that is lower.
+#> ✔ RRatepol finished 2026-12-04 20:32:31 [19.93 secs]
 ```
 
 ``` r
@@ -236,9 +246,9 @@ RRatepol::plot_roc(
 
 <img src="man/figures/README-plot_3-1.png" alt="Rate of change score through time for the first example sequence using binning with a moving window." />
 
-#### Example 4
+### Example 4: peak points
 
-Detect the *peak points* using *trend_non_linear* method.
+Detect the *peak points* with the *trend_non_linear* method.
 
 ``` r
 sequence_03_with_peaks <-
@@ -255,3 +265,26 @@ RRatepol::plot_roc(
 ```
 
 <img src="man/figures/README-plot_4-1.png" alt="Rate of change score through time with detected peak points and a non-linear trend fitted to the first example sequence." />
+
+### Example 5: are 1000 runs enough?
+
+`check_rand()` uses the Monte Carlo errors returned by `estimate_roc()` to recommend the number of randomisation runs: the number at which the Monte Carlo errors of the median RoC and of its 95 % interval are below 10 % of the interval width in 90 % of the Working Units.
+
+``` r
+rand_check <-
+  RRatepol::check_rand(
+    data_source = sequence_02
+  )
+#> ℹ Monte Carlo error assessed in 62 of 62 Working Units. With 1000 runs, it
+#> exceeds 10 % of the 95 % interval width in 14 of them. Recommended number of
+#> randomisation runs (`rand`): 1300.
+
+rand_check$rand_recommended
+#> [1] 1300
+```
+
+Here, `check_rand()` recommends 1300 runs. When this is more than the runs used, run `estimate_roc()` again with `rand` set to the recommended number.
+
+## Acknowledgements
+
+The original sketch for the logo was drawn by [Vanesa Surtkova](https://www.instagram.com/vavatattoo/). Check her out!

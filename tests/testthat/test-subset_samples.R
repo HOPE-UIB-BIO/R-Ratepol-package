@@ -54,7 +54,10 @@ testthat::test_that(
         data_source_bins = purrr::chuck(data_run, "bins"),
         bin_selection = "median"
       ),
-      "'bin_selection' must be 'first', 'random', or NULL"
+      base::paste0(
+        "^`bin_selection` must be one of \"first\" or \"random\", ",
+        "not \"median\"[.]$"
+      )
     )
   }
 )

@@ -33,7 +33,15 @@ Before RoC is computed, each taxon can optionally be smoothed along the temporal
 | `"age.w"` | Age-weighted average |
 | `"grim"` | Grimm's smoothing (Grimm & Jacobson, 1992) |
 
-For `"m.avg"`, `"grim"`, and `"age.w"`, the window is controlled by `smooth_n_points` (number of samples; must be odd) and `smooth_age_range` (maximum age span of the window). For `"shep"`, `smooth_n_points` sets the number of points used in the polynomial fit.
+For `"m.avg"`, `"grim"`, and `"age.w"`, the window is controlled by `smooth_n_points` (number of samples; a positive, odd whole number) and `smooth_age_range` (maximum age span of the window).
+For `"m.avg"` and `"age.w"`, the window of each sample holds the sample and `(smooth_n_points - 1) / 2` samples on each side; near the ends of the sequence, it is cut at the first or last sample and holds fewer samples.
+For `"shep"`, the filter always uses the sample and two samples on each side; `smooth_n_points` only sets how many samples at each end of the sequence are left unsmoothed (`smooth_n_points / 2`, rounded to the nearest whole number with halves rounded to the even number: 2 for 3 to 5, 4 for 7 to 9).
+
+For `"grim"`, the window of each sample starts with the `smooth_n_points` samples centred on it, except that the windows of the first `(smooth_n_max - 1) / 2` samples start at the first sample (with the defaults, the window of sample 4 starts with samples 1 to 6).
+The window then widens by one sample on each side at a time, in at most `smooth_n_max - smooth_n_points` steps, while it spans less than `smooth_age_range` years and has at most `smooth_n_max` samples.
+Windows near the ends of the sequence can therefore stay smaller than `smooth_n_max`.
+The window is not always centred on its sample, and neighbouring samples can end up with the same window.
+Their smoothed values are then identical, and the RoC between them is zero.
 
 ## Working units
 
@@ -53,7 +61,7 @@ Moving-window binning extends selective binning by repeating the selection step 
 
 This approach reduces the sensitivity of selective binning to the arbitrary placement of bin boundaries, while retaining its resistance to uneven sampling density. It is the recommended strategy for most analyses.
 
-![Schematic overview of working-unit strategies in RRatepol.](https://raw.githubusercontent.com/HOPE-UIB-BIO/R-Ratepol-package/master/man/figures/FIG_Scheme.png){width=600px fig-alt="Diagram showing level, bin, and moving-window working-unit strategies"}
+![Schematic overview of working-unit strategies in RRatepol.](../reference/figures/FIG_Scheme.png){width=600px fig-alt="Diagram showing level, bin, and moving-window working-unit strategies"}
 
 ## Dissimilarity coefficients
 
@@ -80,11 +88,13 @@ Assemblage data are converted to proportions before dissimilarity is computed by
 
 ## Randomisation
 
-Because both age estimates and assemblage counts carry statistical uncertainty, `estimate_roc()` can be run many times (`rand`) and results summarised across runs (Birks & Gordon, 1985). Two sources of uncertainty can be propagated independently or together.
+Because both age estimates and assemblage counts carry statistical uncertainty, `estimate_roc()` can be run many times (`rand`) and results summarised across runs (Birks & Gordon, 1985). Two sources of uncertainty can be propagated independently or together. The runs can be spread over several cores with `use_parallel`; see [Parallel computation and HPC](parallel-computation.html).
+How many runs a record needs can be estimated with `check_rand()`; see [Choosing the number of runs](parallel-computation.html#choosing-the-number-of-runs).
 
 ### Age-model uncertainty
 
-When `age_uncertainty` is supplied, each run draws one row at random from the matrix to use as the age sequence for that iteration. WU pairs therefore have slightly different time positions and $\Delta t$ values across runs. The final RoC value for each WU pair is reported as the median across all runs; the 95th quantile is reported as an upper uncertainty bound.
+When `age_uncertainty` is supplied, each run draws one row at random from the matrix to use as the age sequence for that iteration. WU pairs therefore have slightly different time positions and $\Delta t$ values across runs.
+The final RoC value for each WU pair is reported as the median across all runs; the 2.5 % and 97.5 % quantiles are reported as the bounds of a 95 % interval.
 
 ### Assemblage standardisation
 
@@ -94,7 +104,7 @@ When `standardise = TRUE`, assemblage counts in each WU are rarefied to `n_indiv
 
 After RoC has been estimated, `detect_peak_points()` identifies statistically significant increases in RoC values — intervals where the rate of compositional change was unusually rapid. A rapid change in composition or relative abundances can serve as a marker for comparing records and interpreting the potential drivers of assemblage change. Five detection methods are available via the `sel_method` argument:
 
-- **Threshold** (`sel_method = "threshold"`): Each point is compared to the median of the whole RoC sequence. A point is significant if its 95th-quantile RoC value (across randomisations) exceeds that global median.
+- **Threshold** (`sel_method = "threshold"`): Each point is compared to the median of the whole RoC sequence. A point is significant if its `ROC_dw`, the 2.5 % quantile of RoC across randomisations (the lower bound of its 95 % interval), lies above that global median, that is, if its whole 95 % interval lies above the median.
 
 - **Linear trend** (`sel_method = "trend_linear"`): A linear model is fitted to RoC vs. age. A point is significant if its residual exceeds the mean by more than `sd_threshold` standard deviations (default `sd_threshold = 2`).
 
@@ -103,6 +113,12 @@ After RoC has been estimated, `detect_peak_points()` identifies statistically si
 - **F-deriv GAM** (`sel_method = "GAM_deriv"`): A smooth GAM is fitted to RoC vs. age (RoC ~ s(age)). The first derivative and its simultaneous confidence intervals are estimated using the `gratia` package (Simpson, 2018). A point is significant if the confidence interval of the first derivative at that point excludes zero.
 
 - **Signal-to-noise index** (`sel_method = "SNI"`): The SNI approach of Kelly et al. (2011), originally developed for sediment-charcoal records, is applied to the RoC sequence. A point is significant if its SNI value exceeds 3.
+
+The linear trend, non-linear trend, F-deriv GAM, and signal-to-noise index methods fit trends that assume a Gamma distribution of RoC with a log link, which is defined only for values above zero.
+RoC is zero between two Working Units with identical composition, which can happen after smoothing.
+For fitting the trend only, such values are replaced by half of the smallest RoC value above zero, and `detect_peak_points()` warns how many values were replaced.
+The RoC values returned and the residuals compared with the trend are the original ones.
+Rows whose RoC is `NA` are skipped with a warning: all five methods detect peaks from the remaining rows, and the skipped rows get `Peak = NA`.
 
 ## References
 

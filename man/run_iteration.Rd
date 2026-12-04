@@ -11,13 +11,15 @@ run_iteration(
   n_individuals = 150,
   tranform_to_proportions = TRUE,
   dissimilarity_coefficient = "euc",
-  time_standardisation = 500,
-  verbose = FALSE,
-  silent = FALSE
+  time_standardisation = 500
 )
 }
 \arguments{
-\item{data_source_run}{\code{list} with \code{data} and \code{bins} prepared by \code{\link[=prepare_data]{prepare_data()}}.}
+\item{data_source_run}{\code{list} with \code{data} and \code{bins} prepared by \code{\link[=prepare_data]{prepare_data()}}, and
+optionally \code{rng_stream}, a random-number stream from
+\code{\link[=util_make_rng_streams]{util_make_rng_streams()}}. If \code{rng_stream} is present, it is set
+before any random draw, so the run gives the same result wherever it
+is computed. Without it, the run draws from the current generator.}
 
 \item{bin_selection}{\code{character}. Rule for selecting one level from each bin.
 \itemize{
@@ -49,11 +51,6 @@ See \code{vegan::vegdist()} for details.
 
 \item{time_standardisation}{\code{numeric}. Time unit for RoC values. RoC is reported as dissimilarity
 per \code{time_standardisation} years. Defaults to \code{bin_size} when \code{NULL}.}
-
-\item{verbose}{\code{logical}. If \code{TRUE}, print progress messages during computation.}
-
-\item{silent}{\code{logical}. If \code{TRUE}, suppress all console output (overrides
-\code{verbose}).}
 }
 \value{
 A \code{tibble} with one row per WU pair containing columns \code{Age}, \code{ROC},

@@ -180,8 +180,12 @@ pander::pandoc.table(head(gl_chron_control_table))
 ```
 
 As this is just a toy example, we will use only the iteration multiplier (`i_multiplier`) of `0.1` to reduce the computation time. However, we strongly recommend increasing it to 5 for any normal age-depth model construction.
+Bchron fits the age-depth model by random sampling (Markov chain Monte Carlo), so we set a seed to get the same model, and the same results below, every time the code is run.
 
 ```{r bchron, results='hide', warning=FALSE, message=FALSE}
+# set the seed for a reproducible age-depth model
+set.seed(900723)
+
 i_multiplier <- 0.1 # increase to 5
 
 # Those are default values suggested by the Bchron package
@@ -252,7 +256,8 @@ Here we use the the prepared data to estimate the rate of vegetation change.
 We will be using the *Chi-squared coefficient* as the dissimilarity coefficient (works best for pollen data, `dissimilarity_coefficient` = `"chisq"`), and `time_standardisation` == 500 (this means that all ROC values are 'change per 500 yr').
 We will add smoothing of the pollen data using `smooth_method` = `"shep"` (i.e. *Shepard's 5-term filter*).
 Finally, we will use the method of the "*binning with the mowing window*" (`working_units` = `"MW"`).
-This is again a toy example for a quick computation and we would recommend increasing the *set_randomisations* to 10.000 for any real estimation. 
+This is again a toy example for a quick computation and we would recommend increasing the *set_randomisations* to 10.000 for any real estimation.
+With many randomisations, `use_parallel` spreads the runs over several cores; see [Parallel computation and HPC](parallel-computation.html).
 
 ```{r roc, results='hide', warning=FALSE, message=FALSE}
 set_randomisations <- 100 # increase to 10e3
@@ -270,7 +275,8 @@ gl_roc <-
     standardise = TRUE, # set the taxa standardisation
     n_individuals = 150, # set the number of pollen grains
     rand = set_randomisations, # set number of randomisations
-    use_parallel = FALSE # use_parallel = TRUE to use parallel calculation
+    use_parallel = FALSE, # use_parallel = TRUE to use parallel calculation
+    seed = 900723 # set the seed for reproducible results
   )
 ```
 

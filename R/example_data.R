@@ -11,10 +11,10 @@
 #' In each sequence, we excluded all levels that contained less than 150 pollen grain counts of the terrestrial taxa,
 #' and all levels beyond a 3000-years extrapolation of the oldest chronological control point. In addition,
 #' we excluded all levels with an age older than 8500 cal yr BP to focus on the period of most substantial human impact.
-#' @format A data.frame with columns:
+#' @format A `tibble` with one row per sequence and columns:
 #' \itemize{
 #'  \item `dataset.id` - Neotoma unique number for each sequence
-#'  \item `collection.handle` - Neotoma sequence name aberration
+#'  \item `collection.handle` - Neotoma sequence name abbreviation
 #'  \item `lat` - Latitude (degrees)
 #'  \item `long` - Longitude (degrees)
 #'  \item `pollen_data` - Data.frame contain pollen counts of taxa in each level.
@@ -72,7 +72,59 @@
 #' van der Plicht, J., 2013. IntCal13 and Marine13 Radiocarbon Age Calibration
 #' Curves 0-50,000 years cal BP. Radiocarbon 55, 1869-1887.
 #' @examples
-#' \dontrun{
+#' \donttest{
 #' data("example_data", package = "RRatepol")
+#'
+#' # One row per sequence. Pollen counts, level ages, and age uncertainties
+#' #    are stored in the list columns `pollen_data`, `sample_age`, and
+#' #    `age_uncertainty`.
+#' example_data
+#'
+#' # Pollen counts of the first sequence: one row per level, `sample_id`
+#' #    and one column per taxon
+#' purrr::chuck(example_data, "pollen_data", 1)
+#'
+#' # Level ages (cal yr BP) of the first sequence
+#' purrr::chuck(example_data, "sample_age", 1)
+#'
+#' # Age uncertainty of the first sequence: one row per age sequence drawn
+#' #    from the age-depth model, one column per level
+#' dim(purrr::chuck(example_data, "age_uncertainty", 1))
+#'
+#' # RoC, peak points, and a figure for each of the four sequences. For a
+#' #    real analysis, also pass the `age_uncertainty` column (for example
+#' #    with `purrr::pmap()`) and set `rand` (see `check_rand()`).
+#' data_results <-
+#'   example_data %>%
+#'   dplyr::mutate(
+#'     roc = purrr::map2(
+#'       .x = pollen_data,
+#'       .y = sample_age,
+#'       .f = ~ estimate_roc(
+#'         data_source_community = .x,
+#'         data_source_age = .y,
+#'         smooth_method = "shep",
+#'         dissimilarity_coefficient = "chisq",
+#'         silent = TRUE
+#'       )
+#'     ),
+#'     peaks = purrr::map(
+#'       .x = roc,
+#'       .f = ~ detect_peak_points(
+#'         data_source = .x,
+#'         sel_method = "trend_non_linear"
+#'       )
+#'     ),
+#'     plot = purrr::map(
+#'       .x = peaks,
+#'       .f = ~ plot_roc(
+#'         data_source = .x,
+#'         peaks = TRUE,
+#'         trend = "trend_non_linear"
+#'       )
+#'     )
+#'   )
+#'
+#' purrr::chuck(data_results, "plot", 1)
 #' }
 "example_data"

@@ -8,6 +8,8 @@ llm-docs: false
 url: https://hope-uib-bio.github.io/R-Ratepol-package/
 template:
   bootstrap: 5
+  bslib:
+    brand: _brand.yml
   opengraph:
     image:
       src: man/figures/RRatepol_logo.png
@@ -16,13 +18,10 @@ template:
       creator: "@OndrejMottl"
       card: summary_large_image
 navbar:
+  bg: dark
+  type: dark
   structure:
-    right: [search, twitter, github]
-  component:
-    twitter:
-      icon: fa-twitter
-      href: http://twitter.com/OndrejMottl
-      aria-label: Twitter
+    right: [search, github]
 
 articles:
 - title: "Guides"
@@ -30,6 +29,7 @@ articles:
   contents:
   - package-description
   - workflow-example
+  - parallel-computation
 
 search:
   exclude:

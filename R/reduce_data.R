@@ -20,14 +20,14 @@ reduce_data <-
 
     util_check_class(check_levels, "logical")
 
-    assertthat::assert_that(
-      !base::is.null(data_source_reduce$community),
-      msg = "'data_source_reduce$community' must not be NULL"
+    util_check_condition(
+      condition = !base::is.null(data_source_reduce$community),
+      msg = "{.code data_source_reduce$community} must not be {.code NULL}."
     )
 
-    assertthat::assert_that(
-      !base::is.null(data_source_reduce$age),
-      msg = "'data_source_reduce$age' must not be NULL"
+    util_check_condition(
+      condition = !base::is.null(data_source_reduce$age),
+      msg = "{.code data_source_reduce$age} must not be {.code NULL}."
     )
 
     if (

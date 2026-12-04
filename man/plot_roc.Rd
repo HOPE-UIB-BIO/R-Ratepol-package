@@ -10,7 +10,8 @@ plot_roc(
   roc_threshold = NULL,
   peaks = FALSE,
   trend = NULL,
-  silent = FALSE
+  silent = FALSE,
+  theme_default = FALSE
 )
 }
 \arguments{
@@ -30,6 +31,13 @@ trend curve used during peak detection. One of \code{"threshold"},
 trend line.}
 
 \item{silent}{\code{logical}. If \code{TRUE}, suppress all console output (default = \code{FALSE}).}
+
+\item{theme_default}{\code{logical}. If \code{FALSE} (default), the figure uses the RRatepol theme and
+the colours of the RRatepol logo. If \code{TRUE}, the figure has no package
+styling: it uses the ggplot2 theme of the session (the ggplot2 default,
+or the theme set with \code{\link[ggplot2:theme_set]{ggplot2::theme_set()}}), the default colours of
+the ggplot2 layers with a see-through uncertainty envelope
+(\code{alpha = 0.3}), and no age grid lines.}
 }
 \value{
 A \code{ggplot2} object.
@@ -38,25 +46,98 @@ A \code{ggplot2} object.
 Plot RoC scores through time with an upper uncertainty envelope and,
 optionally, a superimposed trend curve and peak-point markers.
 }
+\details{
+If \code{ROC} contains \code{NA} in the plotted rows, those not older than
+\code{age_threshold}, the function warns unless \code{silent = TRUE}. The trend
+lines and the median line of \code{trend = "threshold"} are computed from
+the rows whose RoC is not \code{NA}, as in \code{\link[=detect_peak_points]{detect_peak_points()}}. The trend
+lines of \code{"trend_linear"} and \code{"trend_non_linear"} are fitted to all
+rows, also those older than \code{age_threshold}. If \code{NA} occurs only in
+those older rows, the function warns about them when it draws such a
+trend line, unless \code{silent = TRUE}.
+
+By default, the colours come from the RRatepol logo: the RoC line is
+grey on a light-grey uncertainty envelope, peak points are red with a
+white outline, and the trend or threshold line is blue, which stays
+distinct from the red points for readers with colour-vision deficiency.
+With \code{theme_default = TRUE}, all layers take the default colours of
+ggplot2, so peak points and trend lines are no longer told apart by
+colour.
+}
 \examples{
-\dontrun{
+\donttest{
 data("example_data", package = "RRatepol")
 
-sequence_01 <-
+# RoC of the first sequence with 100 runs of age uncertainty
+data_roc <-
   estimate_roc(
-    data_source_community = example_data$pollen_data[[1]],
-    data_source_age = example_data$sample_age[[1]],
+    data_source_community = purrr::chuck(example_data, "pollen_data", 1),
+    data_source_age = purrr::chuck(example_data, "sample_age", 1),
+    age_uncertainty = purrr::chuck(example_data, "age_uncertainty", 1),
     smooth_method = "shep",
-    working_units = "MW",
-    rand = 1e3,
-    use_parallel = TRUE,
-    dissimilarity_coefficient = "chisq"
+    dissimilarity_coefficient = "chisq",
+    rand = 100,
+    seed = 900723,
+    silent = TRUE
+  )
+
+# RoC with its 95 \% interval across runs
+plot_roc(data_source = data_roc)
+
+# Only levels younger than 6000 cal yr BP, RoC clipped at 5
+plot_roc(
+  data_source = data_roc,
+  age_threshold = 6000,
+  roc_threshold = 5
+)
+
+# Peak points with the trend used to detect them. `trend` takes
+#    "threshold" (median RoC), "trend_linear", or "trend_non_linear".
+data_peaks <-
+  detect_peak_points(
+    data_source = data_roc,
+    sel_method = "trend_non_linear"
   )
 
 plot_roc(
-  sequence_01,
-  age_threshold = 8e3,
-  roc_threshold = 1
+  data_source = data_peaks,
+  peaks = TRUE,
+  trend = "trend_non_linear"
+)
+
+# The same figure for each trend, with peaks detected by that method
+list_plots <-
+  c("threshold", "trend_linear", "trend_non_linear") \%>\%
+  purrr::set_names() \%>\%
+  purrr::map(
+    .f = ~ data_roc \%>\%
+      detect_peak_points(sel_method = .x) \%>\%
+      plot_roc(
+        peaks = TRUE,
+        trend = .x
+      )
+  )
+
+purrr::chuck(list_plots, "trend_linear")
+
+# The result is a ggplot2 object that can be modified further
+plot_roc(
+  data_source = data_peaks,
+  peaks = TRUE
+) +
+  ggplot2::labs(
+    title = "Rate of change",
+    y = "RoC score (chi-squared per 500 years)"
+  ) +
+  ggplot2::theme(
+    plot.title = ggplot2::element_text(face = "bold")
+  )
+
+# Without the RRatepol styling: the ggplot2 theme of the session
+plot_roc(
+  data_source = data_peaks,
+  peaks = TRUE,
+  theme_default = TRUE
 )
 }
 }

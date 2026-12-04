@@ -12,7 +12,10 @@ testthat::test_that(
           transform_into_proportions(
             data_source_trans = bad_input
           ),
-          "'data_source_trans' must be one of the following: 'data.frame'"
+          base::paste0(
+            "^`data_source_trans` must be of class <data.frame>, not ",
+            "<[A-Za-z.]+>[.]$"
+          )
         )
       }
     )
@@ -42,8 +45,7 @@ testthat::test_that(
     result <-
       transform_into_proportions(
         data_source_trans = data_input,
-        sel_method = "proportions",
-        silent = TRUE
+        sel_method = "proportions"
       )
 
     testthat::expect_s3_class(result, "data.frame")
@@ -79,8 +81,7 @@ testthat::test_that(
     result <-
       transform_into_proportions(
         data_source_trans = data_input,
-        sel_method = "percentages",
-        silent = TRUE
+        sel_method = "percentages"
       )
 
     testthat::expect_s3_class(result, "data.frame")
@@ -105,7 +106,7 @@ testthat::test_that(
       transform_into_proportions(
         data_source_trans = data.frame()
       ),
-      "'data_source_trans' must not be empty"
+      "^`data_source_trans` must have at least one row[.]$"
     )
   }
 )
@@ -131,7 +132,10 @@ testthat::test_that(
         data_source_trans = data_input,
         sel_method = c("proportions", "percentages")
       ),
-      "'sel_method' must be a single value"
+      base::paste0(
+        "^`sel_method` must be a single value[.]\n",
+        "x It has length 2[.]$"
+      )
     )
   }
 )

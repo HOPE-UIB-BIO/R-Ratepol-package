@@ -4,7 +4,7 @@
 \alias{make_trend}
 \title{Predict data for a fitted trend}
 \usage{
-make_trend(data_source, sel_method = c("linear", "non_linear"))
+make_trend(data_source, sel_method = c("linear", "non_linear"), silent = FALSE)
 }
 \arguments{
 \item{data_source}{\code{data.frame} with columns \code{ROC} and \code{Age}.}
@@ -15,12 +15,26 @@ make_trend(data_source, sel_method = c("linear", "non_linear"))
 \item \code{"non_linear"} - a conservative GAM
 (\code{RoC ~ s(age, k = 3)}) using the \code{mgcv} package.
 }}
+
+\item{silent}{\code{logical}. If \code{TRUE}, do not warn about RoC values of zero
+(default = \code{FALSE}).}
 }
 \value{
 \code{numeric} vector of fitted values, one per row of \code{data_source}.
 }
 \description{
 Fit a linear or GAM model to RoC scores and return the fitted values.
+}
+\details{
+Both trends assume a Gamma distribution of RoC (Tweedie with power 2)
+with a log link, which is defined only for values above zero. RoC values
+of zero are therefore replaced, for the fit only, by half of the
+smallest RoC value above zero (see \code{\link[=util_replace_zero_roc]{util_replace_zero_roc()}}), with a
+warning unless \code{silent = TRUE}.
+
+\code{ROC} must not contain \code{NA}, because the fitted values must match the
+rows of \code{data_source}; remove such rows first (see
+\code{\link[=util_skip_na_roc]{util_skip_na_roc()}}).
 }
 \seealso{
 \code{\link[=detect_peak_points]{detect_peak_points()}}

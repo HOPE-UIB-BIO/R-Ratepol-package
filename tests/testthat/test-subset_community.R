@@ -9,7 +9,11 @@ testthat::test_that(
       .x = list(NULL, "my_data", 123, list()),
       .f = function(bad_input) {
         testthat::expect_error(
-          subset_community(data_source = bad_input)
+          subset_community(data_source = bad_input),
+          base::paste0(
+            "^`data_source` must be of class <data.frame>, not ",
+            "<[A-Za-z.]+>[.]$"
+          )
         )
       }
     )
@@ -51,7 +55,7 @@ testthat::test_that(
   {
     testthat::expect_error(
       subset_community(data_source = data.frame()),
-      "'data_source' must not be empty"
+      "^`data_source` must have at least one row[.]$"
     )
   }
 )

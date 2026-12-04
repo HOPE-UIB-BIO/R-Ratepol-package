@@ -47,7 +47,8 @@ The first column must be named \code{sample_id} (\code{character}).}
 \itemize{
 \item A \code{matrix} with one column per sample and one row per age sequence
 drawn from a posterior age-depth model. One row is randomly selected at
-the start of each randomisation run.
+the start of each randomisation run. Used only when \code{rand} is set; with
+\code{rand = NULL}, the single run uses the point ages.
 \item \code{NULL} (default) - age uncertainties are not used.
 }}
 
@@ -58,11 +59,32 @@ computed.
 \item \code{"shep"} - Shepard's 5-term filter (Davis, 1986; Wilkinson, 2005)
 \item \code{"m.avg"} - moving average
 \item \code{"age.w"} - age-weighted average
-\item \code{"grim"} - Grimm's smoothing (Grimm & Jacobson, 1992)
+\item \code{"grim"} - Grimm's smoothing (Grimm & Jacobson, 1992). The
+window of each sample starts with the \code{smooth_n_points} samples
+centred on it, except that the windows of the first
+\code{(smooth_n_max - 1) / 2} samples start at the first sample (with the
+defaults, the window of sample 4 starts with samples 1 to 6). It
+widens by one sample on each side at a time, in at most
+\code{smooth_n_max - smooth_n_points} steps, while it spans less than
+\code{smooth_age_range} years and has at most \code{smooth_n_max} samples.
+Windows near the ends of the sequence can therefore stay smaller than
+\code{smooth_n_max}. The window is not always centred on its sample, and
+neighbouring samples can end up with the same window. Their smoothed
+values are then identical, and the RoC between them is zero.
 }}
 
-\item{smooth_n_points}{\code{numeric}. Number of points used for moving average, Grimm, and
-age-weighted smoothing. Must be an odd number.}
+\item{smooth_n_points}{\code{numeric}. Number of samples in the window of moving average and
+age-weighted smoothing, and in the starting window of Grimm smoothing:
+the sample and \code{(smooth_n_points - 1) / 2} samples on each side (for
+Grimm, see the exception at the start of the sequence under
+\code{smooth_method}). Near the ends of the sequence, the window is cut at
+the first or last sample and holds fewer samples. Must be a positive,
+odd whole number. Shepard's filter always uses the sample and two
+samples on each side; for it, \code{smooth_n_points} (a whole number greater
+than 2) only sets how many samples at each end of the sequence are left
+unsmoothed:
+\code{smooth_n_points / 2}, rounded to the nearest whole number with halves
+rounded to the even number (2 for 3 to 5, 4 for 7 to 9).}
 
 \item{smooth_N_points}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} \code{smooth_N_points} is no
 longer supported; please use \code{smooth_n_points}}
@@ -71,7 +93,7 @@ longer supported; please use \code{smooth_n_points}}
 smoothing windows.}
 
 \item{smooth_n_max}{\code{numeric}. Maximum number of samples included in a Grimm smoothing
-window.}
+window. Must be an odd whole number larger than \code{smooth_n_points}.}
 
 \item{smooth_N_max}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} \code{smooth_N_max} is no
 longer supported; please use \code{smooth_n_max}}
@@ -134,15 +156,32 @@ longer supported; please use \code{dissimilarity_coefficient}}
 \item{tranform_to_proportions}{\code{logical}. If \code{TRUE} (default), community data are converted to
 proportions before dissimilarity is computed.}
 
-\item{rand}{\code{numeric}. Number of randomisation runs. Set to \code{NULL} (default) to
-skip randomisation and use a single deterministic run.}
+\item{rand}{\code{numeric}. Number of randomisation runs. Set to \code{NULL} (default) for a
+single run. The single run uses the point ages (\code{age_uncertainty} is
+not used), and it is deterministic unless samples are selected at
+random (\code{bin_selection = "random"} with \code{working_units = "bins"} or
+\code{"MW"}) or counts are rarefied (\code{standardise = TRUE}). With these
+settings or with \code{age_uncertainty}, fewer than 100 runs (including
+\code{NULL}) give a warning unless \code{silent = TRUE}. With 100 runs or more,
+a warning gives the recommended number of runs when the Monte Carlo
+error is too large (see Details and \code{\link[=check_rand]{check_rand()}}).}
 
 \item{use_parallel}{Controls parallel computation of randomisation runs.
 \itemize{
 \item \code{FALSE} (default) - single core only.
-\item \code{TRUE} - number of cores detected automatically.
-\item A positive \code{numeric} - use that many cores.
-}}
+\item \code{TRUE} - all cores available to the R session, as reported by
+\code{\link[parallelly:availableCores]{parallelly::availableCores()}}. This respects the cores allocated to a
+job by an HPC scheduler (for example SLURM), container limits, and the
+option \code{mc.cores}. If only one core is available, runs on a single
+core.
+\item A positive \code{numeric} - use that many cores. \code{1} is the same as
+\code{FALSE}.
+}
+When the runs draw random numbers (random bin selection or
+\code{standardise = TRUE}), each run has its own random-number stream,
+created before the runs start. Seeded results (see Details of
+\code{\link[=estimate_roc]{estimate_roc()}}) are therefore identical for any value of
+\code{use_parallel} and \code{silent}.}
 
 \item{interest_threshold}{\code{numeric}. Optional. Samples older than this age are excluded from
 the output.}

@@ -33,8 +33,15 @@ is \code{"bins"} or \code{"MW"}.}
 \item{number_of_shifts}{\code{numeric}. Number of window shifts in moving-window binning
 (\code{working_units = "MW"}).}
 
-\item{rand}{\code{numeric}. Number of randomisation runs. Set to \code{NULL} (default) to
-skip randomisation and use a single deterministic run.}
+\item{rand}{\code{numeric}. Number of randomisation runs. Set to \code{NULL} (default) for a
+single run. The single run uses the point ages (\code{age_uncertainty} is
+not used), and it is deterministic unless samples are selected at
+random (\code{bin_selection = "random"} with \code{working_units = "bins"} or
+\code{"MW"}) or counts are rarefied (\code{standardise = TRUE}). With these
+settings or with \code{age_uncertainty}, fewer than 100 runs (including
+\code{NULL}) give a warning unless \code{silent = TRUE}. With 100 runs or more,
+a warning gives the recommended number of runs when the Monte Carlo
+error is too large (see Details and \code{\link[=check_rand]{check_rand()}}).}
 }
 \value{
 A \code{list} with preprocessed \code{data} and \code{bins} elements.

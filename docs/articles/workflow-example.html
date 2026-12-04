@@ -6,9 +6,16 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Example of full workflow • RRatepol</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/JetBrains_Mono-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="workflow-example_files/libs/quarto-html/popper.min.js"></script><script src="workflow-example_files/libs/quarto-html/tippy.umd.min.js"></script><link href="workflow-example_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="workflow-example_files/libs/quarto-html/light-border.css" rel="stylesheet">
@@ -23,11 +30,11 @@
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top bg-dark" data-bs-theme="dark" aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">RRatepol</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +51,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
     <li><a class="dropdown-item" href="../articles/package-description.html">General RRatepol package description</a></li>
     <li><a class="dropdown-item" href="../articles/workflow-example.html">Example of full workflow</a></li>
+    <li><a class="dropdown-item" href="../articles/parallel-computation.html">Parallel computation and HPC</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -61,8 +69,7 @@
 </nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>Example of full workflow</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Example of full workflow</h1>
 
 
 
@@ -289,108 +296,116 @@
 <colgroup>
 <col style="width: 11%">
 <col style="width: 18%">
+<col style="width: 21%">
 <col style="width: 10%">
 <col style="width: 15%">
-<col style="width: 22%">
 <col style="width: 22%">
 </colgroup>
 <thead><tr class="header">
 <th style="text-align: center;">siteid</th>
 <th style="text-align: center;">chronologyid</th>
+<th style="text-align: center;">chronologyname</th>
 <th style="text-align: center;">depth</th>
 <th style="text-align: center;">thickness</th>
 <th style="text-align: center;">agelimityounger</th>
-<th style="text-align: center;">agelimitolder</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: center;">11577</td>
 <td style="text-align: center;">9691</td>
+<td style="text-align: center;">EPD1</td>
 <td style="text-align: center;">0</td>
 <td style="text-align: center;">0</td>
-<td style="text-align: center;">-45</td>
 <td style="text-align: center;">-45</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">11577</td>
 <td style="text-align: center;">9691</td>
+<td style="text-align: center;">EPD1</td>
 <td style="text-align: center;">210</td>
 <td style="text-align: center;">3</td>
 <td style="text-align: center;">1590</td>
-<td style="text-align: center;">1710</td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;">11577</td>
 <td style="text-align: center;">9691</td>
+<td style="text-align: center;">EPD1</td>
 <td style="text-align: center;">426</td>
 <td style="text-align: center;">4</td>
 <td style="text-align: center;">2280</td>
-<td style="text-align: center;">2340</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">11577</td>
 <td style="text-align: center;">9691</td>
+<td style="text-align: center;">EPD1</td>
 <td style="text-align: center;">630</td>
 <td style="text-align: center;">4</td>
 <td style="text-align: center;">2470</td>
-<td style="text-align: center;">2530</td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;">11577</td>
 <td style="text-align: center;">9691</td>
+<td style="text-align: center;">EPD1</td>
 <td style="text-align: center;">1056</td>
 <td style="text-align: center;">3</td>
 <td style="text-align: center;">4030</td>
-<td style="text-align: center;">4090</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">11577</td>
 <td style="text-align: center;">9691</td>
+<td style="text-align: center;">EPD1</td>
 <td style="text-align: center;">1105</td>
 <td style="text-align: center;">4</td>
 <td style="text-align: center;">4410</td>
-<td style="text-align: center;">4510</td>
 </tr>
 </tbody>
 </table>
-<table class="table caption-top" style="width:75%;">
+<table class="table caption-top" style="width:97%;">
 <colgroup>
+<col style="width: 22%">
 <col style="width: 23%">
 <col style="width: 25%">
 <col style="width: 26%">
 </colgroup>
 <thead><tr class="header">
+<th style="text-align: center;">agelimitolder</th>
 <th style="text-align: center;">chroncontrolid</th>
 <th style="text-align: center;">chroncontrolage</th>
 <th style="text-align: center;">chroncontroltype</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td style="text-align: center;">-45</td>
 <td style="text-align: center;">37155</td>
 <td style="text-align: center;">-45</td>
 <td style="text-align: center;">Core top</td>
 </tr>
 <tr class="even">
+<td style="text-align: center;">1710</td>
 <td style="text-align: center;">37156</td>
 <td style="text-align: center;">1650</td>
 <td style="text-align: center;">Radiocarbon</td>
 </tr>
 <tr class="odd">
+<td style="text-align: center;">2340</td>
 <td style="text-align: center;">37157</td>
 <td style="text-align: center;">2310</td>
 <td style="text-align: center;">Radiocarbon</td>
 </tr>
 <tr class="even">
+<td style="text-align: center;">2530</td>
 <td style="text-align: center;">37158</td>
 <td style="text-align: center;">2500</td>
 <td style="text-align: center;">Radiocarbon</td>
 </tr>
 <tr class="odd">
+<td style="text-align: center;">4090</td>
 <td style="text-align: center;">37159</td>
 <td style="text-align: center;">4060</td>
 <td style="text-align: center;">Radiocarbon</td>
 </tr>
 <tr class="even">
+<td style="text-align: center;">4510</td>
 <td style="text-align: center;">37160</td>
 <td style="text-align: center;">4460</td>
 <td style="text-align: center;">Radiocarbon</td>
@@ -531,10 +546,13 @@
 </tr>
 </tbody>
 </table>
-<p>As this is just a toy example, we will use only the iteration multiplier (<code>i_multiplier</code>) of <code>0.1</code> to reduce the computation time. However, we strongly recommend increasing it to 5 for any normal age-depth model construction.</p>
+<p>As this is just a toy example, we will use only the iteration multiplier (<code>i_multiplier</code>) of <code>0.1</code> to reduce the computation time. However, we strongly recommend increasing it to 5 for any normal age-depth model construction. Bchron fits the age-depth model by random sampling (Markov chain Monte Carlo), so we set a seed to get the same model, and the same results below, every time the code is run.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">i_multiplier</span> <span class="op">&lt;-</span> <span class="fl">0.1</span> <span class="co"># increase to 5</span></span>
+<code class="sourceCode R"><span><span class="co"># set the seed for a reproducible age-depth model</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">900723</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">i_multiplier</span> <span class="op">&lt;-</span> <span class="fl">0.1</span> <span class="co"># increase to 5</span></span>
 <span></span>
 <span><span class="co"># Those are default values suggested by the Bchron package</span></span>
 <span><span class="va">n_iteration_default</span> <span class="op">&lt;-</span> <span class="fl">10e3</span></span>
@@ -612,7 +630,7 @@
 <tr class="odd">
 <td style="text-align: center;">161508</td>
 <td style="text-align: center;">0</td>
-<td style="text-align: center;">-46</td>
+<td style="text-align: center;">-45</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">161509</td>
@@ -622,7 +640,7 @@
 <tr class="odd">
 <td style="text-align: center;">161510</td>
 <td style="text-align: center;">16</td>
-<td style="text-align: center;">75.5</td>
+<td style="text-align: center;">75</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">161511</td>
@@ -637,12 +655,12 @@
 <tr class="even">
 <td style="text-align: center;">161513</td>
 <td style="text-align: center;">40</td>
-<td style="text-align: center;">255.5</td>
+<td style="text-align: center;">255</td>
 </tr>
 </tbody>
 </table></section></section></section><section class="level2"><h2 id="estimation-rate-of-change">Estimation Rate-of-Change<a class="anchor" aria-label="anchor" href="#estimation-rate-of-change"></a>
 </h2>
-<p>Here we use the the prepared data to estimate the rate of vegetation change. We will be using the <em>Chi-squared coefficient</em> as the dissimilarity coefficient (works best for pollen data, <code>dissimilarity_coefficient</code> = <code>"chisq"</code>), and <code>time_standardisation</code> == 500 (this means that all ROC values are ‘change per 500 yr’). We will add smoothing of the pollen data using <code>smooth_method</code> = <code>"shep"</code> (i.e. <em>Shepard’s 5-term filter</em>). Finally, we will use the method of the “<em>binning with the mowing window</em>” (<code>working_units</code> = <code>"MW"</code>). This is again a toy example for a quick computation and we would recommend increasing the <em>set_randomisations</em> to 10.000 for any real estimation.</p>
+<p>Here we use the the prepared data to estimate the rate of vegetation change. We will be using the <em>Chi-squared coefficient</em> as the dissimilarity coefficient (works best for pollen data, <code>dissimilarity_coefficient</code> = <code>"chisq"</code>), and <code>time_standardisation</code> == 500 (this means that all ROC values are ‘change per 500 yr’). We will add smoothing of the pollen data using <code>smooth_method</code> = <code>"shep"</code> (i.e. <em>Shepard’s 5-term filter</em>). Finally, we will use the method of the “<em>binning with the mowing window</em>” (<code>working_units</code> = <code>"MW"</code>). This is again a toy example for a quick computation and we would recommend increasing the <em>set_randomisations</em> to 10.000 for any real estimation. With many randomisations, <code>use_parallel</code> spreads the runs over several cores; see <a href="parallel-computation.html">Parallel computation and HPC</a>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">set_randomisations</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="co"># increase to 10e3</span></span>
@@ -660,7 +678,8 @@
 <span>    standardise <span class="op">=</span> <span class="cn">TRUE</span>, <span class="co"># set the taxa standardisation</span></span>
 <span>    n_individuals <span class="op">=</span> <span class="fl">150</span>, <span class="co"># set the number of pollen grains</span></span>
 <span>    rand <span class="op">=</span> <span class="va">set_randomisations</span>, <span class="co"># set number of randomisations</span></span>
-<span>    use_parallel <span class="op">=</span> <span class="cn">FALSE</span> <span class="co"># use_parallel = TRUE to use parallel calculation</span></span>
+<span>    use_parallel <span class="op">=</span> <span class="cn">FALSE</span>, <span class="co"># use_parallel = TRUE to use parallel calculation</span></span>
+<span>    seed <span class="op">=</span> <span class="fl">900723</span> <span class="co"># set the seed for reproducible results</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 </div>
 <section class="level3"><h3 id="detect-peak-points-and-plot-the-results">Detect peak-points and plot the results<a class="anchor" aria-label="anchor" href="#detect-peak-points-and-plot-the-results"></a>
@@ -681,11 +700,7 @@
 <span>  data_source <span class="op">=</span> <span class="va">gl_roc_peaks</span>,</span>
 <span>  peaks <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  trend <span class="op">=</span> <span class="st">"trend_non_linear"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.</span></span>
-<span><span class="co">#&gt; ℹ Please use `linewidth` instead.</span></span>
-<span><span class="co">#&gt; ℹ The deprecated feature was likely used in the RRatepol package.</span></span>
-<span><span class="co">#&gt;   Please report the issue to the authors.</span></span></code></pre></div>
+<span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
 <figure><p><img src="workflow-example_files/figure-html/roc_figure-1.png" width="672"></p>
@@ -702,7 +717,8 @@
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -711,8 +727,69 @@
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -726,6 +803,7 @@
         interactiveBorder: 10,
         theme: 'light-border',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -786,7 +864,7 @@
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>
