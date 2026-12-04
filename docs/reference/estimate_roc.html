@@ -256,17 +256,12 @@ per <code>time_standardisation</code> years. Defaults to <code>bin_size</code> w
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
-<dd><p><code>logical</code>. If <code>TRUE</code>, print detailed progress messages during
-computation. The progress bar of the runs does not depend on <code>verbose</code>
-(see <code>silent</code>).</p></dd>
+<dd><p><code>logical</code>. If <code>TRUE</code>, print progress messages during computation.</p></dd>
 
 
 <dt id="arg-silent">silent<a class="anchor" aria-label="anchor" href="#arg-silent"></a></dt>
 <dd><p><code>logical</code>. If <code>TRUE</code>, suppress all console output (overrides
-<code>verbose</code>), including the progress bar of the runs. If <code>FALSE</code>, the
-runs show the progress bar set by <code><a href="https://peter.solymos.org/pbapply/reference/pboptions.html" class="external-link">pbapply::pboptions()</a></code>: by default a
-timer bar in interactive sessions and no bar otherwise (for example
-with <code>Rscript</code>, in <code>R CMD check</code>, or when rendering documents).</p></dd>
+<code>verbose</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -321,6 +316,18 @@ and the call advances the generator of the session when it draws random
 numbers.</p>
     </div>
     <div class="section level2">
+    <h2 id="progress-bar">Progress bar<a class="anchor" aria-label="anchor" href="#progress-bar"></a></h2>
+
+
+<p>With <code>silent = FALSE</code>, the randomisation runs show the progress bar set
+by <code><a href="https://peter.solymos.org/pbapply/reference/pboptions.html" class="external-link">pbapply::pboptions()</a></code>: by default a timer bar in interactive
+sessions and no bar otherwise (for example with <code>Rscript</code>, in
+<code>R CMD check</code>, or when rendering documents). A type chosen with
+<code>pbapply::pboptions(type = ...)</code> is used as it is. <code>verbose</code> does not
+affect the bar. With <code>silent = TRUE</code>, no bar is shown, and the
+progress-bar setting of the session is restored after the call.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Birks, H.J.B., Gordon, A.D., 1985. Numerical Methods in Quaternary
 Pollen Analysis. Academic Press, London.</p>
@@ -365,10 +372,10 @@ New York.</p>
 <span class="r-in"><span>    dissimilarity_coefficient <span class="op">=</span> <span class="st">"chisq"</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-04 13:13:40</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-04 14:35:52</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Working Units:</span> individual levels.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Time standardisation:</span> RoC is reported as dissimilarity per <span style="color: #0000BB;">500</span> years.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-04 13:13:40 <span style="color: #B2B2B2;">[0.21 secs]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-04 14:35:52 <span style="color: #B2B2B2;">[0.27 secs]</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">data_roc_levels</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 62 × 9</span></span>
@@ -398,7 +405,7 @@ New York.</p>
 <span class="r-in"><span>    verbose <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-04 13:13:41</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-04 14:35:52</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Working Units:</span> individual levels.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Time standardisation:</span> RoC is reported as dissimilarity per <span style="color: #0000BB;">500</span> years.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
@@ -425,7 +432,7 @@ New York.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Number of estimations (runs times window shifts):</span> <span style="color: #0000BB;">1</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the community data to proportions.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Dissimilarity coefficient:</span> Euclidean distance.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-04 13:13:42 <span style="color: #B2B2B2;">[0.35 secs]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-04 14:35:53 <span style="color: #B2B2B2;">[0.67 secs]</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">data_roc_silent</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span>  <span class="fu">estimate_roc</span><span class="op">(</span></span></span>
@@ -564,7 +571,7 @@ New York.</p>
 <span class="r-in"><span>    seed <span class="op">=</span> <span class="fl">900723</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-04 13:13:44</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #D7005F;">──</span> <span style="font-weight: bold;">RRatepol started 2026-12-04 14:35:58</span> <span style="color: #D7005F;">────────────────────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Age uncertainty:</span> each run uses one age sequence drawn from `age_uncertainty`.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Working Units:</span> selective binning with <span style="color: #0000BB;">500</span>-year bins.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="font-weight: bold;">Bin selection:</span> one sample at random in each bin.</span>
@@ -574,7 +581,7 @@ New York.</p>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> The Monte Carlo error of the RoC estimates exceeds 10 % of the 95 % interval</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   width in at least 10 % of the assessed Working Units.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> About <span style="font-weight: bold;">200</span> randomisation runs (`rand`) are recommended; see `check_rand()`.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-04 13:13:47 <span style="color: #B2B2B2;">[2.23 secs]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> RRatepol finished 2026-12-04 14:36:01 <span style="color: #B2B2B2;">[2.38 secs]</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># `ROC_up` and `ROC_dw` give the 95 % interval across runs</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="plot_roc.html">plot_roc</a></span><span class="op">(</span></span></span>
